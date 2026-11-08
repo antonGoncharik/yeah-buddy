@@ -35,7 +35,7 @@ export function MealItemRow({
   item: MealLine;
   href?: string;
   onDelete?: () => void;
-  /** Open a portion sheet instead of leaving Today. Catalog rows only. */
+  /** Open the portion sheet, or the calorie editor for a lump. */
   onEditGrams?: () => void;
   /** Show the full product name (multi-line); default is one truncated line. */
   wrapName?: boolean;
@@ -43,7 +43,7 @@ export function MealItemRow({
   const [macrosOpen, setMacrosOpen] = useState(false);
   const macros = `Б ${formatMacro(item.protein)} · Ж ${formatMacro(item.fat)} · У ${formatMacro(item.carbs)}`;
   const showMacros = macrosOpen || Boolean(item.lump);
-  const gramsLabel = item.lump ? null : `${formatGrams(item.grams)} г`;
+  const gramsLabel = `${formatGrams(item.grams)} г`;
   const nameClassName = cn(
     "block min-w-0 rounded-xl px-1 py-2 text-base font-medium",
     wrapName ? "break-words" : "truncate",

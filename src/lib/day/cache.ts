@@ -10,6 +10,7 @@ import type { DayWithMeals } from "@/lib/day/map";
 import { bumpOrAddFood, dayFromTemplate } from "@/lib/day/optimistic";
 import { remainingFills } from "@/lib/day/remaining";
 import { readDay, readRecipes } from "@/lib/day/today-payload";
+import { syncWeekCache } from "@/lib/day/week-cache";
 import { parseFoodList } from "@/lib/food/map";
 import { readCachedTemplate } from "@/lib/meal/template-cache";
 import { LOAD_FAILED } from "@/lib/messages";
@@ -50,6 +51,7 @@ export function writeCachedDay(date: string, day: DayWithMeals | null): void {
   const payload = isRecord(current) ? { ...current, day } : { day };
   writeJson(url, payload);
   emit(date, day);
+  syncWeekCache(date, day);
 }
 
 export function writeCachedEnergyGoal(date: string, energyGoal: null): void {
@@ -72,6 +74,9 @@ export function writeDayResponse(
   writeJson(url, payload);
   const day = readDay(payload);
   emit(date, day);
+  if (day) {
+    syncWeekCache(date, day);
+  }
   return day;
 }
 
@@ -94,10 +99,13 @@ export function restoreDayPayload(date: string, payload: unknown): void {
     const next = isRecord(current) ? { ...current, day: null } : { day: null };
     writeJson(url, next);
     emit(date, null);
+    syncWeekCache(date, null);
     return;
   }
+  const day = readDay(payload);
   writeJson(url, payload);
-  emit(date, readDay(payload));
+  emit(date, day);
+  syncWeekCache(date, day);
 }
 
 export async function withDayOptimistic(
