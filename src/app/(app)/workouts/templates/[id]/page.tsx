@@ -1,9 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-
-import { AppHeader } from "@/components/layout/app-header";
-import { TemplateForm } from "@/components/workout/template-form";
+import { TemplateForm } from "@/_pages/workouts/template-form";
+import { AppHeader } from "@/shared/ui/app-header";
 
 export default function TemplatePage() {
   const params = useParams<{ id: string }>();

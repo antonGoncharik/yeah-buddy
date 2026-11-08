@@ -38,7 +38,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/components/ui/**"],
+      "includes": ["src/shared/ui/**"],
       "linter": {
         "rules": {
           "a11y": {

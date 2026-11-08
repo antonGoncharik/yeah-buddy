@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
-
 import {
   APP_DESCRIPTION,
   APP_NAME,
   APP_SHORT_NAME,
   APP_TITLE,
-} from "@/lib/brand";
-import { siteOriginUrl } from "@/lib/site-url";
+  cn,
+  DARK_THEME_COLOR,
+  LIGHT_THEME_COLOR,
+  siteOriginUrl,
+} from "@/shared/lib/core";
 import {
   TELEGRAM_BOOT_STYLE,
   TELEGRAM_LANDING_ENTRY_SCRIPT,
-} from "@/lib/telegram/boot-script";
-import { DARK_THEME_COLOR, LIGHT_THEME_COLOR } from "@/lib/theme";
-import { cn } from "@/lib/utils";
+} from "@/shared/lib/telegram";
 
 import "./globals.css";
 

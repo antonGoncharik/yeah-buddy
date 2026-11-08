@@ -1,4 +1,4 @@
-import { NutritionHistoryScreen } from "@/components/day/nutrition-history-screen";
+import { NutritionHistoryScreen } from "@/_pages/today/nutrition-history";
 
 export default function NutritionHistoryPage() {
   return <NutritionHistoryScreen />;

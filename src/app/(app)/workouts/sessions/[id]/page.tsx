@@ -1,4 +1,4 @@
-import { SessionScreen } from "@/components/workout/session-screen";
+import { SessionScreen } from "@/_pages/workouts/session";
 
 export default function SessionPage() {
   return <SessionScreen />;

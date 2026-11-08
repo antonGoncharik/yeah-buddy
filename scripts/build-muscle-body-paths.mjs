@@ -1,6 +1,6 @@
 /**
  * Fetches MIT-licensed paths from react-native-body-highlighter and writes
- * src/lib/workout/muscle-body-paths.ts
+ * src/entities/workout/model/muscle-body-paths.ts
  */
 import { writeFile } from "node:fs/promises";
 
@@ -150,7 +150,7 @@ export const MUSCLE_BODY_PATHS_FRONT_FEMALE: Record<string, string[]> = ${JSON.s
 export const MUSCLE_BODY_PATHS_BACK_FEMALE: Record<string, string[]> = ${JSON.stringify(femaleBack, null, 2)};
 `;
 
-  await writeFile("src/lib/workout/muscle-body-paths.ts", content);
+  await writeFile("src/entities/workout/model/muscle-body-paths.ts", content);
   console.log(
     `wrote ${Object.keys(front).length} front slugs, ${Object.keys(back).length} back slugs`,
   );

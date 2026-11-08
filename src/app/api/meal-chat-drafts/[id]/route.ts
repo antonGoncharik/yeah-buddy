@@ -1,7 +1,12 @@
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { deleteMealChatDraft, readMealChatDraft } from "@/lib/meal-chat/store";
-import { NOT_FOUND } from "@/lib/messages";
+import {
+  deleteMealChatDraft,
+  readMealChatDraft,
+} from "@/entities/meal-chat/index.server";
+
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { NOT_FOUND } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

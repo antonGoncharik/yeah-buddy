@@ -1,15 +1,14 @@
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-
 import {
   type CatalogDumpInput,
   catalogDedupeFingerprint,
   parseCatalogDumpRow,
-} from "@/lib/food/catalog-map";
+} from "@/entities/food";
 import {
   loadCatalogDedupeFingerprints,
   upsertCatalogDump,
-} from "@/lib/food/catalog-store";
+} from "@/entities/food/index.server";
 
 const CHUNK = 500;
 

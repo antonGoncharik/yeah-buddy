@@ -2,15 +2,14 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AppHeader } from "@/components/layout/app-header";
-import { ScreenLoading } from "@/components/layout/screen-status";
-import { Button } from "@/components/ui/button";
-import { ExerciseForm } from "@/components/workout/exercise-form";
-import { LOAD_FAILED } from "@/lib/messages";
-import { isRecord } from "@/lib/read";
-import type { ExerciseWithMax } from "@/lib/types";
-import { exerciseShortLabel } from "@/lib/workout/labels";
-import { parseExerciseWithMax } from "@/lib/workout/map-rows";
+import { ExerciseForm } from "@/_pages/workouts/exercise-form";
+import type { ExerciseWithMax } from "@/entities/workout";
+import { exerciseShortLabel, parseExerciseWithMax } from "@/entities/workout";
+import { isRecord } from "@/shared/api";
+import { LOAD_FAILED } from "@/shared/lib/core";
+import { AppHeader } from "@/shared/ui/app-header";
+import { Button } from "@/shared/ui/button";
+import { ScreenLoading } from "@/shared/ui/screen-status";
 
 export default function ExercisePage() {
   const params = useParams<{ id: string }>();

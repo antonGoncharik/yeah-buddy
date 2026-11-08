@@ -1,7 +1,9 @@
-import { failRoute, jsonError, jsonOk, whenMessage } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { NOT_FOUND } from "@/lib/messages";
-import { deleteNamedMeal } from "@/lib/named-meal/store";
+import { deleteNamedMeal } from "@/entities/food/index.server";
+
+import { failRoute, jsonError, jsonOk, whenMessage } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { NOT_FOUND } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-
-import { publicBarbellUrl } from "@/lib/share/barbell-public";
 import {
+  publicBarbellUrl,
   publicProgramCards,
   publicProgramUrl,
-} from "@/lib/share/program-public";
-import { siteOriginUrl } from "@/lib/site-url";
+} from "@/entities/share";
+import { siteOriginUrl } from "@/shared/lib/core";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOriginUrl().origin;

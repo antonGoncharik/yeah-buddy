@@ -1,13 +1,18 @@
-import { commitPlateItems, plateCommitSchema } from "@/lib/ai/plate-commit";
+import {
+  commitPlateItems,
+  plateCommitSchema,
+} from "@/entities/ai/index.server";
+
+import { PastDayLockedError } from "@/entities/day/index.server";
+
 import {
   failRoute,
   jsonOk,
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { PastDayLockedError } from "@/lib/days";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ mealId: string }>;

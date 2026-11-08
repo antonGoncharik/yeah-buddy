@@ -1,20 +1,22 @@
 import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-  whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { NEED_ALL_WORKING_WEIGHTS } from "@/lib/messages";
-import {
   CycleEmptyError,
   createFirstMacro,
   createMacroSchema,
   getCurrentMacroState,
   MacroConflictError,
   NoExercisesError,
-} from "@/lib/workout/macros";
+} from "@/entities/workout/index.server";
+
+import {
+  failRoute,
+  jsonOk,
+  parseJsonSchema,
+  whenError,
+  whenMessage,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { NEED_ALL_WORKING_WEIGHTS } from "@/shared/lib/core";
 
 export const GET = sessionRoute(async (session) => {
   const state = await getCurrentMacroState(session.userId);

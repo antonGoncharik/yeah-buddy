@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
-import { baseSentryInitOptions } from "@/lib/monitoring/sentry-options";
+import { baseSentryInitOptions } from "@/shared/lib/monitoring";
 
 // Client Sentry is opt-in only. Do not use SENTRY_DSN here — on Vercel it stays
 // server-only; NEXT_PUBLIC_* would expose the DSN in the browser bundle.

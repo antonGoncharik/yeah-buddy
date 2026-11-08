@@ -1,4 +1,4 @@
-import { BarbellDailyScreen } from "@/components/workout/barbell-daily-screen";
+import { BarbellDailyScreen } from "@/_pages/workouts/barbell-daily";
 
 export default function BarbellDailyPage() {
   return <BarbellDailyScreen />;

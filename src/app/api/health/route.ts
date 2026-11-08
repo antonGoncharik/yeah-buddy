@@ -1,5 +1,5 @@
-import { jsonError, jsonOk } from "@/lib/api/respond";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { jsonError, jsonOk } from "@/shared/api";
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

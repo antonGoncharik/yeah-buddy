@@ -1,6 +1,10 @@
-import { failRoute, jsonOk, whenError, whenMessage } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { fillMealRemaining, PastDayLockedError } from "@/lib/days";
+import {
+  fillMealRemaining,
+  PastDayLockedError,
+} from "@/entities/day/index.server";
+
+import { failRoute, jsonOk, whenError, whenMessage } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ mealId: string }>;

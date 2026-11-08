@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { CLIENT_PRODUCT_EVENTS } from "@/lib/analytics/events";
-import { trackEvent } from "@/lib/analytics/track";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import { jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+import { CLIENT_PRODUCT_EVENTS } from "@/entities/growth/analytics";
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { jsonOk, parseJsonSchema, rateLimitUser } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const bodySchema = z.object({
   event: z.enum(CLIENT_PRODUCT_EVENTS),

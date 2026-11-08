@@ -1,20 +1,22 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   CoachNotFoundError,
   CoachOwnError,
   CoachTakenError,
-} from "@/lib/coach/errors";
-import { readCoachToken } from "@/lib/coach/start";
-import { claimCoachGrant } from "@/lib/coach/store";
+  readCoachToken,
+} from "@/entities/coach";
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { claimCoachGrant } from "@/features/coach/index.server";
+
+import {
+  failRoute,
+  jsonOk,
+  parseJsonSchema,
+  rateLimitUser,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const bodySchema = z.object({
   token: z.string().trim().min(1).max(80),

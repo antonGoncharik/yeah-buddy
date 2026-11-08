@@ -1,15 +1,19 @@
 import {
+  deleteExtraWorkSet,
+  patchSetSchema,
+  patchWorkoutSet,
+  SessionLockedError,
+} from "@/entities/workout/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { SessionLockedError } from "@/lib/workout/session-errors";
-import { deleteExtraWorkSet } from "@/lib/workout/session-set-add-apply";
-import { patchSetSchema, patchWorkoutSet } from "@/lib/workout/session-work";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

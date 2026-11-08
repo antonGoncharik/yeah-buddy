@@ -1,6 +1,7 @@
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getCatalogExercise } from "@/lib/workout/exercise-catalog-store";
+import { getCatalogExercise } from "@/entities/workout/index.server";
+
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

@@ -1,8 +1,12 @@
-import { getUserCalendarToday } from "@/lib/day/writable";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { raiseGlobalMax } from "@/lib/workout/exercises";
-import { getCurrentMacroState } from "@/lib/workout/macros";
-import { rebuildTodaysPlannedSession } from "@/lib/workout/session-work";
+import { getUserCalendarToday } from "@/entities/day/index.server";
+
+import {
+  getCurrentMacroState,
+  raiseGlobalMax,
+  rebuildTodaysPlannedSession,
+} from "@/entities/workout/index.server";
+
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 async function main() {
   const username = process.argv[2];

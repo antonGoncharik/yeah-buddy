@@ -1,17 +1,13 @@
-import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+import { trackWriteSchema } from "@/entities/workout";
 import {
   deleteExerciseTrack,
+  getExercise,
+  rebuildTodaysPlannedSession,
   saveExerciseTrack,
-} from "@/lib/workout/exercise-tracks";
-import { getExercise } from "@/lib/workout/exercises";
-import { rebuildTodaysPlannedSession } from "@/lib/workout/session-work";
-import { trackWriteSchema } from "@/lib/workout/slot-plan-schema";
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { lumpMealItemSchema } from "@/entities/day";
+import {
+  addLumpMealItem,
+  addMealItem,
+  PastDayLockedError,
+} from "@/entities/day/index.server";
 
 import {
   failRoute,
@@ -6,10 +12,8 @@ import {
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { lumpMealItemSchema } from "@/lib/day/lump";
-import { addLumpMealItem, addMealItem, PastDayLockedError } from "@/lib/days";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ mealId: string }>;

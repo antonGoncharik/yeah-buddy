@@ -1,4 +1,4 @@
-import { FormulaWarmupScreen } from "@/components/workout/formula-warmup-screen";
+import { FormulaWarmupScreen } from "@/_pages/settings/formula-warmup";
 
 export default function FormulaWarmupPage() {
   return <FormulaWarmupScreen />;

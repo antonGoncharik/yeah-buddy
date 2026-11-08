@@ -1,18 +1,19 @@
 import {
+  cancelSession,
+  getSessionDetail,
+  patchSession,
+  patchSessionSchema,
+  SessionLockedError,
+} from "@/entities/workout/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getSessionDetail } from "@/lib/workout/session-work";
-import {
-  cancelSession,
-  patchSession,
-  patchSessionSchema,
-  SessionLockedError,
-} from "@/lib/workout/sessions";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

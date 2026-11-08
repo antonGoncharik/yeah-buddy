@@ -1,16 +1,11 @@
 import { z } from "zod";
-
-import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   fitMealTemplates,
   TemplateFitUnavailableError,
-} from "@/lib/food/apply-template-fit";
+} from "@/entities/food/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const fitSchema = z.object({
   dayType: z.enum(["rest", "training"]).optional(),

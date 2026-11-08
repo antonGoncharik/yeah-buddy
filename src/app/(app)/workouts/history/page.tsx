@@ -1,4 +1,4 @@
-import { WorkoutHistoryScreen } from "@/components/workout/workout-history-screen";
+import { WorkoutHistoryScreen } from "@/_pages/workouts/workout-history";
 
 export default function WorkoutHistoryPage() {
   return <WorkoutHistoryScreen />;

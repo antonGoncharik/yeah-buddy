@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { trackLandingCtaClick } from "@/lib/analytics/landing-cta";
-import { getServerEnv } from "@/lib/env";
-import { landingStartPayload } from "@/lib/telegram/landing-start";
-import { publicBotChatUrl } from "@/lib/telegram/public-bot-url";
+import { trackLandingCtaClick } from "@/entities/growth/analytics/index.server";
+
+import { publicBotChatUrl } from "@/features/telegram/index.server";
+import { getServerEnv } from "@/shared/config/index.server";
+import { landingStartPayload } from "@/shared/lib/telegram";
 
 const SRC_PATTERN = /^[a-z0-9_-]{1,32}$/;
 

@@ -1,6 +1,7 @@
-import { exportUserAccount } from "@/lib/account/export";
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+import { exportUserAccount } from "@/entities/user/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const dump = await exportUserAccount(session.userId);

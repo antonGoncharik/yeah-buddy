@@ -1,16 +1,13 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   applyEnergyGoal,
   dismissEnergyGoal,
-} from "@/lib/nutrition/energy-goal-save";
+} from "@/entities/energy-goal/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { failRoute, jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const bodySchema = z.object({
   action: z.enum(["apply", "dismiss"]),

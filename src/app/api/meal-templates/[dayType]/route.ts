@@ -1,8 +1,10 @@
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { ensureMealTemplate } from "@/lib/meal-templates";
-import { CHECK_FIELDS } from "@/lib/messages";
-import { isDayType } from "@/lib/nutrition";
+import { ensureMealTemplate } from "@/entities/food/index.server";
+
+import { isDayType } from "@/entities/nutrition";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ dayType: string }>;

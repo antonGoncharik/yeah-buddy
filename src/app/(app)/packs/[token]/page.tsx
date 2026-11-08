@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
-import { PackDetailScreen } from "@/components/share/pack-detail-screen";
-import { APP_NAME } from "@/lib/brand";
+import { PackDetailScreen } from "@/_pages/share/pack-detail";
 import {
   packOpenGraphFallbackTitle,
   publicPackOpenGraph,
-} from "@/lib/share/pack-meta";
+} from "@/features/share/index.server";
+
+import { APP_NAME } from "@/shared/lib/core";
 
 export async function generateMetadata({
   params,

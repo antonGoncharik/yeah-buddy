@@ -1,19 +1,19 @@
 import { redirect } from "next/navigation";
-
-import { AddMealItemScreen } from "@/components/day/add-meal-item-screen";
-import { AppHeader } from "@/components/layout/app-header";
 import {
   getGeminiDictateApiKey,
   getGeminiPlateApiKey,
   getGeminiTextApiKey,
-} from "@/lib/ai/gemini";
+} from "@/entities/ai";
 import {
   isIsoDate,
   isWritableDayDate,
   todayHomeHref,
   withDateQuery,
-} from "@/lib/day/dates";
-import { resolveRequestToday } from "@/lib/day/writable";
+} from "@/entities/day";
+import { resolveRequestToday } from "@/entities/day/index.server";
+
+import { AppHeader } from "@/shared/ui/app-header";
+import { AddMealItemScreen } from "@/widgets/day";
 
 export default async function AddMealItemPage({
   params,

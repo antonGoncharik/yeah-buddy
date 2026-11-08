@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { reviewHref } from "@/lib/ai/review-nav";
+import { reviewHref } from "@/entities/ai";
 
 export default async function SettingsReviewRedirect({
   searchParams,

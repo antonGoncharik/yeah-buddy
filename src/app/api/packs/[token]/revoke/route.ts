@@ -1,6 +1,7 @@
-import { failRoute, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { PackNotFoundError, revokePack } from "@/lib/share/packs";
+import { PackNotFoundError, revokePack } from "@/features/share/index.server";
+
+import { failRoute, jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ token: string }>;

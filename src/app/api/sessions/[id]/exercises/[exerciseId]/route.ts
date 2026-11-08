@@ -1,6 +1,7 @@
-import { failRoute, jsonError, jsonOk, whenMessage } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { removeSessionExercise } from "@/lib/workout/session-work";
+import { removeSessionExercise } from "@/entities/workout/index.server";
+
+import { failRoute, jsonError, jsonOk, whenMessage } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string; exerciseId: string }>;

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { WeekScreen } from "@/components/day/week-screen";
+import { WeekScreen } from "@/_pages/today/week";
 
 export default function WeekPage() {
   return (

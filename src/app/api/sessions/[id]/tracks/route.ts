@@ -1,15 +1,16 @@
 import {
+  sessionTracksSchema,
+  setSessionTracks,
+} from "@/entities/workout/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
-  sessionTracksSchema,
-  setSessionTracks,
-} from "@/lib/workout/session-tracks";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

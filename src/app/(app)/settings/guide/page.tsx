@@ -1,4 +1,4 @@
-import { GuideScreen } from "@/components/guide/guide-screen";
+import { GuideScreen } from "@/_pages/settings/guide";
 
 export default function GuidePage() {
   return <GuideScreen />;

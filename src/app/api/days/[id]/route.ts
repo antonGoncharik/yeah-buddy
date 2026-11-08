@@ -1,4 +1,11 @@
 import { z } from "zod";
+import { parseBodyWeight, parseWaist } from "@/entities/day";
+import {
+  PastDayLockedError,
+  setBodyWeight,
+  setDayType,
+  setWaist,
+} from "@/entities/day/index.server";
 
 import {
   failRoute,
@@ -7,16 +14,10 @@ import {
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { parseBodyWeight, parseWaist } from "@/lib/day/body-weight";
-import {
-  PastDayLockedError,
-  setBodyWeight,
-  setDayType,
-  setWaist,
-} from "@/lib/days";
-import { CHECK_FIELDS } from "@/lib/messages";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

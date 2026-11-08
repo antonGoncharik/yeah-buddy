@@ -1,9 +1,9 @@
-import { TodayScreen } from "@/components/day/today-screen";
+import { TodayScreen } from "@/_pages/today/today";
 import {
   getGeminiDictateApiKey,
   getGeminiPlateApiKey,
   getGeminiTextApiKey,
-} from "@/lib/ai/gemini";
+} from "@/entities/ai";
 
 export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const params = await searchParams;

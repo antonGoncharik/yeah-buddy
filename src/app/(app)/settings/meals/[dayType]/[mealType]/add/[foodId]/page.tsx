@@ -2,17 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-
-import {
-  addTemplateItemGrams,
-  GramsScreen,
-} from "@/components/day/grams-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { ScreenError, ScreenLoading } from "@/components/layout/screen-status";
-import { readFoodPayload } from "@/lib/foods";
-import { LOAD_FAILED } from "@/lib/messages";
-import { isDayType, isMealType } from "@/lib/nutrition";
-import type { Food } from "@/lib/types";
+import { readFoodPayload } from "@/entities/food";
+import type { Food } from "@/entities/nutrition";
+import { isDayType, isMealType } from "@/entities/nutrition";
+import { LOAD_FAILED } from "@/shared/lib/core";
+import { AppHeader } from "@/shared/ui/app-header";
+import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
+import { addTemplateItemGrams, GramsScreen } from "@/widgets/day";
 
 export default function AddTemplateItemGramsPage() {
   const params = useParams<{

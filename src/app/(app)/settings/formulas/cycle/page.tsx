@@ -1,4 +1,4 @@
-import { FormulaCycleScreen } from "@/components/workout/formula-cycle-screen";
+import { FormulaCycleScreen } from "@/_pages/settings/formula-cycle";
 
 export default function FormulaCyclePage() {
   return <FormulaCycleScreen />;

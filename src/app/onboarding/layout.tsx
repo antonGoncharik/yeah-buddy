@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { AppProviders } from "@/components/layout/app-providers";
-import { TelegramBoot } from "@/components/layout/telegram-boot";
-import { TelegramGate } from "@/components/layout/telegram-gate";
+import { AppProviders } from "@/_app/app-providers";
+import { TelegramBoot } from "@/_app/telegram-boot";
+import { TelegramGate } from "@/_app/telegram-gate";
 
 export const metadata: Metadata = {
   robots: {

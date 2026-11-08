@@ -2,17 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-
-import {
-  GramsScreen,
-  saveTemplateItemGrams,
-} from "@/components/day/grams-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { ScreenError, ScreenLoading } from "@/components/layout/screen-status";
-import { readMealTemplateItemPayload } from "@/lib/meal/parse";
-import { LOAD_FAILED } from "@/lib/messages";
-import { isDayType } from "@/lib/nutrition";
-import type { MealTemplateItemView } from "@/lib/types";
+import { readMealTemplateItemPayload } from "@/entities/food";
+import type { MealTemplateItemView } from "@/entities/nutrition";
+import { isDayType } from "@/entities/nutrition";
+import { LOAD_FAILED } from "@/shared/lib/core";
+import { AppHeader } from "@/shared/ui/app-header";
+import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
+import { GramsScreen, saveTemplateItemGrams } from "@/widgets/day";
 
 export default function EditTemplateItemPage() {
   const params = useParams<{ dayType: string; itemId: string }>();

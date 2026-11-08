@@ -1,6 +1,6 @@
 "use client";
 
-import { AppRouteError } from "@/components/layout/app-route-error";
+import { AppRouteError } from "@/_app/app-route-error";
 
 export default function AppError({
   error,

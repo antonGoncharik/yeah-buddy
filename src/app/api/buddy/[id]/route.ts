@@ -1,9 +1,11 @@
-import { failRoute, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { loadBuddyBoard } from "@/lib/buddy/board";
-import { BuddyNotFoundError } from "@/lib/buddy/errors";
-import { isBuddyGrantId } from "@/lib/buddy/id";
-import { revokeBuddyGrant } from "@/lib/buddy/store";
+import { BuddyNotFoundError, isBuddyGrantId } from "@/entities/buddy";
+import {
+  loadBuddyBoard,
+  revokeBuddyGrant,
+} from "@/features/buddy/index.server";
+
+import { failRoute, jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

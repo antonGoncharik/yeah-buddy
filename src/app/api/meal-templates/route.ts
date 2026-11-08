@@ -1,6 +1,7 @@
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { listMealTemplates } from "@/lib/meal-templates";
+import { listMealTemplates } from "@/entities/food/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const templates = await listMealTemplates(session.userId);

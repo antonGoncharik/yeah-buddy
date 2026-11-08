@@ -1,11 +1,12 @@
-import { failRoute, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { rebuildTodaysPlannedSession } from "@/lib/workout/session-work";
 import {
   ensureWorkoutSettings,
+  rebuildTodaysPlannedSession,
   saveWorkoutSettings,
   workoutSettingsPatchSchema,
-} from "@/lib/workout/settings";
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const settings = await ensureWorkoutSettings(session.userId);

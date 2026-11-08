@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { PublicSiteFooter } from "@/components/layout/public-site-footer";
-import { APP_NAME, APP_TITLE } from "@/lib/brand";
+import { publicProgramCards } from "@/entities/share";
 import {
+  APP_NAME,
+  APP_TITLE,
   PROGRAM_PAGE_BACK,
   PUBLIC_PROGRAMS_INDEX_LEAD,
   PUBLIC_PROGRAMS_INDEX_TITLE,
-} from "@/lib/messages";
-import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-json-ld";
-import { publicProgramCards } from "@/lib/share/program-public";
+} from "@/shared/lib/core";
+import { breadcrumbJsonLd } from "@/shared/lib/seo";
+import { PublicSiteFooter } from "@/shared/ui/public-site-footer";
 
 export const revalidate = 86400;
 

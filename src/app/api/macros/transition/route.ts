@@ -1,16 +1,12 @@
 import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
   confirmTransition,
   confirmTransitionSchema,
   previewTransition,
-} from "@/lib/workout/macros";
-import { rebuildTodaysPlannedSession } from "@/lib/workout/session-work";
+  rebuildTodaysPlannedSession,
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema, whenMessage } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(
   async (session) => {

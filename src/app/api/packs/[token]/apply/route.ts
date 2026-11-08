@@ -1,17 +1,19 @@
-import { trackEvent } from "@/lib/analytics/track";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import { failRoute, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   NamedMealEmptyError,
   NamedMealLimitError,
-} from "@/lib/named-meal/errors";
+} from "@/entities/food/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
 import {
   applyPack,
   PackEmptyError,
   PackLimitError,
   PackNotFoundError,
-} from "@/lib/share/packs";
+} from "@/features/share/index.server";
+
+import { failRoute, jsonOk, rateLimitUser, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ token: string }>;

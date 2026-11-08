@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { siteOriginUrl } from "@/lib/site-url";
+import { siteOriginUrl } from "@/shared/lib/core";
 
 export default function robots(): MetadataRoute.Robots {
   const origin = siteOriginUrl().origin;

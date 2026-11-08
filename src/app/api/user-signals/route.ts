@@ -1,7 +1,8 @@
-import { isReviewRange, type ReviewRange } from "@/lib/ai/range";
-import { buildUserSignals } from "@/lib/ai/user-signals";
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+import { isReviewRange, type ReviewRange } from "@/entities/ai";
+import { buildUserSignals } from "@/entities/ai/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session, request) => {
   const params = new URL(request.url).searchParams;

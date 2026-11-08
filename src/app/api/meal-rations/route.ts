@@ -1,14 +1,9 @@
 import { z } from "zod";
+import { RATION_IDS, RationFoodMissingError } from "@/entities/food";
+import { applyRation } from "@/entities/food/index.server";
 
-import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { applyRation } from "@/lib/food/apply-ration";
-import { RATION_IDS, RationFoodMissingError } from "@/lib/food/ration";
+import { failRoute, jsonOk, parseJsonSchema, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const rationApplySchema = z.object({
   id: z.enum(RATION_IDS),

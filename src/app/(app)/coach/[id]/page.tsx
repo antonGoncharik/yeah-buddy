@@ -1,4 +1,4 @@
-import { CoachBoardScreen } from "@/components/coach/coach-board-screen";
+import { CoachBoardScreen } from "@/_pages/coach/coach-board";
 
 type PageProps = {
   params: Promise<{ id: string }>;

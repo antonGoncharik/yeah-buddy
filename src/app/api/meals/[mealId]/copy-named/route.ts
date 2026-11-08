@@ -1,13 +1,13 @@
-import { mealCopyFailures } from "@/lib/api/meal-copy-errors";
+import { mealCopyFailures } from "@/entities/day/index.server";
+
+import { namedMealApplySchema } from "@/entities/food";
 import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { namedMealApplySchema } from "@/lib/named-meal/schema";
-import { applyNamedMeal, NamedMealNotFoundError } from "@/lib/named-meal/store";
+  applyNamedMeal,
+  NamedMealNotFoundError,
+} from "@/entities/food/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ mealId: string }>;

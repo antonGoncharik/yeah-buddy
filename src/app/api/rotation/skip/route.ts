@@ -1,15 +1,13 @@
 import { z } from "zod";
-
 import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { WORKOUT_NOT_FOUND } from "@/lib/messages";
-import { skipTemplateInRotation } from "@/lib/workout/settings";
-import { getTemplate } from "@/lib/workout/templates";
+  getTemplate,
+  skipTemplateInRotation,
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { WORKOUT_NOT_FOUND } from "@/shared/lib/core";
 
 const skipSchema = z.object({
   template_id: z.string().uuid(),

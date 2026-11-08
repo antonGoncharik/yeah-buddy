@@ -1,6 +1,7 @@
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getStrengthProgress } from "@/lib/workout/progress";
+import { getStrengthProgress } from "@/entities/workout/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const progress = await getStrengthProgress(session.userId);

@@ -1,8 +1,8 @@
-import { failRoute, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { CoachNotFoundError } from "@/lib/coach/errors";
-import { isCoachGrantId } from "@/lib/coach/id";
-import { renewCoachGrant } from "@/lib/coach/store";
+import { CoachNotFoundError, isCoachGrantId } from "@/entities/coach";
+import { renewCoachGrant } from "@/features/coach/index.server";
+
+import { failRoute, jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

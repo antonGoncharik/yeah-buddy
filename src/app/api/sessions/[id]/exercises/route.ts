@@ -1,3 +1,10 @@
+import { addSessionExerciseSchema } from "@/entities/workout";
+import {
+  addSessionExercise,
+  reorderSessionExercises,
+  reorderSessionExercisesSchema,
+} from "@/entities/workout/index.server";
+
 import {
   failRoute,
   jsonError,
@@ -5,15 +12,10 @@ import {
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { OrderMismatchError } from "@/lib/order";
-import {
-  addSessionExercise,
-  addSessionExerciseSchema,
-  reorderSessionExercises,
-  reorderSessionExercisesSchema,
-} from "@/lib/workout/session-work";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { OrderMismatchError } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

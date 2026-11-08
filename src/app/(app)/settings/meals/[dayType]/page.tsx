@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { MealTemplateScreen } from "@/components/settings/meal-template-screen";
-import { isDayType } from "@/lib/nutrition";
+import { MealTemplateScreen } from "@/_pages/settings/meal-template";
+import { isDayType } from "@/entities/nutrition";
 
 export default async function MealTemplatePage({
   params,

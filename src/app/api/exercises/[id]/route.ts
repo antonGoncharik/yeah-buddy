@@ -1,19 +1,20 @@
 import type { NextResponse } from "next/server";
-
-import { failRoute, jsonError, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { requireSession } from "@/lib/auth/require-session";
-import { CHECK_FIELDS } from "@/lib/messages";
-import { CatalogExerciseNotFoundError } from "@/lib/workout/exercise-catalog-errors";
+import { CatalogExerciseNotFoundError } from "@/entities/workout";
 import {
   archiveExercise,
   exerciseUpdateSchema,
   getExercise,
+  overlayPhaseWorkingMax,
+  rebuildUnstartedPlannedSessions,
   StartingMaxLockedError,
   updateExercise,
-} from "@/lib/workout/exercises";
-import { overlayPhaseWorkingMax } from "@/lib/workout/macro-maxes";
-import { rebuildUnstartedPlannedSessions } from "@/lib/workout/session-work";
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonError, jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { requireSession } from "@/shared/lib/auth/index.server";
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

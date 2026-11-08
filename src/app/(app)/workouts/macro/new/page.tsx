@@ -1,4 +1,4 @@
-import { NewMacroScreen } from "@/components/workout/new-macro-screen";
+import { NewMacroScreen } from "@/_pages/workouts/new-macro";
 
 export default function NewMacroPage() {
   return <NewMacroScreen />;

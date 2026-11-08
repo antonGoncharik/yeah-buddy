@@ -1,19 +1,29 @@
 import { z } from "zod";
+import {
+  ReviewError,
+  rankPlateCatalog,
+  reviewStatus,
+  toPlateFoodRef,
+} from "@/entities/ai";
+import {
+  analyzeTextMeal,
+  normalizeMealLogText,
+} from "@/entities/ai/index.server";
 
-import { ReviewError, reviewStatus } from "@/lib/ai/errors";
-import { rankPlateCatalog, toPlateFoodRef } from "@/lib/ai/plate-catalog";
-import { analyzeTextMeal, normalizeMealLogText } from "@/lib/ai/text-meal";
-import { trackAiRequest } from "@/lib/analytics/ai";
-import { rateLimitUser } from "@/lib/api/rate-limit";
+import { listFoods } from "@/entities/food/index.server";
+
+import { trackAiRequest } from "@/entities/growth/analytics/index.server";
+
 import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { listFoods } from "@/lib/food/store";
-import { AI_TEXT_MEAL_EMPTY } from "@/lib/messages";
+  rateLimitUser,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { AI_TEXT_MEAL_EMPTY } from "@/shared/lib/core";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

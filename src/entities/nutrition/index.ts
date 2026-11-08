@@ -1,0 +1,157 @@
+export {
+  ageYearsLabel,
+  BODY_HEIGHT_MAX_CM,
+  BODY_HEIGHT_MIN_CM,
+  birthYearFromAge,
+  defaultBodyHeightCm,
+  isPresetBodyHeightCm,
+  parseHeightInput,
+  profileAgeBounds,
+  profileAgeYears,
+  profileHeightCm,
+} from "./model/body-profile";
+export { closeDayCombo } from "./model/close-day";
+export type { EnergyGoalOffer } from "./model/energy-goal";
+export {
+  ENERGY_GOAL_LOOKBACK_DAYS,
+  energyGoalHint,
+  energyGoalLine,
+  energyGoalOffer,
+  energyGoalPayload,
+} from "./model/energy-goal";
+export {
+  consecutiveProteinHits,
+  DARK_THEME_LABEL,
+  DICTATE_CAPTURE_LABEL,
+  DICTATE_IDLE_LINE,
+  DICTATE_SPEAK_LINE,
+  FAVORITE_OFFER_HINT,
+  favoriteOfferLine,
+  firstPhaseLine,
+  foodSearchEmptyLine,
+  goalModeLine,
+  hundredWeightLine,
+  INVITE_QR_CAPTION,
+  LIGHT_WEIGHT_LINE,
+  liveProteinHits,
+  macrosClosedLine,
+  mealEmptyLine,
+  mealProteinShareLine,
+  overflowKcalLabel,
+  PLATE_BURST_MS,
+  PLATE_CAPTURE_LABEL,
+  PLATE_IDLE_LINE,
+  PROTEIN_CLOSED_LABEL,
+  PROTEIN_CLOSED_MS,
+  PROTEIN_STREAK_WINDOW,
+  packQrCaption,
+  priorProteinHits,
+  proteinAlmostLine,
+  proteinClosed,
+  proteinWeekLine,
+  REST_DONE_LABEL,
+  SKIP_SESSION_LABEL,
+  SPLASH_HOLD_MS,
+  STEADY_WEIGHT_DAYS,
+  STEADY_WEIGHT_LINE,
+  sessionDoneHeadline,
+  sessionDoneLead,
+  sessionRaiseLine,
+  steadyWeightLine,
+  trainingDayGapLine,
+  waistGapLine,
+  weightGapLine,
+} from "./model/flavor";
+export { goalForecastExtension, goalForecastLine } from "./model/goal-forecast";
+export {
+  assertGoalSettingsAllowed,
+  UnsafeGoalError,
+} from "./model/goal-safety";
+export {
+  eveningMacroGapLine,
+  MACRO_GAP_PROTEIN_MIN,
+  macroGapProteinOffers,
+  todayStatusLine,
+} from "./model/macro-gap-hint";
+export {
+  macroOverGoal,
+  macroRoomGrams,
+  macroShortfallGrams,
+} from "./model/macro-hit";
+export type {
+  Macros,
+  OnboardingGoal,
+  OnboardingSex,
+} from "./model/nutrition-entry";
+export {
+  calcKcalFromMacros,
+  calcMacrosFromPer100,
+  DAY_TEMPLATE_TITLES,
+  DAY_TYPE_LABELS,
+  DEFAULT_REST_MACRO_GOALS,
+  DEFAULT_TRAINING_MACRO_GOALS,
+  defaultMacroGoals,
+  formatGrams,
+  formatKcal,
+  formatMacro,
+  getMealLabel,
+  hiddenMealSlotsNote,
+  isDayType,
+  isMealType,
+  isMealVisible,
+  MEAL_DISPLAY_ORDER,
+  mealExistsReplace,
+  ONBOARDING_GOAL_OPTIONS,
+  ONBOARDING_SEX_OPTIONS,
+  QUICK_GRAMS,
+  repeatYesterdayMealLabel,
+  shareMealLine,
+  suggestMacroGoals,
+  sumMealItems,
+  sumMeals,
+  visibleMealTypes,
+  yesterdayMealSource,
+} from "./model/nutrition-entry";
+export type {
+  HistoryMetric,
+  MacroAverages,
+  NutritionHits,
+  NutritionMetric,
+  NutritionRange,
+} from "./model/nutrition-stats";
+export {
+  chronological,
+  hasOlderThanRange,
+  isNutritionRange,
+  KCAL_HIT_RATIO,
+  MACRO_HIT_RATIO,
+  metricFact,
+  metricTarget,
+  nutritionHits,
+  pluralDays,
+  proteinPerKgStats,
+  splitAverages,
+  windowDays,
+} from "./model/nutrition-stats";
+export {
+  ONBOARDING_ACTIVITY_OPTIONS,
+  ONBOARDING_PACE_OPTIONS,
+  paceHint,
+} from "./model/profile-energy";
+export type { ProteinCloseCandidate } from "./model/protein-close";
+export { proteinCloseOffers } from "./model/protein-close";
+
+export type {
+  CopyDayHint,
+  Day,
+  DayHistoryRow,
+  DayType,
+  Food,
+  FoodState,
+  MealItem,
+  MealTemplateDetail,
+  MealTemplateItemView,
+  MealType,
+  NamedMealHint,
+  NamedMealItem,
+} from "./model/types";

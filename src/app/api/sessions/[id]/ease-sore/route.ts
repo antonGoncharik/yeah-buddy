@@ -1,15 +1,10 @@
 import { z } from "zod";
+import type { MuscleId } from "@/entities/workout";
+import { MUSCLE_IDS } from "@/entities/workout";
+import { easeSoreSession } from "@/entities/workout/index.server";
 
-import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import type { MuscleId } from "@/lib/types";
-import { MUSCLE_IDS } from "@/lib/workout/muscle-taxonomy";
-import { easeSoreSession } from "@/lib/workout/sore-apply";
+import { failRoute, jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const schema = z.object({
   muscles: z

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-
-import { rateLimitIp } from "@/lib/api/rate-limit";
-import { getServerEnv } from "@/lib/env";
-import { renderShareCardJpeg } from "@/lib/share/share-card-jpeg";
-import { WEEK_CARD_QUERY_LIMIT } from "@/lib/share/week-card";
+import {
+  renderShareCardJpeg,
+  WEEK_CARD_QUERY_LIMIT,
+} from "@/entities/share/index.server";
+import { rateLimitIp } from "@/shared/api";
+import { getServerEnv } from "@/shared/config/index.server";
 
 export async function GET(request: Request): Promise<NextResponse> {
   const limited = rateLimitIp(request, "share_card", 10, 60_000);

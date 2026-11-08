@@ -1,4 +1,21 @@
 import { z } from "zod";
+import {
+  classifyMealItemPatch,
+  isDayWritable,
+  lumpMealItemSchema,
+  writeStateFromDay,
+} from "@/entities/day";
+import {
+  deleteMealItem,
+  getDateForMeal,
+  getDayByDate,
+  getMealItem,
+  getUserCalendarToday,
+  moveMealItem,
+  PastDayLockedError,
+  updateLumpMealItem,
+  updateMealItemGrams,
+} from "@/entities/day/index.server";
 
 import {
   failRoute,
@@ -7,23 +24,10 @@ import {
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { classifyMealItemPatch, lumpMealItemSchema } from "@/lib/day/lump";
-import {
-  deleteMealItem,
-  getDateForMeal,
-  getDayByDate,
-  getMealItem,
-  getUserCalendarToday,
-  isDayWritable,
-  moveMealItem,
-  PastDayLockedError,
-  updateLumpMealItem,
-  updateMealItemGrams,
-  writeStateFromDay,
-} from "@/lib/days";
-import { CHECK_FIELDS, NOT_FOUND } from "@/lib/messages";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS, NOT_FOUND } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

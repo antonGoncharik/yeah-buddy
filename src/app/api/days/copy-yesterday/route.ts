@@ -1,4 +1,11 @@
 import { z } from "zod";
+import { isIsoDate } from "@/entities/day";
+import {
+  copyYesterday,
+  DayConflictError,
+  PastDayLockedError,
+  YesterdayMissingError,
+} from "@/entities/day/index.server";
 
 import {
   failRoute,
@@ -6,15 +13,8 @@ import {
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
-  copyYesterday,
-  DayConflictError,
-  isIsoDate,
-  PastDayLockedError,
-  YesterdayMissingError,
-} from "@/lib/days";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const bodySchema = z.object({
   date: z.string(),

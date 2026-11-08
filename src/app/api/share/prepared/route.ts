@@ -1,10 +1,8 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import { jsonError, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getServerEnv } from "@/lib/env";
-import { recordFunnelEvent } from "@/lib/funnel";
-import { CHECK_FIELDS, LOAD_FAILED } from "@/lib/messages";
+import { recordFunnelEvent } from "@/entities/funnel/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
 import {
   JOY_KINDS,
   joyInlineQuery,
@@ -12,14 +10,19 @@ import {
   joyShareCaption,
   SHARE_FAILED,
   sanitizeJoyLift,
-} from "@/lib/share/joy";
+} from "@/entities/share";
 import {
   joyInlinePhotoResult,
   joyPhotoOrigin,
   joyPhotoUrl,
-} from "@/lib/share/prepared";
-import { createBot, getAppShareUrl } from "@/lib/telegram/bot";
-import { SESSION_FEELS } from "@/lib/workout/labels";
+} from "@/entities/share/index.server";
+import { SESSION_FEELS } from "@/entities/workout";
+import { createBot, getAppShareUrl } from "@/features/telegram/index.server";
+import { jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { getServerEnv } from "@/shared/config/index.server";
+import { CHECK_FIELDS, LOAD_FAILED } from "@/shared/lib/core";
 
 const joyShareRequestSchema = z.object({
   kind: z.enum(JOY_KINDS),

@@ -1,9 +1,10 @@
-import { failRoute, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   getMuscleSnapshot,
   parseMuscleHorizonDays,
-} from "@/lib/workout/muscle-load";
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session, request) => {
   const days = parseMuscleHorizonDays(request.nextUrl.searchParams.get("days"));

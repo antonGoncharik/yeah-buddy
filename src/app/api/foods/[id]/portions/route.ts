@@ -1,7 +1,9 @@
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getUserCalendarToday } from "@/lib/day/writable";
-import { listPortionChips } from "@/lib/food/portion-log";
+import { getUserCalendarToday } from "@/entities/day/index.server";
+
+import { listPortionChips } from "@/entities/food/index.server";
+
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

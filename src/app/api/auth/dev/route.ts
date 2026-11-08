@@ -1,9 +1,10 @@
 import type { NextResponse } from "next/server";
+import { ensureInitialData } from "@/entities/food/index.server";
 
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { setSessionCookie } from "@/lib/auth/session";
-import { upsertTelegramUser } from "@/lib/auth/upsert-user";
-import { ensureInitialData } from "@/lib/seed";
+import { upsertTelegramUser } from "@/entities/user/index.server";
+
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { setSessionCookie } from "@/shared/lib/auth/index.server";
 
 const DEV_TELEGRAM_ID = -1;
 

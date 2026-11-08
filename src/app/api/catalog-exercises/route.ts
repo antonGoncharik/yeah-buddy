@@ -1,6 +1,7 @@
-import { failRoute, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { searchCatalogExercises } from "@/lib/workout/exercise-catalog-store";
+import { searchCatalogExercises } from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (_session, request) => {
   const query = new URL(request.url).searchParams.get("q") ?? "";

@@ -1,4 +1,4 @@
-import { ShareInviteScreen } from "@/components/share/share-invite-screen";
+import { ShareInviteScreen } from "@/_pages/settings/share-invite";
 
 export default function SettingsInvitePage() {
   return <ShareInviteScreen />;

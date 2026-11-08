@@ -1,20 +1,22 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   BuddyNotFoundError,
   BuddyOwnError,
   BuddyTakenError,
-} from "@/lib/buddy/errors";
-import { readBuddyToken } from "@/lib/buddy/start";
-import { claimBuddyGrant } from "@/lib/buddy/store";
+  readBuddyToken,
+} from "@/entities/buddy";
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { claimBuddyGrant } from "@/features/buddy/index.server";
+
+import {
+  failRoute,
+  jsonOk,
+  parseJsonSchema,
+  rateLimitUser,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 const bodySchema = z.object({
   token: z.string().trim().min(1).max(80),

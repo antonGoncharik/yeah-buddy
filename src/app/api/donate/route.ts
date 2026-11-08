@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { DONATE_MAX, DONATE_MIN } from "@/entities/donate";
+import { isInboxAuthor } from "@/entities/inbox";
+import { createDonateInvoiceLink } from "@/features/donate/index.server";
 
 import {
   failRoute,
@@ -6,13 +9,11 @@ import {
   jsonOk,
   parseJsonSchema,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { DONATE_MAX, DONATE_MIN } from "@/lib/donate/amount";
-import { createDonateInvoiceLink } from "@/lib/donate/invoice";
-import { getServerEnv } from "@/lib/env";
-import { isInboxAuthor } from "@/lib/inbox/letter";
-import { CHECK_FIELDS, DONATE_REJECT } from "@/lib/messages";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { getServerEnv } from "@/shared/config/index.server";
+import { CHECK_FIELDS, DONATE_REJECT } from "@/shared/lib/core";
 
 const bodySchema = z.object({
   stars: z.number().int().min(DONATE_MIN).max(DONATE_MAX),

@@ -1,11 +1,16 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { FormulaSetSpec, WorkoutFormulas } from "@/lib/types";
-import { specForPhase } from "@/lib/workout/cycle";
-import { calcPlannedWeight } from "@/lib/workout/formulas";
-import { getCurrentMacroState } from "@/lib/workout/macro-state";
-import { parseFormulas } from "@/lib/workout/parse-formulas";
-import { ensureWorkoutSettings } from "@/lib/workout/settings";
-import { plannedTestMax } from "@/lib/workout/test-raise";
+import type { FormulaSetSpec, WorkoutFormulas } from "@/entities/workout";
+import {
+  calcPlannedWeight,
+  parseFormulas,
+  plannedTestMax,
+  specForPhase,
+} from "@/entities/workout";
+import {
+  ensureWorkoutSettings,
+  getCurrentMacroState,
+} from "@/entities/workout/index.server";
+
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 const DEV_TELEGRAM_ID = -1;
 

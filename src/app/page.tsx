@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-
-import { OutsideTelegramScreen } from "@/components/layout/outside-telegram-screen";
-import { APP_DESCRIPTION, APP_NAME, APP_TITLE } from "@/lib/brand";
-import { getServerEnv } from "@/lib/env";
-import { OPEN_VIA_BOT_FAQ } from "@/lib/messages";
-import { siteOriginUrl } from "@/lib/site-url";
 import {
   landingCtaPath,
   publicBotChatUrl,
-} from "@/lib/telegram/public-bot-url";
+} from "@/features/telegram/index.server";
+import { getServerEnv } from "@/shared/config/index.server";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_TITLE,
+  OPEN_VIA_BOT_FAQ,
+  siteOriginUrl,
+} from "@/shared/lib/core";
+import { OutsideTelegramScreen } from "@/widgets/day";
 
 export const revalidate = 86400;
 

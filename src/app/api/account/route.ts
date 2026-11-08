@@ -1,7 +1,9 @@
-import { deleteUserById } from "@/lib/account/delete";
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { clearSessionCookie } from "@/lib/auth/session";
+import { deleteUserById } from "@/entities/user/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { clearSessionCookie } from "@/shared/lib/auth/index.server";
 
 export const DELETE = sessionRoute(async (session) => {
   await deleteUserById(session.userId);

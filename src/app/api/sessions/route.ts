@@ -1,22 +1,24 @@
+import { isIsoDate } from "@/entities/day";
+import {
+  createSession,
+  createSessionSchema,
+  getTodayWorkoutState,
+  resolveEaseWeek,
+  SessionConflictError,
+  TemplateEmptyError,
+  TemplateNotFoundError,
+} from "@/entities/workout/index.server";
+
 import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { isIsoDate } from "@/lib/day/dates";
-import { CHECK_DATE } from "@/lib/messages";
-import { resolveEaseWeek } from "@/lib/workout/ease-week-store";
-import {
-  createSession,
-  createSessionSchema,
-  getTodayWorkoutState,
-  SessionConflictError,
-  TemplateEmptyError,
-} from "@/lib/workout/sessions";
-import { TemplateNotFoundError } from "@/lib/workout/templates";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_DATE } from "@/shared/lib/core";
 
 export const GET = sessionRoute(async (session, request) => {
   const date = new URL(request.url).searchParams.get("date");

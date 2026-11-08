@@ -1,4 +1,4 @@
-import { BuddyBoardScreen } from "@/components/buddy/buddy-board-screen";
+import { BuddyBoardScreen } from "@/_pages/buddy/buddy-board";
 
 export default async function BuddyBoardPage({
   params,

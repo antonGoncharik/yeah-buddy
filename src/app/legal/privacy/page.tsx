@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { PublicSiteFooter } from "@/components/layout/public-site-footer";
-import { APP_NAME } from "@/lib/brand";
 import {
+  APP_NAME,
   PROGRAM_PAGE_BACK,
   PUBLIC_FOOTER_CONTACT,
   PUBLIC_FOOTER_PRIVACY,
-} from "@/lib/messages";
+} from "@/shared/lib/core";
+import { PublicSiteFooter } from "@/shared/ui/public-site-footer";
 
 export const revalidate = 86400;
 

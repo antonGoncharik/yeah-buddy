@@ -1,17 +1,19 @@
 import type { NextResponse } from "next/server";
 import { z } from "zod";
-import { classifyStartAttribution } from "@/lib/analytics/start-attribution";
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { setSessionCookie } from "@/lib/auth/session";
-import { upsertTelegramUser } from "@/lib/auth/upsert-user";
-import { getServerEnv } from "@/lib/env";
-import { OPEN_VIA_BOT } from "@/lib/messages";
-import { ensureInitialData } from "@/lib/seed";
-import { rememberUserTimezone } from "@/lib/telegram/reminders";
+import { ensureInitialData } from "@/entities/food/index.server";
+
+import { classifyStartAttribution } from "@/entities/growth/analytics";
+import { upsertTelegramUser } from "@/entities/user/index.server";
+
+import { rememberUserTimezone } from "@/features/telegram/index.server";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { getServerEnv } from "@/shared/config/index.server";
+import { setSessionCookie } from "@/shared/lib/auth/index.server";
+import { OPEN_VIA_BOT } from "@/shared/lib/core";
 import {
   readStartParamFromInitData,
   verifyTelegramInitData,
-} from "@/lib/telegram/verify-init-data";
+} from "@/shared/lib/telegram/index.server";
 
 const bodySchema = z.object({
   initData: z.string().min(1),

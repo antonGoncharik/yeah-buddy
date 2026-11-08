@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-
-import { AddMealItemScreen } from "@/components/day/add-meal-item-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { isDayType, isMealType, isMealVisible } from "@/lib/nutrition";
+import { isDayType, isMealType, isMealVisible } from "@/entities/nutrition";
+import { AppHeader } from "@/shared/ui/app-header";
+import { AddMealItemScreen } from "@/widgets/day";
 
 export default async function AddTemplateItemPage({
   params,

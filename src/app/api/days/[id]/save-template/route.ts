@@ -1,9 +1,10 @@
-import { failRoute, jsonOk, whenError, whenMessage } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   DayTemplateEmptyError,
   saveDayAsMealTemplate,
-} from "@/lib/day/save-template";
+} from "@/entities/day/index.server";
+
+import { failRoute, jsonOk, whenError, whenMessage } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

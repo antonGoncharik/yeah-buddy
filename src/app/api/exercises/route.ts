@@ -1,15 +1,16 @@
-import { failRoute, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import type { MuscleId } from "@/lib/types";
+import type { MuscleId } from "@/entities/workout";
+import { MUSCLE_IDS } from "@/entities/workout";
 import {
   createExercise,
+  ensureWorkoutSettings,
   exerciseCreateSchema,
   listExercises,
   listExercisesForMuscle,
-} from "@/lib/workout/exercises";
-import { overlayPhaseWorkingMax } from "@/lib/workout/macro-maxes";
-import { MUSCLE_IDS } from "@/lib/workout/muscle-taxonomy";
-import { ensureWorkoutSettings } from "@/lib/workout/settings";
+  overlayPhaseWorkingMax,
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 function parseMuscleFilter(value: string | null): MuscleId | null {
   if (!value || value.trim() === "") {

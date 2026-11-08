@@ -1,18 +1,22 @@
-import { trackEvent } from "@/lib/analytics/track";
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getServerEnv } from "@/lib/env";
-import { recordFunnelEvent } from "@/lib/funnel";
-import { LOAD_FAILED } from "@/lib/messages";
+import { recordFunnelEvent } from "@/entities/funnel/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
 import {
   encodeMuscleWeekCard,
+  joyPhotoOrigin,
+  loadMuscleWeekCard,
   MUSCLE_WEEK_CARD_EMPTY,
   muscleWeekCardCaption,
   muscleWeekCardPhotoUrl,
-} from "@/lib/share/muscle-week-card";
-import { loadMuscleWeekCard } from "@/lib/share/muscle-week-card-load";
-import { joyPhotoOrigin, muscleWeekInlineResults } from "@/lib/share/prepared";
-import { createBot, getAppShareUrl } from "@/lib/telegram/bot";
+  muscleWeekInlineResults,
+} from "@/entities/share/index.server";
+import { createBot, getAppShareUrl } from "@/features/telegram/index.server";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { getServerEnv } from "@/shared/config/index.server";
+import { LOAD_FAILED } from "@/shared/lib/core";
 
 export const POST = sessionRoute(async (session) => {
   let card: Awaited<ReturnType<typeof loadMuscleWeekCard>>;

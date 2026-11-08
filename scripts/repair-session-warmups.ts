@@ -1,17 +1,22 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { WorkoutSet } from "@/lib/types";
-import { BARBELL_WARMUP, CABLE_WARMUP } from "@/lib/workout/formula-warmups";
-import { mapWorkoutSet } from "@/lib/workout/map-session";
-import { loadPlanContext, type PlanContext } from "@/lib/workout/session-plan";
-import { getSession } from "@/lib/workout/session-read";
-import { ensureWorkoutSettings } from "@/lib/workout/settings";
+import type { WorkoutSet } from "@/entities/workout";
 import {
+  BARBELL_WARMUP,
+  CABLE_WARMUP,
+  mapWorkoutSet,
+  type PlanContext,
   type PlannedSetRow,
   plannedSetsForSlot,
   slotFor,
-} from "@/lib/workout/slot-plan";
-import { getTemplate } from "@/lib/workout/templates";
-import { trackCurrentWeight } from "@/lib/workout/track-line";
+  trackCurrentWeight,
+} from "@/entities/workout";
+import {
+  ensureWorkoutSettings,
+  getSession,
+  getTemplate,
+  loadPlanContext,
+} from "@/entities/workout/index.server";
+
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 const USAGE =
   "usage: tsx --env-file=.env.local scripts/repair-session-warmups.ts <user-id> <macro-cycle-id>";

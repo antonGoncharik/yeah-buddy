@@ -1,14 +1,19 @@
-import { failRoute, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getUserCalendarToday } from "@/lib/day/writable";
-import { rankFavoriteOffers } from "@/lib/food/favorite-offer";
+import { getUserCalendarToday } from "@/entities/day/index.server";
+
+import {
+  foodInputSchema,
+  parseFoodListFilter,
+  rankFavoriteOffers,
+} from "@/entities/food";
 import {
   createFood,
   foodsAreStarterOnly,
   listFavoriteOfferHits,
   listFoods,
-} from "@/lib/food/store";
-import { foodInputSchema, parseFoodListFilter } from "@/lib/foods";
+} from "@/entities/food/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session, request) => {
   const params = new URL(request.url).searchParams;

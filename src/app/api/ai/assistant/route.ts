@@ -1,21 +1,23 @@
 import { z } from "zod";
-
 import {
   ASSISTANT_ANSWER_MAX,
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
-} from "@/lib/ai/assistant/limits";
-import { runAssistant } from "@/lib/ai/assistant/run";
-import { ReviewError, reviewStatus } from "@/lib/ai/errors";
-import { trackAiRequest } from "@/lib/analytics/ai";
-import { rateLimitUser } from "@/lib/api/rate-limit";
+  ReviewError,
+  reviewStatus,
+} from "@/entities/ai";
+import { runAssistant } from "@/entities/ai/index.server";
+
+import { trackAiRequest } from "@/entities/growth/analytics/index.server";
+
 import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+  rateLimitUser,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,16 +1,15 @@
 import type { NextResponse } from "next/server";
-
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { getServerEnv } from "@/lib/env";
-import {
-  captureServerError,
-  reportRemindersCronResult,
-} from "@/lib/monitoring/sentry";
 import {
   isCronAuthorized,
   parseReminderCronShard,
   runRemindersCronAll,
-} from "@/lib/telegram/reminders";
+} from "@/features/telegram/index.server";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { getServerEnv } from "@/shared/config/index.server";
+import {
+  captureServerError,
+  reportRemindersCronResult,
+} from "@/shared/lib/monitoring";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,9 +1,10 @@
-import { ReviewError, reviewStatus } from "@/lib/ai/errors";
-import { reviewMealTemplatesWithModel } from "@/lib/ai/meal-template-review";
-import { trackAiRequest } from "@/lib/analytics/ai";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
+import { ReviewError, reviewStatus } from "@/entities/ai";
+import { reviewMealTemplatesWithModel } from "@/entities/ai/index.server";
+
+import { trackAiRequest } from "@/entities/growth/analytics/index.server";
+
+import { failRoute, jsonError, jsonOk, rateLimitUser } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

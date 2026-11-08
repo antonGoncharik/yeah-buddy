@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { ProgramDetailScreen } from "@/components/share/program-detail-screen";
-import { isPublicProgramId } from "@/lib/share/program-public";
+import { ProgramDetailScreen } from "@/_pages/share/program-detail";
+import { isPublicProgramId } from "@/entities/share";
 
 export default async function ProgramPage({
   params,

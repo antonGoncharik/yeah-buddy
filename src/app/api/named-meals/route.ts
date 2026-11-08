@@ -1,19 +1,21 @@
+import { PastDayLockedError } from "@/entities/day/index.server";
+
+import { namedMealSaveSchema } from "@/entities/food";
+import {
+  listNamedMealHints,
+  NamedMealEmptyError,
+  NamedMealLimitError,
+  saveNamedMealFromMeal,
+} from "@/entities/food/index.server";
+
 import {
   failRoute,
   jsonOk,
   parseJsonSchema,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { PastDayLockedError } from "@/lib/days";
-import { namedMealSaveSchema } from "@/lib/named-meal/schema";
-import {
-  listNamedMealHints,
-  NamedMealEmptyError,
-  NamedMealLimitError,
-  saveNamedMealFromMeal,
-} from "@/lib/named-meal/store";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const namedMeals = await listNamedMealHints(session.userId);

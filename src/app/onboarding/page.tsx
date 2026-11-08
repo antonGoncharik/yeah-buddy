@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { ScreenLoading } from "@/components/layout/screen-status";
-import { OnboardingScreen } from "@/components/onboarding/onboarding-screen";
+import { OnboardingScreen } from "@/_pages/onboarding/onboarding";
+import { ScreenLoading } from "@/shared/ui/screen-status";
 
 export default function OnboardingPage() {
   return (

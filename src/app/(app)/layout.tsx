@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { BuddyCatcher } from "@/components/buddy/buddy-catcher";
-import { CoachCatcher } from "@/components/coach/coach-catcher";
-import { AppProviders } from "@/components/layout/app-providers";
-import { BottomNav } from "@/components/layout/bottom-nav";
-import { OutboxSync } from "@/components/layout/outbox-sync";
-import { ResetWindowScroll } from "@/components/layout/reset-window-scroll";
-import { TelegramBackSwipeGuard } from "@/components/layout/telegram-back-swipe-guard";
-import { TelegramBoot } from "@/components/layout/telegram-boot";
-import { TelegramGate } from "@/components/layout/telegram-gate";
-import { MealDraftCatcher } from "@/components/meal-chat/meal-draft-catcher";
-import { OnboardingGate } from "@/components/onboarding/onboarding-gate";
-import { PackCatcher } from "@/components/share/pack-catcher";
+import { AppProviders } from "@/_app/app-providers";
+import { BottomNav } from "@/_app/bottom-nav";
+import { OutboxSync } from "@/_app/outbox-sync";
+import { ResetWindowScroll } from "@/_app/reset-window-scroll";
+import { TelegramBackSwipeGuard } from "@/_app/telegram-back-swipe-guard";
+import { TelegramBoot } from "@/_app/telegram-boot";
+import { TelegramGate } from "@/_app/telegram-gate";
+import { MealDraftCatcher } from "@/features/meal-chat";
+import { OnboardingGate } from "@/features/onboarding";
+import { BuddyCatcher } from "@/widgets/buddy";
+import { CoachCatcher } from "@/widgets/coach";
+import { PackCatcher } from "@/widgets/share";
 
 export const metadata: Metadata = {
   robots: {

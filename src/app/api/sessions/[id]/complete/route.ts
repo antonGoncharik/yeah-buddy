@@ -1,12 +1,14 @@
 import type { NextResponse } from "next/server";
 
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { requireSession } from "@/lib/auth/require-session";
-import { CHECK_FIELDS } from "@/lib/messages";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import "@/features/telegram/index.server";
 import {
   completeSessionAsPlanned,
   completeSessionSchema,
-} from "@/lib/workout/session-work";
+} from "@/entities/workout/index.server";
+
+import { requireSession } from "@/shared/lib/auth/index.server";
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

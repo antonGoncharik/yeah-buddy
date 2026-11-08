@@ -1,12 +1,11 @@
 import type { Update } from "grammy/types";
 import { NextResponse } from "next/server";
-
-import { getServerEnv } from "@/lib/env";
-import { createBot } from "@/lib/telegram/bot";
+import { createBot } from "@/features/telegram/index.server";
+import { getServerEnv } from "@/shared/config/index.server";
 import {
   isDuplicateTelegramUpdate,
   rememberTelegramUpdate,
-} from "@/lib/telegram/update-dedup";
+} from "@/shared/lib/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

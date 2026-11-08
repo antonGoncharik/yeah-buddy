@@ -1,10 +1,10 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   isListedProgramPresetId,
   isProgramPresetId,
   parseGrantedPrograms,
   programPresetById,
-} from "@/lib/workout/program-presets";
+} from "@/entities/workout";
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 const USAGE =
   "usage: npm run program:grant -- <telegram-username> <preset-id> [--revoke]";

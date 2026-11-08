@@ -1,6 +1,7 @@
-import { jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { listWeek } from "@/lib/day/week-load";
+import { listWeek } from "@/entities/day/index.server";
+
+import { jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   return jsonOk(await listWeek(session.userId));

@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
-
-import { parseCatalogExerciseDumpRow } from "@/lib/workout/exercise-catalog-map";
-import { upsertCatalogExerciseDump } from "@/lib/workout/exercise-catalog-store";
-import { assertStarterCatalogMapComplete } from "@/lib/workout/starter-catalog-map";
+import {
+  assertStarterCatalogMapComplete,
+  parseCatalogExerciseDumpRow,
+} from "@/entities/workout";
+import { upsertCatalogExerciseDump } from "@/entities/workout/index.server";
 
 const CHUNK = 200;
 

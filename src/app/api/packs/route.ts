@@ -1,23 +1,27 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { recordFunnelEvent } from "@/lib/funnel";
-import { CHECK_FIELDS } from "@/lib/messages";
+import { recordFunnelEvent } from "@/entities/funnel/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { isSharePackKind } from "@/entities/share";
 import {
   listOwnedPacks,
   PackEmptyError,
   PackLimitError,
   publishLivePack,
   publishMealPack,
-} from "@/lib/share/packs";
-import { isSharePackKind } from "@/lib/share/payload";
+} from "@/features/share/index.server";
+
+import {
+  failRoute,
+  jsonError,
+  jsonOk,
+  parseJsonSchema,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 const bodySchema = z.object({
   kind: z.string(),

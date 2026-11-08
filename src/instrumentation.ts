@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
-import { baseSentryInitOptions } from "@/lib/monitoring/sentry-options";
+import { baseSentryInitOptions } from "@/shared/lib/monitoring";
 
 export async function register(): Promise<void> {
   const options = baseSentryInitOptions(process.env.SENTRY_DSN);

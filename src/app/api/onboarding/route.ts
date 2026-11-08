@@ -1,16 +1,13 @@
 import {
-  failRoute,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
   completeOnboarding,
   getOnboardingState,
   onboardingCompleteSchema,
-} from "@/lib/onboarding";
-import { ProgramNotOfferedError } from "@/lib/workout/templates";
+} from "@/entities/onboarding/index.server";
+
+import { ProgramNotOfferedError } from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   const onboarding = await getOnboardingState(session.userId);

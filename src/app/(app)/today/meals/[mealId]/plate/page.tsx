@@ -1,16 +1,18 @@
 import { redirect } from "next/navigation";
 
-import { PlateScreen } from "@/components/day/plate-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { getAiQuota } from "@/lib/ai/quota";
-import { getSession } from "@/lib/auth/session";
+import { PlateScreen } from "@/_pages/today/plate";
+import { getAiQuota } from "@/entities/ai/index.server";
+
 import {
   isIsoDate,
   isWritableDayDate,
   todayHomeHref,
   withDateQuery,
-} from "@/lib/day/dates";
-import { resolveRequestToday } from "@/lib/day/writable";
+} from "@/entities/day";
+import { resolveRequestToday } from "@/entities/day/index.server";
+
+import { getSession } from "@/shared/lib/auth/index.server";
+import { AppHeader } from "@/shared/ui/app-header";
 
 export default async function PlateMealPage({
   params,

@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PublicProgramScreen } from "@/components/share/public-program-screen";
-import { APP_NAME } from "@/lib/brand";
-import { getServerEnv } from "@/lib/env";
-import { PUBLIC_PROGRAMS_INDEX_TITLE } from "@/lib/messages";
-import { breadcrumbJsonLd } from "@/lib/seo/breadcrumb-json-ld";
+import { PublicProgramScreen } from "@/_pages/share/public-program";
 import {
+  programStartPayload,
   publicProgramCards,
   publicProgramIdFromSlug,
   publicProgramPath,
-} from "@/lib/share/program-public";
-import { programStartPayload } from "@/lib/share/program-start";
+} from "@/entities/share";
 import {
   landingCtaPath,
   publicBotChatUrl,
-} from "@/lib/telegram/public-bot-url";
+} from "@/features/telegram/index.server";
+import { getServerEnv } from "@/shared/config/index.server";
+import { APP_NAME, PUBLIC_PROGRAMS_INDEX_TITLE } from "@/shared/lib/core";
+import { breadcrumbJsonLd } from "@/shared/lib/seo";
 
 export const revalidate = 86400;
 

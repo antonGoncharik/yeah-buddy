@@ -1,6 +1,7 @@
-import { failRoute, jsonOk, readHistoryQuery } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { listSessionHistory } from "@/lib/workout/sessions";
+import { listSessionHistory } from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, readHistoryQuery } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session, request) => {
   const query = readHistoryQuery(request);

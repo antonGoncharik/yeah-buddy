@@ -1,9 +1,10 @@
-import { failRoute, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
 import {
   FeaturedProgramNotFoundError,
   loadFeaturedProgramDetail,
-} from "@/lib/share/program-load";
+} from "@/features/share/index.server";
+
+import { failRoute, jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

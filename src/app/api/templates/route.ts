@@ -1,13 +1,14 @@
-import { failRoute, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { ensureWorkoutSettings } from "@/lib/workout/settings";
 import {
   createTemplate,
+  ensureWorkoutSettings,
   listTemplates,
   rotationPatchSchema,
   saveRotation,
   templateWriteSchema,
-} from "@/lib/workout/templates";
+} from "@/entities/workout/index.server";
+
+import { failRoute, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   await ensureWorkoutSettings(session.userId);

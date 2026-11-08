@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { ReviewScreen } from "@/components/ai/review-screen";
+import { ReviewScreen } from "@/_pages/progress/review";
 
 export default function ProgressPage() {
   return (

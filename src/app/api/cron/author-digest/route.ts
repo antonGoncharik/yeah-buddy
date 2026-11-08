@@ -1,10 +1,11 @@
 import type { NextResponse } from "next/server";
 
-import { sendAuthorDigest } from "@/lib/analytics/author-digest";
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { getServerEnv } from "@/lib/env";
-import { captureServerError } from "@/lib/monitoring/sentry";
-import { isCronAuthorized } from "@/lib/telegram/reminders";
+import { sendAuthorDigest } from "@/features/analytics/index.server";
+
+import { isCronAuthorized } from "@/features/telegram/index.server";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { getServerEnv } from "@/shared/config/index.server";
+import { captureServerError } from "@/shared/lib/monitoring";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

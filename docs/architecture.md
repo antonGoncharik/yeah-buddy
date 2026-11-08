@@ -2,6 +2,10 @@
 
 Yeah Buddy is a Telegram Mini App (Next.js App Router) with a cookie session and a client-side offline layer.
 
+## Layers
+
+Feature-Sliced Design lives next to the App Router. `src/app` stays the route tree and is ignored by the architecture linter. The other layers, from the top down, are `src/_pages` (screens), `src/_app` (shell), `src/widgets`, `src/features`, `src/entities`, and `src/shared`. A file imports only from layers below it, or from its own slice. Slices on the same layer reach each other through a public `@x` entry, not through each other's internals. `src/_pages` and `src/_app` are prefixed so Next.js does not treat them as the Pages Router.
+
 ## Auth and session
 
 - `POST /api/auth/telegram` validates Telegram `initData`, upserts `users`, and sets an HTTP-only session cookie (signed with `SESSION_SECRET`).
@@ -10,13 +14,13 @@ Yeah Buddy is a Telegram Mini App (Next.js App Router) with a cookie session and
 
 ## Client data loading
 
-- Screens load JSON from `/api/*` via `cachedGet` (`src/lib/api-cache.ts`).
+- Screens load JSON from `/api/*` via `cachedGet` (`src/shared/api/api-cache.ts`).
 - Cache keys include the authenticated `user_id` from `ensureCacheOwner` after login so accounts do not share entries.
 - Stale-while-revalidate: cached data renders immediately; network refresh updates state in the background.
 
 ## Offline outbox
 
-- Mutations enqueue `OutboxOp` records (`src/lib/outbox.ts`) and flush through `flushOutbox` (`src/lib/outbox-flush.ts`) after auth and on reconnect.
+- Mutations enqueue `OutboxOp` records (`src/shared/api/outbox.ts`) and flush through `flushOutbox` (`src/entities/sync/model/outbox-flush.ts`) after auth and on reconnect.
 - Failed syncs emit `sync_failed` analytics and Sentry warnings (`reportOutboxSyncFailed`).
 - Optimistic UI uses temp ids (`isTempId`) until the server returns real rows.
 
@@ -36,7 +40,7 @@ Yeah Buddy is a Telegram Mini App (Next.js App Router) with a cookie session and
 
 ## AI quotas
 
-- Server routes (`/api/ai/*`) call `takeAiSlot` / `refundAiSlot` (`src/lib/ai/quota.ts`) backed by `ai_usage` rows.
+- Server routes (`/api/ai/*`) call `takeAiSlot` / `refundAiSlot` (`src/entities/ai/model/quota.ts`) backed by `ai_usage` rows.
 - Quota exhaustion returns a typed `ReviewError` with code `QUOTA`; analytics records `ai_request` and `ai_failed` / `ai_empty`.
 
 ## Product analytics

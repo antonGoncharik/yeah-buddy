@@ -1,15 +1,20 @@
 import {
+  CatalogExerciseNotFoundError,
+  exerciseCatalogLinkSchema,
+} from "@/entities/workout";
+import {
+  getExercise,
+  linkExerciseCatalog,
+} from "@/entities/workout/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { CatalogExerciseNotFoundError } from "@/lib/workout/exercise-catalog-errors";
-import { linkExerciseCatalog } from "@/lib/workout/exercise-catalog-store";
-import { exerciseCatalogLinkSchema } from "@/lib/workout/exercise-schema";
-import { getExercise } from "@/lib/workout/exercises";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

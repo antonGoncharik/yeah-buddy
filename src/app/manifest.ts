@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
-
-import { APP_DESCRIPTION, APP_NAME, APP_SHORT_NAME } from "@/lib/brand";
-import { LIGHT_THEME_COLOR } from "@/lib/theme";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_SHORT_NAME,
+  LIGHT_THEME_COLOR,
+} from "@/shared/lib/core";
 
 const SHORTCUT_ICON = {
   src: "/icons/icon-96.png",

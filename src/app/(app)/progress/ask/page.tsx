@@ -1,4 +1,4 @@
-import { AssistantScreen } from "@/components/ai/assistant-screen";
+import { AssistantScreen } from "@/_pages/progress/assistant";
 
 export default function ProgressAskPage() {
   return <AssistantScreen />;

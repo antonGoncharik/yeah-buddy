@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
+import { sessionsToCsv } from "@/entities/workout";
+import { failRoute } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
-import { failRoute } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { sessionsToCsv } from "@/lib/workout/sessions-csv";
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 export const GET = sessionRoute(async (session) => {
   try {

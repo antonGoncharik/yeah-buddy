@@ -1,22 +1,23 @@
 import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
   addTemplateItem,
   FoodNotFoundError,
   reorderTemplateItems,
   TemplateMealHiddenError,
   templateItemReorderSchema,
   templateItemWriteSchema,
-} from "@/lib/meal-templates";
-import { CHECK_FIELDS } from "@/lib/messages";
-import { isDayType } from "@/lib/nutrition";
-import { OrderMismatchError } from "@/lib/order";
+} from "@/entities/food/index.server";
+
+import { isDayType } from "@/entities/nutrition";
+import {
+  failRoute,
+  jsonError,
+  jsonOk,
+  parseJsonSchema,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS, OrderMismatchError } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ dayType: string }>;

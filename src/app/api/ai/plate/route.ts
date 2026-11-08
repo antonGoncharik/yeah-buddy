@@ -1,12 +1,18 @@
-import { ReviewError, reviewStatus } from "@/lib/ai/errors";
-import { analyzePlate } from "@/lib/ai/plate";
-import { rankPlateCatalog, toPlateFoodRef } from "@/lib/ai/plate-catalog";
-import { readPlateImagePart } from "@/lib/ai/plate-image";
-import { trackAiRequest } from "@/lib/analytics/ai";
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { listFoods } from "@/lib/food/store";
+import {
+  ReviewError,
+  rankPlateCatalog,
+  readPlateImagePart,
+  reviewStatus,
+  toPlateFoodRef,
+} from "@/entities/ai";
+import { analyzePlate } from "@/entities/ai/index.server";
+
+import { listFoods } from "@/entities/food/index.server";
+
+import { trackAiRequest } from "@/entities/growth/analytics/index.server";
+
+import { failRoute, jsonError, jsonOk, rateLimitUser } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

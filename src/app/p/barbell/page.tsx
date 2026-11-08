@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 
-import { PublicBarbellScreen } from "@/components/share/public-barbell-screen";
-import { APP_NAME } from "@/lib/brand";
-import {
-  PUBLIC_BARBELL_PATH,
-  publicBarbellCard,
-} from "@/lib/share/barbell-public";
-import { getBarbellPlayShareUrl } from "@/lib/telegram/bot";
+import { PublicBarbellScreen } from "@/_pages/share/public-barbell";
+import { PUBLIC_BARBELL_PATH, publicBarbellCard } from "@/entities/share";
+import { getBarbellPlayShareUrl } from "@/features/telegram/index.server";
+import { APP_NAME } from "@/shared/lib/core";
 
 export const dynamic = "force-dynamic";
 

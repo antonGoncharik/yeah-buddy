@@ -1,8 +1,10 @@
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { loadBodyCompare } from "@/lib/body/compare-load";
-import { isIsoDate } from "@/lib/day/dates";
-import { CHECK_FIELDS } from "@/lib/messages";
+import { loadBodyCompare } from "@/entities/body/index.server";
+
+import { isIsoDate } from "@/entities/day";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 export const GET = sessionRoute(async (session, request) => {
   const params = new URL(request.url).searchParams;

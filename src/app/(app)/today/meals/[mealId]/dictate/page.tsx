@@ -1,16 +1,18 @@
 import { redirect } from "next/navigation";
 
-import { DictateScreen } from "@/components/day/dictate-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { getAiQuota } from "@/lib/ai/quota";
-import { getSession } from "@/lib/auth/session";
+import { DictateScreen } from "@/_pages/today/dictate";
+import { getAiQuota } from "@/entities/ai/index.server";
+
 import {
   isIsoDate,
   isWritableDayDate,
   todayHomeHref,
   withDateQuery,
-} from "@/lib/day/dates";
-import { resolveRequestToday } from "@/lib/day/writable";
+} from "@/entities/day";
+import { resolveRequestToday } from "@/entities/day/index.server";
+
+import { getSession } from "@/shared/lib/auth/index.server";
+import { AppHeader } from "@/shared/ui/app-header";
 
 export default async function DictateMealPage({
   params,

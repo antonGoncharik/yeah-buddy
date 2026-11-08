@@ -1,7 +1,8 @@
-import { jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { BuddyLimitError, BuddyShareError } from "@/lib/buddy/errors";
-import { issueBuddyLink, loadBuddyHome } from "@/lib/buddy/store";
+import { BuddyLimitError, BuddyShareError } from "@/entities/buddy";
+import { issueBuddyLink, loadBuddyHome } from "@/features/buddy/index.server";
+
+import { jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   return jsonOk(await loadBuddyHome(session.userId));

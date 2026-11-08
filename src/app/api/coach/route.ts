@@ -1,7 +1,8 @@
-import { jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { CoachLimitError, CoachShareError } from "@/lib/coach/errors";
-import { issueCoachLink, loadCoachHome } from "@/lib/coach/store";
+import { CoachLimitError, CoachShareError } from "@/entities/coach";
+import { issueCoachLink, loadCoachHome } from "@/features/coach/index.server";
+
+import { jsonOk, whenError } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 export const GET = sessionRoute(async (session) => {
   return jsonOk(await loadCoachHome(session.userId));

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-import { linkStarterExercisesToCatalog } from "@/lib/workout/starter-catalog-link";
+import { linkStarterExercisesToCatalog } from "@/entities/workout";
 
 async function main() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

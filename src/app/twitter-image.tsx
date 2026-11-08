@@ -3,7 +3,7 @@ import {
   OG_ALT,
   OG_CONTENT_TYPE,
   OG_SIZE,
-} from "@/lib/og/landing-image";
+} from "@/shared/lib/og/index.server";
 
 export const alt = OG_ALT;
 export const size = OG_SIZE;

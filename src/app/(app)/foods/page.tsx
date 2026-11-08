@@ -1,4 +1,4 @@
-import { FoodsScreen } from "@/components/foods/foods-screen";
+import { FoodsScreen } from "@/_pages/food/foods";
 
 export default function FoodsPage() {
   return <FoodsScreen />;

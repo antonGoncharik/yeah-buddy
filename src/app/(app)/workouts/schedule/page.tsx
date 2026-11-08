@@ -1,4 +1,4 @@
-import { ScheduleScreen } from "@/components/workout/schedule-screen";
+import { ScheduleScreen } from "@/_pages/workouts/schedule";
 
 export default function SchedulePage() {
   return <ScheduleScreen />;

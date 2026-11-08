@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { recordFunnelEvent } from "@/entities/funnel/index.server";
+
+import { syncTrainingCarbsToProgram } from "@/entities/nutrition/index.server";
+
+import { isProgramPresetId } from "@/entities/workout";
+import {
+  applyProgramPreset,
+  ProgramNotOfferedError,
+} from "@/entities/workout/index.server";
 
 import {
   failRoute,
@@ -6,16 +15,10 @@ import {
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { recordFunnelEvent } from "@/lib/funnel";
-import { CHECK_FIELDS } from "@/lib/messages";
-import { syncTrainingCarbsToProgram } from "@/lib/nutrition/training-day";
-import { isProgramPresetId } from "@/lib/workout/program-presets";
-import {
-  applyProgramPreset,
-  ProgramNotOfferedError,
-} from "@/lib/workout/templates";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 const bodySchema = z.object({
   preset: z.string(),

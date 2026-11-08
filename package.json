@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "verify": "npm run lint && npm test && next typegen && tsc --noEmit --incremental false",
+    "verify": "npm run lint && npm run lint:fsd && npm test && next typegen && tsc --noEmit --incremental false",
     "start": "next start",
     "lint": "biome check",
+    "lint:fsd": "steiger ./src",
     "format": "biome format --write",
     "catalog:import": "tsx --env-file=.env.local scripts/import-catalog.ts",
     "exercise-catalog:import": "tsx --env-file=.env.local scripts/import-exercise-catalog.ts",
@@ -46,6 +47,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.11",
+    "@feature-sliced/steiger-plugin": "^0.8.2",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.20.1",
@@ -53,6 +55,7 @@
     "@types/react-dom": "^19.2.5",
     "babel-plugin-react-compiler": "1.0.0",
     "shadcn": "^4.20.1",
+    "steiger": "^0.9.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

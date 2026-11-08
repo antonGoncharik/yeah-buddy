@@ -1,15 +1,14 @@
 import { z } from "zod";
-import { reviewCtaReady } from "@/lib/ai/coverage";
+import { reviewCtaReady } from "@/entities/ai";
 import {
-  failRoute,
-  jsonError,
-  jsonOk,
-  parseJsonSchema,
-  whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { calendarDateInTimeZone, shiftIsoDate } from "@/lib/day/dates";
-import { dayHasFood as historyDayHasFood } from "@/lib/day/week";
+  calendarDateInTimeZone,
+  dayHasFood as historyDayHasFood,
+  isDayWritable,
+  isIsoDate,
+  recipeFromTemplate,
+  shiftIsoDate,
+  writeStateFromDay,
+} from "@/entities/day";
 import {
   createDayFromTemplate,
   DayConflictError,
@@ -17,52 +16,58 @@ import {
   getLastBodyWeight,
   getLastWaist,
   getUserCalendarToday,
-  isDayWritable,
-  isIsoDate,
   listBodyWeightsInRange,
   listCopyDays,
   listDaysInRange,
   PastDayLockedError,
-  recipeFromTemplate,
-  writeStateFromDay,
   yesterdayCopyHint,
-} from "@/lib/days";
+} from "@/entities/day/index.server";
+
 import {
+  getActiveMealTemplate,
+  listNamedMealHints,
+} from "@/entities/food/index.server";
+
+import type { DayHistoryRow } from "@/entities/nutrition";
+import {
+  DEFAULT_REST_MACRO_GOALS,
+  DEFAULT_TRAINING_MACRO_GOALS,
+  ENERGY_GOAL_LOOKBACK_DAYS,
+  energyGoalHint,
+  energyGoalOffer,
+  energyGoalPayload,
   PROTEIN_STREAK_WINDOW,
   priorProteinHits,
   proteinClosed,
   STEADY_WEIGHT_DAYS,
   steadyWeightLine,
-} from "@/lib/flavor";
-import { getActiveMealTemplate } from "@/lib/meal-templates";
-import { CHECK_FIELDS } from "@/lib/messages";
-import { listNamedMealHints } from "@/lib/named-meal/store";
-import {
-  DEFAULT_REST_MACRO_GOALS,
-  DEFAULT_TRAINING_MACRO_GOALS,
   sumMeals,
-} from "@/lib/nutrition";
-import {
-  ENERGY_GOAL_LOOKBACK_DAYS,
-  energyGoalHint,
-  energyGoalOffer,
-  energyGoalPayload,
-} from "@/lib/nutrition/energy-goal";
-import { inRetentionTail, onboardingAgeDays } from "@/lib/retention";
+} from "@/entities/nutrition";
 import {
   buildEarlyHabitSnapshot,
-  inEarlyHabitWindow,
-  priorFoodLogDays,
-} from "@/lib/retention/habit";
-import {
   buildHabitBridgeSnapshot,
+  inEarlyHabitWindow,
   inHabitBridgeWindow,
-} from "@/lib/retention/habit-bridge";
-import { getUserSettings } from "@/lib/settings";
-import { gymFeaturesEnabled } from "@/lib/settings/gym-mode";
-import { DEFAULT_TIMEZONE } from "@/lib/telegram/reminder-clock";
-import type { DayHistoryRow } from "@/lib/types";
-import { countCompletedSessions } from "@/lib/workout/sessions";
+  inRetentionTail,
+  onboardingAgeDays,
+  priorFoodLogDays,
+} from "@/entities/retention";
+import { DEFAULT_TIMEZONE } from "@/entities/telegram/index.server";
+import { gymFeaturesEnabled } from "@/entities/user";
+import { getUserSettings } from "@/entities/user/index.server";
+
+import { countCompletedSessions } from "@/entities/workout/index.server";
+
+import {
+  failRoute,
+  jsonError,
+  jsonOk,
+  parseJsonSchema,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 const createSchema = z.object({
   date: z.string().optional(),

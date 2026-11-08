@@ -1,16 +1,17 @@
+import { addSessionExerciseSchema } from "@/entities/workout";
+import {
+  listSessionSwaps,
+  swapSessionExercise,
+} from "@/entities/workout/index.server";
+
 import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { addSessionExerciseSchema } from "@/lib/workout/session-schema";
-import {
-  listSessionSwaps,
-  swapSessionExercise,
-} from "@/lib/workout/session-swap-apply";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string; exerciseId: string }>;

@@ -2,25 +2,25 @@
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-
-import { addMealItemGrams, GramsScreen } from "@/components/day/grams-screen";
-import { LumpMacrosCreate } from "@/components/day/lump-macros-screen";
-import { AppHeader } from "@/components/layout/app-header";
-import { ScreenError, ScreenLoading } from "@/components/layout/screen-status";
-import { peekJson } from "@/lib/api-cache";
-import { daysUrl, peekFood } from "@/lib/day/cache";
+import { LumpMacrosCreate } from "@/_pages/today/lump-macros";
 import {
   calendarToday,
+  daysUrl,
   isIsoDate,
   isWritableDayDate,
+  peekFood,
+  readCalendarToday,
+  readDayWritable,
   todayHomeHref,
   withDateQuery,
-} from "@/lib/day/dates";
-import { readCalendarToday, readDayWritable } from "@/lib/day/today-payload";
-import { parseFoodYield } from "@/lib/food/yield";
-import { readFoodPayload } from "@/lib/foods";
-import { LOAD_FAILED } from "@/lib/messages";
-import type { Food } from "@/lib/types";
+} from "@/entities/day";
+import { parseFoodYield, readFoodPayload } from "@/entities/food";
+import type { Food } from "@/entities/nutrition";
+import { peekJson } from "@/shared/api";
+import { LOAD_FAILED } from "@/shared/lib/core";
+import { AppHeader } from "@/shared/ui/app-header";
+import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
+import { addMealItemGrams, GramsScreen } from "@/widgets/day";
 
 export default function AddMealItemExtraPage() {
   const params = useParams<{ mealId: string; foodId: string }>();

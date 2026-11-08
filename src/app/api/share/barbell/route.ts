@@ -1,17 +1,24 @@
 import { z } from "zod";
-import { trackEvent } from "@/lib/analytics/track";
-import { jsonError, jsonOk, parseJsonSchema } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { getServerEnv } from "@/lib/env";
-import { recordFunnelEvent } from "@/lib/funnel";
-import { CHECK_FIELDS, LOAD_FAILED } from "@/lib/messages";
+import { recordFunnelEvent } from "@/entities/funnel/index.server";
+
+import { trackEvent } from "@/entities/growth/analytics/index.server";
+
+import { barbellInlineQuery, barbellShareCaption } from "@/entities/share";
 import {
-  barbellInlineQuery,
-  barbellShareCaption,
-} from "@/lib/share/barbell-daily";
-import { barbellInlineResults, joyPhotoOrigin } from "@/lib/share/prepared";
-import { createBot, getAppShareUrl, getMiniAppUrl } from "@/lib/telegram/bot";
-import { dailyChallenge } from "@/lib/workout/barbell-daily";
+  barbellInlineResults,
+  joyPhotoOrigin,
+} from "@/entities/share/index.server";
+import { dailyChallenge } from "@/entities/workout";
+import {
+  createBot,
+  getAppShareUrl,
+  getMiniAppUrl,
+} from "@/features/telegram/index.server";
+import { jsonError, jsonOk, parseJsonSchema } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { getServerEnv } from "@/shared/config/index.server";
+import { CHECK_FIELDS, LOAD_FAILED } from "@/shared/lib/core";
 
 const barbellShareSchema = z.object({
   dayKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

@@ -1,4 +1,4 @@
-import { BuddyOpenScreen } from "@/components/buddy/buddy-open-screen";
+import { BuddyOpenScreen } from "@/_pages/buddy/buddy-open";
 
 export default function BuddyOpenPage() {
   return <BuddyOpenScreen />;

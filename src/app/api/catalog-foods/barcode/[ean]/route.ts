@@ -1,12 +1,19 @@
-import { rateLimitUser } from "@/lib/api/rate-limit";
-import { failRoute, jsonError, jsonOk, whenError } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { parseBarcodeEan } from "@/lib/food/catalog-map";
+import { parseBarcodeEan } from "@/entities/food";
 import {
   CatalogFoodNotFoundError,
   lookupCatalogBarcode,
-} from "@/lib/food/catalog-store";
-import { CHECK_FIELDS } from "@/lib/messages";
+} from "@/entities/food/index.server";
+
+import {
+  failRoute,
+  jsonError,
+  jsonOk,
+  rateLimitUser,
+  whenError,
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { CHECK_FIELDS } from "@/shared/lib/core";
 
 type RouteContext = {
   params: Promise<{ ean: string }>;

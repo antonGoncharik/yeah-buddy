@@ -1,9 +1,7 @@
 import type { NextResponse } from "next/server";
-
-import { failRoute, jsonError, jsonOk } from "@/lib/api/respond";
-import { APP_SHARE_TEXT } from "@/lib/brand";
-import { LOAD_FAILED } from "@/lib/messages";
-import { getAppShareUrl } from "@/lib/telegram/bot";
+import { getAppShareUrl } from "@/features/telegram/index.server";
+import { failRoute, jsonError, jsonOk } from "@/shared/api";
+import { APP_SHARE_TEXT, LOAD_FAILED } from "@/shared/lib/core";
 
 export async function GET(): Promise<NextResponse> {
   try {

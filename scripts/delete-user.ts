@@ -1,6 +1,7 @@
-import { deleteUserById } from "@/lib/account/delete";
-import { ACCOUNT_USER_ID_TABLES } from "@/lib/account/tables";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ACCOUNT_USER_ID_TABLES } from "@/entities/user";
+import { deleteUserById } from "@/entities/user/index.server";
+
+import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 const USAGE = "usage: npm run user:delete -- <telegram-username>";
 

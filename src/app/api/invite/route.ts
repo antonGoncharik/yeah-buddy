@@ -1,8 +1,8 @@
-import { jsonError, jsonOk } from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { APP_SHARE_TEXT } from "@/lib/brand";
-import { LOAD_FAILED } from "@/lib/messages";
-import { getAppShareUrl } from "@/lib/telegram/bot";
+import { getAppShareUrl } from "@/features/telegram/index.server";
+import { jsonError, jsonOk } from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { APP_SHARE_TEXT, LOAD_FAILED } from "@/shared/lib/core";
 
 export const GET = sessionRoute(async (_session) => {
   const url = await getAppShareUrl();

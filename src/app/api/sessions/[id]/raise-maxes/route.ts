@@ -1,13 +1,16 @@
 import {
+  applySessionMaxRaises,
+  StartingMaxLockedError,
+} from "@/entities/workout/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   whenError,
   whenMessage,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import { StartingMaxLockedError } from "@/lib/workout/exercise-schema";
-import { applySessionMaxRaises } from "@/lib/workout/session-raise-store";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

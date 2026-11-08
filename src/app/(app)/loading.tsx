@@ -1,11 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-
-import { WeekRouteLoading } from "@/components/day/week-loading-skeleton";
-import { TodayRouteLoading } from "@/components/layout/today-loading-skeleton";
-import { SettingsRouteLoading } from "@/components/settings/settings-loading-skeleton";
-import { WorkoutsRouteLoading } from "@/components/workout/workouts-hub-skeleton";
+import { SettingsRouteLoading } from "@/_pages/settings/settings";
+import { TodayRouteLoading } from "@/_pages/today/today";
+import { WeekRouteLoading } from "@/_pages/today/week";
+import { WorkoutsRouteLoading } from "@/_pages/workouts/workouts-hub";
 
 export default function AppLoading() {
   const path = usePathname();

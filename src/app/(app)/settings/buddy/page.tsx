@@ -1,4 +1,4 @@
-import { BuddyShareScreen } from "@/components/buddy/buddy-share-screen";
+import { BuddyShareScreen } from "@/_pages/settings/buddy-share";
 
 export default function BuddySettingsPage() {
   return <BuddyShareScreen />;

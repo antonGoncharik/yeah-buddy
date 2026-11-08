@@ -2,15 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-
-import { FoodForm } from "@/components/foods/food-form";
-import { FoodFormShell } from "@/components/foods/food-form-shell";
-import { NewFoodScreen } from "@/components/foods/new-food-screen";
-import { ScreenLoading } from "@/components/layout/screen-status";
-import { Button } from "@/components/ui/button";
-import { readFoodPayload } from "@/lib/foods";
-import { LOAD_FAILED } from "@/lib/messages";
-import type { Food } from "@/lib/types";
+import { FoodForm, NewFoodScreen } from "@/_pages/food/new-food";
+import { readFoodPayload } from "@/entities/food";
+import type { Food } from "@/entities/nutrition";
+import { LOAD_FAILED } from "@/shared/lib/core";
+import { Button } from "@/shared/ui/button";
+import { ScreenLoading } from "@/shared/ui/screen-status";
+import { FoodFormShell } from "@/widgets/foods";
 
 export default function FoodPage() {
   const params = useParams<{ id: string }>();

@@ -1,4 +1,4 @@
-import { ExercisesScreen } from "@/components/workout/exercises-screen";
+import { ExercisesScreen } from "@/_pages/workouts/exercises";
 
 export default function ExercisesPage() {
   return <ExercisesScreen />;

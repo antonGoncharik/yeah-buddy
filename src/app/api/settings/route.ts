@@ -1,22 +1,28 @@
 import {
+  assertGoalSettingsAllowed,
+  UnsafeGoalError,
+} from "@/entities/nutrition";
+import {
+  answerPauseReturn,
+  savePause,
+} from "@/entities/retention/index.server";
+
+import {
+  getUserSettings,
+  saveUserSettings,
+  settingsInputSchema,
+} from "@/entities/user/index.server";
+
+import {
   failRoute,
   jsonError,
   jsonOk,
   parseJsonSchema,
   whenError,
-} from "@/lib/api/respond";
-import { sessionRoute } from "@/lib/api/session-route";
-import {
-  assertGoalSettingsAllowed,
-  UnsafeGoalError,
-} from "@/lib/nutrition/goal-safety";
-import { answerPauseReturn, savePause } from "@/lib/retention/pause-store";
-import {
-  getUserSettings,
-  saveUserSettings,
-  settingsInputSchema,
-} from "@/lib/settings";
-import { resetReminderDayMarks } from "@/lib/telegram/reminder-marks";
+} from "@/shared/api";
+import { sessionRoute } from "@/shared/api/index.server";
+
+import { resetReminderDayMarks } from "@/shared/lib/telegram/index.server";
 
 function goalFromPatch(
   data: Record<string, unknown>,

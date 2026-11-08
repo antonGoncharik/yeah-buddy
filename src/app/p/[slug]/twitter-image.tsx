@@ -1,11 +1,10 @@
 import { notFound } from "next/navigation";
-
+import { publicProgramIdFromSlug } from "@/entities/share";
 import {
   PROGRAM_OG_CONTENT_TYPE,
   PROGRAM_OG_SIZE,
   programOgImage,
-} from "@/lib/og/program-image";
-import { publicProgramIdFromSlug } from "@/lib/share/program-public";
+} from "@/entities/share/index.server";
 
 export const alt = "Программа — Yeah Buddy";
 export const size = PROGRAM_OG_SIZE;
