@@ -12,6 +12,14 @@ export interface TrackProgressSet {
   planned_reps_to: number | null;
 }
 
+/** Explicit null means the finish had no feel. Undefined keeps the stored one. */
+export function feelForTrackProgress(
+  input: SessionFeel | null | undefined,
+  stored: SessionFeel | null,
+): SessionFeel | null {
+  return input === undefined ? stored : input;
+}
+
 export function trackProgressFromWorkSets(input: {
   feel: SessionFeel | null;
   sets: readonly TrackProgressSet[];

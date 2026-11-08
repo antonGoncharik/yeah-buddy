@@ -8,6 +8,7 @@ import { toSessionFeel } from "@/lib/workout/map-enums";
 import { loadWorkBySession } from "@/lib/workout/session-log-load";
 import {
   easedWeightTenPercent,
+  feelForTrackProgress,
   peakWorkWeight,
   shouldEaseTrackAfterHolds,
   type TrackProgressOutcome,
@@ -33,7 +34,7 @@ export async function applyTrackProgressOnComplete(
   detail: SessionDetail,
   feel: SessionFeel | null | undefined,
 ): Promise<void> {
-  const sessionFeel = feel ?? detail.session.feel;
+  const sessionFeel = feelForTrackProgress(feel, detail.session.feel);
 
   for (const item of detail.exercises) {
     if (!item.track_id) {

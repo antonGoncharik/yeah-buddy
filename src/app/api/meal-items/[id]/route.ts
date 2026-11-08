@@ -9,7 +9,7 @@ import {
   whenMessage,
 } from "@/lib/api/respond";
 import { sessionRoute } from "@/lib/api/session-route";
-import { lumpMealItemSchema } from "@/lib/day/lump";
+import { classifyMealItemPatch, lumpMealItemSchema } from "@/lib/day/lump";
 import {
   deleteMealItem,
   getDateForMeal,
@@ -23,7 +23,7 @@ import {
   updateMealItemGrams,
   writeStateFromDay,
 } from "@/lib/days";
-import { NOT_FOUND } from "@/lib/messages";
+import { CHECK_FIELDS, NOT_FOUND } from "@/lib/messages";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -33,10 +33,10 @@ const patchSchema = z.union([
   z.object({
     mealId: z.string().uuid(),
   }),
+  lumpMealItemSchema,
   z.object({
     grams: z.number().finite().positive(),
   }),
-  lumpMealItemSchema,
 ]);
 
 export const GET = sessionRoute(
@@ -77,12 +77,20 @@ export const PATCH = sessionRoute(
     }
 
     try {
+      const action = classifyMealItemPatch(parsed.data);
       const item =
-        "mealId" in parsed.data
+        action === "move" && "mealId" in parsed.data
           ? await moveMealItem(session.userId, id, parsed.data.mealId)
-          : "grams" in parsed.data
+          : action === "grams" &&
+              "grams" in parsed.data &&
+              parsed.data.grams != null
             ? await updateMealItemGrams(session.userId, id, parsed.data.grams)
-            : await updateLumpMealItem(session.userId, id, parsed.data);
+            : action === "lump" && "name" in parsed.data
+              ? await updateLumpMealItem(session.userId, id, parsed.data)
+              : null;
+      if (!item) {
+        return jsonError(CHECK_FIELDS, 400);
+      }
       return jsonOk({ item });
     } catch (error) {
       return failRoute(error, [

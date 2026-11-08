@@ -25,6 +25,7 @@ type RouteContext = {
 const bodySchema = z
   .object({
     dayType: z.enum(["rest", "training"]).optional(),
+    replaceMeals: z.boolean().optional(),
     bodyWeight: z.number().finite().nullable().optional(),
     waistCm: z.number().finite().nullable().optional(),
   })
@@ -55,7 +56,9 @@ export const PATCH = sessionRoute(
     try {
       let day = null;
       if (parsed.data.dayType !== undefined) {
-        day = await setDayType(session.userId, id, parsed.data.dayType);
+        day = await setDayType(session.userId, id, parsed.data.dayType, {
+          replaceMeals: parsed.data.replaceMeals,
+        });
       }
       if (parsed.data.bodyWeight !== undefined) {
         day = await setBodyWeight(session.userId, id, parsed.data.bodyWeight);

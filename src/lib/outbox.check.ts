@@ -215,6 +215,48 @@ assertEqual(
   "rewrites set id in body",
 );
 
+const waistFirst = applyEnqueue(
+  [],
+  {
+    method: "PATCH",
+    url: "/api/days/d1",
+    body: { waistCm: 80 },
+    cacheUrls: ["/api/days?date=2026-09-19"],
+  },
+  12,
+);
+const waistAndWeight = applyEnqueue(
+  waistFirst,
+  {
+    method: "PATCH",
+    url: "/api/days/d1",
+    body: { bodyWeight: 70 },
+    cacheUrls: ["/api/days?date=2026-09-19"],
+  },
+  13,
+);
+assertEqual(waistAndWeight.length, 1, "day patches collapse to one write");
+assertEqual(
+  waistAndWeight[0]?.body,
+  { waistCm: 80, bodyWeight: 70 },
+  "offline waist and weight both survive",
+);
+const weightAgain = applyEnqueue(
+  waistAndWeight,
+  {
+    method: "PATCH",
+    url: "/api/days/d1",
+    body: { bodyWeight: 71 },
+    cacheUrls: ["/api/days?date=2026-09-19"],
+  },
+  14,
+);
+assertEqual(
+  weightAgain[0]?.body,
+  { waistCm: 80, bodyWeight: 71 },
+  "later weight wins and waist stays",
+);
+
 assert(isTempId(tempId("item")), "temp helper");
 assert(
   isNetworkError(new TypeError("Failed to fetch")),

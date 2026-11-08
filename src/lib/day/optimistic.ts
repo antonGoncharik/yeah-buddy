@@ -1,4 +1,4 @@
-import { LUMP_PORTION_G, macrosFromLump } from "@/lib/day/lump";
+import { lumpStoredPortion } from "@/lib/day/lump";
 import type { DayWithMeals } from "@/lib/day/map";
 import {
   calcMacrosFromPer100,
@@ -64,15 +64,16 @@ export function mealItemFromLump(
     fat: number;
     carbs: number;
     kcal?: number;
+    grams?: number;
   },
 ): MealItem {
-  const macros = macrosFromLump(input);
+  const stored = lumpStoredPortion(input, input.grams);
   return mealItemFromMacros({
     mealId,
     foodId: null,
     name: input.name,
-    grams: LUMP_PORTION_G,
-    per100: macros,
+    grams: stored.grams,
+    per100: stored.per100,
   });
 }
 
@@ -287,27 +288,29 @@ export function withUpdatedLump(
     fat: number;
     carbs: number;
     kcal?: number;
+    grams?: number;
   },
 ): DayWithMeals {
-  const macros = macrosFromLump(input);
   return {
     ...day,
     meals: day.meals.map((meal) => ({
       ...meal,
-      items: meal.items.map((item) =>
-        item.id === itemId
-          ? {
-              ...item,
-              name_snapshot: input.name,
-              grams: LUMP_PORTION_G,
-              protein: macros.protein,
-              fat: macros.fat,
-              carbs: macros.carbs,
-              kcal: macros.kcal,
-              per_100_snapshot: macros,
-            }
-          : item,
-      ),
+      items: meal.items.map((item) => {
+        if (item.id !== itemId) {
+          return item;
+        }
+        const stored = lumpStoredPortion(input, input.grams ?? item.grams);
+        return {
+          ...item,
+          name_snapshot: input.name,
+          grams: stored.grams,
+          protein: stored.eaten.protein,
+          fat: stored.eaten.fat,
+          carbs: stored.eaten.carbs,
+          kcal: stored.eaten.kcal,
+          per_100_snapshot: stored.per100,
+        };
+      }),
     })),
   };
 }
@@ -393,6 +396,21 @@ export function placeholderDay(
       created_at: now,
       items: [],
     })),
+  };
+}
+
+export function withCopiedDayTargets(
+  created: DayWithMeals,
+  source: DayWithMeals,
+): DayWithMeals {
+  return {
+    ...created,
+    is_training_day: source.is_training_day,
+    target_protein: source.target_protein,
+    target_fat: source.target_fat,
+    target_carbs: source.target_carbs,
+    target_kcal: source.target_kcal,
+    notes: source.notes,
   };
 }
 

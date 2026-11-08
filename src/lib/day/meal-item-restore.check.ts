@@ -45,8 +45,15 @@ const lumpItem: MealItem = {
 
 assertEqual(
   mealItemRestoreBody(lumpItem),
-  { name: "Салат", protein: 5, fat: 10, carbs: 8 },
-  "lump restore",
+  {
+    name: "Салат",
+    protein: 5,
+    fat: 10,
+    carbs: 8,
+    kcal: lumpItem.kcal,
+    grams: 150,
+  },
+  "lump restore keeps the portion",
 );
 
 const restored = restoredMealItem(foodItem);

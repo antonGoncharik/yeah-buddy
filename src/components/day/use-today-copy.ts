@@ -20,7 +20,11 @@ import {
 } from "@/lib/day/cache";
 import { previousIsoDate } from "@/lib/day/dates";
 import type { DayWithMeals } from "@/lib/day/map";
-import { copyMealsFrom, isTempId } from "@/lib/day/optimistic";
+import {
+  copyMealsFrom,
+  isTempId,
+  withCopiedDayTargets,
+} from "@/lib/day/optimistic";
 import { recipeFromTemplate } from "@/lib/day/remaining";
 import { readRecipes } from "@/lib/day/today-payload";
 import { readMealTemplatePayload } from "@/lib/meal/parse";
@@ -263,7 +267,17 @@ export function useTodayCopy({
 
   async function copyYesterday() {
     const source = readCachedDay(previousIsoDate(date));
-    const base = day ?? optimisticCreatedDay(date, "rest");
+    const base =
+      day ??
+      (source
+        ? withCopiedDayTargets(
+            optimisticCreatedDay(
+              date,
+              source.is_training_day ? "training" : "rest",
+            ),
+            source,
+          )
+        : optimisticCreatedDay(date, "rest"));
     await runReplaceCopy({
       needsConfirm: Boolean(day),
       message: DAY_EXISTS_REPLACE,

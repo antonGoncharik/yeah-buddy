@@ -26,7 +26,10 @@ export const POST = sessionRoute(
       await rebuildTodaysPlannedSession(session.userId);
       return jsonOk({ phase_max: phaseMax });
     } catch (error) {
-      return failRoute(error, [whenMessage("Этап не найден.", 404)]);
+      return failRoute(error, [
+        whenMessage("Этап не найден.", 404),
+        whenMessage("Упражнение не найдено.", 404),
+      ]);
     }
   },
 );

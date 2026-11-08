@@ -1,9 +1,11 @@
 import { z } from "zod";
 
 import {
+  classifyMealItemPatch,
   LUMP_PORTION_G,
   lumpHref,
   lumpMealItemSchema,
+  lumpStoredPortion,
   macrosFromLump,
 } from "@/lib/day/lump";
 
@@ -77,6 +79,33 @@ assertEqual(
   "keeps date",
 );
 assertEqual(
+  lumpStoredPortion({ protein: 20, fat: 10, carbs: 30 }, 100).grams,
+  100,
+  "100 g stays per-100",
+);
+const doubled = lumpStoredPortion({ protein: 40, fat: 20, carbs: 60 }, 200);
+assertEqual(doubled.grams, 200, "portion grams stick");
+assertEqual(doubled.per100.protein, 20, "per-100 is half of a 200 g total");
+assertEqual(doubled.eaten.protein, 40, "eaten protein stays the total");
+assertEqual(classifyMealItemPatch({ grams: 50 }), "grams", "grams-only patch");
+assertEqual(
+  classifyMealItemPatch({
+    name: "шаурма",
+    protein: 40,
+    fat: 20,
+    carbs: 30,
+    grams: 200,
+  }),
+  "lump",
+  "lump with grams is not a grams patch",
+);
+assertEqual(
+  classifyMealItemPatch({ mealId: "11111111-1111-4111-8111-111111111111" }),
+  "move",
+  "move patch",
+);
+
+assertEqual(
   lumpHref("/today/meals/m1/add/lump", "  "),
   "/today/meals/m1/add/lump",
   "blank name stays bare",
@@ -142,6 +171,18 @@ assertEqual(
     }).data ?? {}),
   false,
   "lump patch has no grams",
+);
+assertEqual(
+  "name" in
+    (patchSchema.safeParse({
+      name: "шаурма",
+      protein: 40,
+      fat: 40,
+      carbs: 60,
+      grams: 200,
+    }).data ?? {}),
+  true,
+  "lump with grams stays a lump",
 );
 
 console.log("lump meal ok");

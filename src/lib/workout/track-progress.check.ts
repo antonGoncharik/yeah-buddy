@@ -1,5 +1,6 @@
 import {
   easedWeightTenPercent,
+  feelForTrackProgress,
   peakWorkWeight,
   shouldEaseTrackAfterHolds,
   trackProgressFromWorkSets,
@@ -145,3 +146,14 @@ assertEqual(
 );
 
 assertEqual(easedWeightTenPercent(80, 2.5), 70, "10% ease");
+assertEqual(
+  feelForTrackProgress(null, "easy"),
+  null,
+  "finish without a feel does not reuse the stored one",
+);
+assertEqual(
+  feelForTrackProgress(undefined, "easy"),
+  "easy",
+  "omitted feel keeps the stored one",
+);
+assertEqual(feelForTrackProgress("miss", "easy"), "miss", "sent feel wins");

@@ -1,4 +1,7 @@
-import { claimPackApplication } from "./pack-apply-idempotency";
+import {
+  claimPackApplication,
+  releasePackApplication,
+} from "./pack-apply-idempotency";
 import { applyMealPack } from "./pack-apply-meal";
 import { applyMealsPack } from "./pack-apply-meals";
 import { applyWorkoutsPack } from "./pack-apply-workouts";
@@ -40,12 +43,21 @@ export async function applyPack(
     return getPackDetail(userId, pack.token);
   }
 
-  if (pack.kind === "meals") {
-    await applyMealsPack(userId, pack.payload as MealsPackPayload);
-  } else if (pack.kind === "workouts") {
-    await applyWorkoutsPack(userId, pack.payload as WorkoutsPackPayload);
-  } else {
-    await applyMealPack(userId, pack.payload as MealPackPayload);
+  try {
+    if (pack.kind === "meals") {
+      await applyMealsPack(userId, pack.payload as MealsPackPayload);
+    } else if (pack.kind === "workouts") {
+      await applyWorkoutsPack(userId, pack.payload as WorkoutsPackPayload);
+    } else {
+      await applyMealPack(userId, pack.payload as MealPackPayload);
+    }
+  } catch (error) {
+    try {
+      await releasePackApplication(userId, pack.token);
+    } catch (releaseError) {
+      console.error(releaseError);
+    }
+    throw error;
   }
 
   let detailToken = pack.token;

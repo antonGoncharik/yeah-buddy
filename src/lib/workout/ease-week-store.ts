@@ -6,6 +6,7 @@ import { cycleDef, sortOrderForPhase } from "@/lib/workout/cycle";
 import {
   cycleCanDeload,
   type EaseWeekKind,
+  easeAlreadyInStreak,
   easedPlanningMax,
   easeWeekKind,
 } from "@/lib/workout/ease-week";
@@ -278,7 +279,7 @@ async function loadEaseStreak(
   return {
     feels: rows.map((row) => toSessionFeel(row.feel)),
     sessionId: typeof newest?.id === "string" ? newest.id : null,
-    eased: newest?.ease_applied === true,
+    eased: easeAlreadyInStreak(rows.map((row) => row.ease_applied === true)),
   };
 }
 

@@ -15,6 +15,7 @@ export function toCommitItem(item: PlateDraftItem) {
     protein: item.protein,
     fat: item.fat,
     carbs: item.carbs,
+    grams: item.grams,
   };
 }
 

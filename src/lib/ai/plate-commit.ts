@@ -23,6 +23,7 @@ export const plateCommitItemSchema = z.discriminatedUnion("kind", [
     protein: z.number().finite().min(0).max(LUMP_MACRO_MAX),
     fat: z.number().finite().min(0).max(LUMP_MACRO_MAX),
     carbs: z.number().finite().min(0).max(LUMP_MACRO_MAX),
+    grams: z.number().finite().positive().max(PLATE_GRAMS_MAX).optional(),
   }),
 ]);
 
@@ -68,6 +69,7 @@ export async function commitPlateItems(
           protein: row.protein,
           fat: row.fat,
           carbs: row.carbs,
+          grams: row.grams,
         }),
       });
       continue;

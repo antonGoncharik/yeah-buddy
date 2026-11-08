@@ -154,7 +154,11 @@ export function GramsScreen({
 
       {readOnly ? null : (
         <StickyActions>
-          <Button type="submit" className="h-14 text-lg">
+          <Button
+            type="submit"
+            className="h-14 text-lg"
+            disabled={grams.saving}
+          >
             Сохранить
           </Button>
         </StickyActions>

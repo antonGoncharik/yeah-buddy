@@ -13,10 +13,22 @@ import { resolveDayTypeForUser } from "@/lib/settings/gym-mode";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { DayType, MealType } from "@/lib/types";
 
+/** `false` keeps logged food. Omitted still swaps when the day matches its template. */
+export function shouldReplaceMealsOnTypeChange(input: {
+  replaceMeals?: boolean;
+  mealsMatchTemplate: boolean;
+}): boolean {
+  if (input.replaceMeals === false) {
+    return false;
+  }
+  return input.mealsMatchTemplate;
+}
+
 export async function setDayType(
   userId: string,
   dayId: string,
   dayType: DayType,
+  options: { replaceMeals?: boolean } = {},
 ): Promise<DayWithMeals> {
   const supabase = createSupabaseServerClient();
   const existing = await supabase
@@ -77,7 +89,12 @@ export async function setDayType(
     throw new Error("Day not found");
   }
 
-  if (swapMeals) {
+  if (
+    shouldReplaceMealsOnTypeChange({
+      replaceMeals: options.replaceMeals,
+      mealsMatchTemplate: swapMeals,
+    })
+  ) {
     await replaceMealsFromTemplate(userId, current, resolvedType);
   }
 

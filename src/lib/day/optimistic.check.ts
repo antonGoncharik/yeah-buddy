@@ -11,6 +11,7 @@ import {
   withAddedItem,
   withBodyWeight,
   withClearedItems,
+  withCopiedDayTargets,
   withDayType,
   withMovedItem,
   withRemovedItem,
@@ -220,5 +221,16 @@ if (fromMeal && toMeal) {
   assertEqual(moved.meals[0]?.items.length, 0, "item leaves the first meal");
   assertEqual(moved.meals[1]?.items[0]?.meal_id, toMeal.id, "item lands");
 }
+
+const sourceDay = placeholderDay("2026-09-18", "training");
+const copiedDay = withCopiedDayTargets(placeholderDay("2026-09-19", "rest"), {
+  ...sourceDay,
+  target_protein: 160,
+  notes: "вчера",
+});
+assertEqual(copiedDay.date, "2026-09-19", "copy keeps today");
+assertEqual(copiedDay.is_training_day, true, "copy keeps yesterday's day type");
+assertEqual(copiedDay.target_protein, 160, "copy keeps yesterday's protein");
+assertEqual(copiedDay.notes, "вчера", "copy keeps yesterday's note");
 
 console.log("day optimistic ok");

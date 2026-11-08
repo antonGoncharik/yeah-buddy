@@ -26,6 +26,11 @@ export function cycleCanDeload(input: {
   return input.cycle.some((phase) => phase.key === "deload");
 }
 
+/** An ease inside the current three-session window is already spent. */
+export function easeAlreadyInStreak(flags: readonly boolean[]): boolean {
+  return flags.some((flag) => flag);
+}
+
 export function easeWeekKind(input: {
   feels: readonly (SessionFeel | null)[];
   eased: boolean;

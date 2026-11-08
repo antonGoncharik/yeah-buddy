@@ -202,6 +202,7 @@ export function setRowGrams(item: PlateRow, gramsInput: string): PlateRow {
     protein: item.protein * factor,
     fat: item.fat * factor,
     carbs: item.carbs * factor,
+    kcal: item.kcal * factor,
   });
 
   return {

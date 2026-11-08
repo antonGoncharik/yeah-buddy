@@ -16,6 +16,8 @@ export function mealItemRestoreBody(
       protein: item.protein,
       fat: item.fat,
       carbs: item.carbs,
+      kcal: item.kcal,
+      grams: item.grams,
     };
   }
   if (!item.food_id) {

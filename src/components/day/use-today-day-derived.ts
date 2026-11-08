@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useTodayMuscleNutritionHint } from "@/components/day/use-today-muscle-nutrition-hint";
 import { showYesterdayCatchUpHint } from "@/components/day/yesterday-catch-up-hint";
+import { peekJson } from "@/lib/api-cache";
 import { withDateQuery } from "@/lib/day/dates";
 import type { DayWithMeals } from "@/lib/day/map";
 import { isTempId } from "@/lib/day/optimistic";
@@ -26,6 +27,8 @@ import {
   inEarlyHabitWindow,
 } from "@/lib/retention/habit";
 import type { HabitBridgeSnapshot } from "@/lib/retention/habit-bridge";
+import { readSettingsPayload } from "@/lib/settings/map";
+import { localClock } from "@/lib/telegram/reminder-clock";
 import type { MealType } from "@/lib/types";
 
 export function useTodayDayDerived({
@@ -116,7 +119,12 @@ export function useTodayDayDerived({
   const firstMeal = visibleMeals.find((meal) => !isTempId(meal.id));
   const addPath = firstMeal ? `/today/meals/${firstMeal.id}/add` : null;
   const addHref = addPath ? withDateQuery(addPath, date, today) : null;
-  const suggestedQuickMealId = pickQuickLogMealId(visibleMeals);
+  const timezone = readSettingsPayload(peekJson("/api/settings"))?.timezone;
+  const suggestedQuickMealId = pickQuickLogMealId(
+    visibleMeals,
+    new Date(),
+    timezone ? localClock(new Date(), timezone).hour : undefined,
+  );
   const quickLogMealId = visibleMeals.some(
     (meal) => meal.id === quickMealChoice,
   )

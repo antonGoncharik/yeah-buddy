@@ -144,6 +144,20 @@ export function applyEnqueue(
     (current) => current.method === next.method && current.url === next.url,
   );
   if (index >= 0) {
+    const current = ops[index];
+    if (
+      next.method === "PATCH" &&
+      current &&
+      isRecord(current.body) &&
+      isRecord(op.body)
+    ) {
+      return replaceAt(
+        ops,
+        index,
+        { ...op, body: mergeBodies(current.body, op.body) },
+        at,
+      );
+    }
     return replaceAt(ops, index, op, at);
   }
 

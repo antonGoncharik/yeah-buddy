@@ -19,6 +19,18 @@ export async function setPhaseMax(
   }
 
   const supabase = createSupabaseServerClient();
+  const ownedExercise = await supabase
+    .from("exercises")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("id", input.exercise_id)
+    .maybeSingle();
+  if (ownedExercise.error) {
+    throw ownedExercise.error;
+  }
+  if (!ownedExercise.data) {
+    throw new Error("Упражнение не найдено.");
+  }
   const inserted = await supabase
     .from("phase_maxes")
     .insert({

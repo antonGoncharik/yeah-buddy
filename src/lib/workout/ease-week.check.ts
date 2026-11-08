@@ -1,5 +1,6 @@
 import {
   cycleCanDeload,
+  easeAlreadyInStreak,
   easedPlanningMax,
   easeWeekConfirm,
   easeWeekKind,
@@ -110,6 +111,16 @@ assertEqual(
   "the light week already happened",
 );
 
+assertEqual(
+  easeAlreadyInStreak([false, true, false]),
+  true,
+  "ease in the window is spent",
+);
+assertEqual(
+  easeAlreadyInStreak([false, false, false]),
+  false,
+  "three fresh misses can ease",
+);
 assertEqual(easedPlanningMax(80, 2.5), 77.5, "one step down");
 assertEqual(easedPlanningMax(82.5, 2.5), 80, "lands on the plate grid");
 assertEqual(easedPlanningMax(2.5, 2.5), null, "does not zero the bar");

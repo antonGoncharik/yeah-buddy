@@ -146,7 +146,10 @@ export function useTodayDayActions({
     }
 
     await withDayOptimistic(date, optimistic, async () => {
-      const data = await patchJson(`/api/days/${day.id}`, { dayType });
+      const data = await patchJson(`/api/days/${day.id}`, {
+        dayType,
+        replaceMeals,
+      });
       const next = writeDayResponse(date, data);
       return next ?? "keep";
     });

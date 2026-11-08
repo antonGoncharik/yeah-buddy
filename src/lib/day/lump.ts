@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { calcKcalFromMacros, type Macros, roundMacros } from "@/lib/nutrition";
+import {
+  calcKcalFromMacros,
+  calcMacrosFromPer100,
+  type Macros,
+  roundMacros,
+} from "@/lib/nutrition";
 
 export const LUMP_PORTION_G = 100;
 export const LUMP_NAME_MAX = 80;
@@ -14,6 +19,7 @@ export const lumpMealItemSchema = z
     fat: z.number().finite().min(0).max(LUMP_MACRO_MAX),
     carbs: z.number().finite().min(0).max(LUMP_MACRO_MAX),
     kcal: z.number().finite().min(0).max(LUMP_KCAL_MAX).optional(),
+    grams: z.number().finite().positive().max(5000).optional(),
   })
   .refine(
     (value) =>
@@ -24,6 +30,43 @@ export type LumpMealItemInput = z.infer<typeof lumpMealItemSchema>;
 
 export function isLumpMealItem(item: { food_id: string | null }): boolean {
   return item.food_id == null;
+}
+
+/** Totals are for `grams`. Stored per-100 so the diary can show the real portion. */
+export function lumpStoredPortion(
+  input: Pick<LumpMealItemInput, "protein" | "fat" | "carbs" | "kcal">,
+  grams?: number,
+): { grams: number; per100: Macros; eaten: Macros } {
+  const totals = macrosFromLump(input);
+  const portion =
+    grams != null && Number.isFinite(grams) && grams > 0
+      ? grams
+      : LUMP_PORTION_G;
+  if (portion === LUMP_PORTION_G) {
+    return { grams: portion, per100: totals, eaten: totals };
+  }
+
+  const per100 = roundMacros({
+    protein: (totals.protein * 100) / portion,
+    fat: (totals.fat * 100) / portion,
+    carbs: (totals.carbs * 100) / portion,
+    kcal: (totals.kcal * 100) / portion,
+  });
+  return {
+    grams: portion,
+    per100,
+    eaten: roundMacros(calcMacrosFromPer100(per100, portion)),
+  };
+}
+
+export function classifyMealItemPatch(data: object): "move" | "grams" | "lump" {
+  if ("mealId" in data) {
+    return "move";
+  }
+  if ("name" in data) {
+    return "lump";
+  }
+  return "grams";
 }
 
 export function macrosFromLump(

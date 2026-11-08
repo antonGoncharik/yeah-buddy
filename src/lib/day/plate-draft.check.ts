@@ -4,6 +4,7 @@ import {
   setRowGrams,
   toPlateRow,
 } from "@/lib/day/plate-draft";
+import { toCommitItem } from "@/lib/day/plate-draft-commit";
 
 function assertEqual(actual: unknown, expected: unknown, label: string) {
   if (actual !== expected) {
@@ -61,6 +62,12 @@ assertEqual(scaledLump.kind, "lump", "scaled kind");
 if (scaledLump.kind === "lump") {
   assertEqual(scaledLump.protein, 40, "double grams doubles protein");
   assertEqual(scaledLump.gramsInput, "200", "grams input");
+  const committed = toCommitItem(scaledLump);
+  assertEqual(committed.kind, "lump", "commit kind");
+  if (committed.kind === "lump") {
+    assertEqual(committed.grams, 200, "commit keeps portion grams");
+    assertEqual(committed.protein, 40, "commit keeps scaled protein");
+  }
 }
 
 console.log("plate draft ok");

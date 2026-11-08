@@ -1,10 +1,6 @@
 import type { FoodLogMethod } from "@/lib/analytics/food-log";
 import { logFoodWrite } from "@/lib/analytics/food-write";
-import {
-  LUMP_PORTION_G,
-  type LumpMealItemInput,
-  macrosFromLump,
-} from "@/lib/day/lump";
+import { type LumpMealItemInput, lumpStoredPortion } from "@/lib/day/lump";
 import { mapMealItem } from "@/lib/day/map";
 import { assertUserDayWritable } from "@/lib/day/writable";
 import { getFood } from "@/lib/food/store";
@@ -201,13 +197,14 @@ function toMealItemRow(userId: string, mealId: string, write: MealItemWrite) {
     });
   }
 
+  const stored = lumpStoredPortion(write.input, write.input.grams);
   return buildMealItemRow({
     userId,
     mealId,
     foodId: null,
     name: write.input.name,
-    grams: LUMP_PORTION_G,
-    per100: macrosFromLump(write.input),
+    grams: stored.grams,
+    per100: stored.per100,
   });
 }
 
@@ -307,15 +304,15 @@ export async function updateLumpMealItem(
   }
   await assertUserDayWritable(userId, date);
 
-  const macros = macrosFromLump(input);
+  const stored = lumpStoredPortion(input, input.grams ?? item.grams);
   return writeMealItem(userId, itemId, {
     name_snapshot: input.name,
-    grams: LUMP_PORTION_G,
-    protein: macros.protein,
-    fat: macros.fat,
-    carbs: macros.carbs,
-    kcal: macros.kcal,
-    per_100_snapshot: macros,
+    grams: stored.grams,
+    protein: stored.eaten.protein,
+    fat: stored.eaten.fat,
+    carbs: stored.eaten.carbs,
+    kcal: stored.eaten.kcal,
+    per_100_snapshot: stored.per100,
   });
 }
 

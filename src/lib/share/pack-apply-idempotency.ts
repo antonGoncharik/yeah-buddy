@@ -18,9 +18,21 @@ export async function claimPackApplication(
     return "already";
   }
 
-  if (inserted.error.code === "42P01" || inserted.error.code === "PGRST205") {
-    return "new";
-  }
-
   throw inserted.error;
+}
+
+export async function releasePackApplication(
+  userId: string,
+  packToken: string,
+): Promise<void> {
+  const supabase = createSupabaseServerClient();
+  const deleted = await supabase
+    .from("pack_applications")
+    .delete()
+    .eq("user_id", userId)
+    .eq("pack_token", packToken);
+
+  if (deleted.error) {
+    throw deleted.error;
+  }
 }

@@ -6,6 +6,7 @@ import { cycleDef, cycleDrivesTracks } from "@/lib/workout/cycle";
 import { refreshEstimateMaxesFromSession } from "@/lib/workout/estimate-max-refresh";
 import { mapWorkoutSet } from "@/lib/workout/map-rows";
 import { maybeAutoEndPhase } from "@/lib/workout/phase-auto-end";
+import { completeSessionLocally } from "@/lib/workout/session-complete-local";
 import {
   resolveSetActuals,
   shouldSkipSetOnComplete,
@@ -207,6 +208,7 @@ export async function completeSessionAsPlanned(
   }
 
   const firstCompletion = session.status !== "completed";
+  const progressed = completeSessionLocally(detail, input, { requireTest });
   await patchSession(userId, session.id, {
     status: "completed",
     note: input.note !== undefined ? input.note : undefined,
@@ -216,7 +218,7 @@ export async function completeSessionAsPlanned(
   if (firstCompletion) {
     // Working kg grows after the session unless the week itself adds kilograms.
     if (!cycleDrivesTracks(settings.formulas.cycle)) {
-      await applyTrackProgressOnComplete(userId, detail, input.feel);
+      await applyTrackProgressOnComplete(userId, progressed, input.feel);
     }
     await maybeAutoEndPhase(userId);
     await recordFunnelEvent(userId, "first_session");
