@@ -1,6 +1,9 @@
 import { ApiError } from "@/lib/api-cache";
 import type { OutboxOp } from "@/lib/outbox";
-import { splitSessionCreateDependents } from "@/lib/outbox-flush";
+import {
+  outboxWithoutId,
+  splitSessionCreateDependents,
+} from "@/lib/outbox-flush";
 import {
   classifyOutboxFlushError,
   MAX_OUTBOX_RETRY_ATTEMPTS,
@@ -117,5 +120,20 @@ const dayCreate: OutboxOp = {
 };
 const daySplit = splitSessionCreateDependents([complete], dayCreate);
 assert(daySplit.drop.length === 0, "day create does not drop session ops");
+
+const restore: OutboxOp = {
+  id: "restore",
+  at: 4,
+  method: "POST",
+  url: "/api/meals/m1/items",
+  body: { foodId: "f1", grams: 150 },
+  cacheUrls: ["/api/days?date=2026-10-12"],
+  clientIds: ["temp:item:back"],
+};
+const afterDelete = outboxWithoutId([poison, restore], poison.id);
+assert(
+  afterDelete.length === 1 && afterDelete[0]?.id === "restore",
+  "in-flight delete keeps a restore queued during the request",
+);
 
 console.log("outbox flush ok");

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { PENDING_WRITES } from "@/lib/messages";
 import { listOutbox, subscribeOutbox } from "@/lib/outbox";
-import { flushOutbox } from "@/lib/outbox-flush";
+import { flushOutbox, releaseOutboxBackoff } from "@/lib/outbox-flush";
 
 export function OutboxSync() {
   const [pending, setPending] = useState(() => listOutbox().length > 0);
@@ -18,6 +18,7 @@ export function OutboxSync() {
     void flushOutbox();
 
     function onOnline() {
+      releaseOutboxBackoff();
       void flushOutbox();
     }
 

@@ -9,23 +9,30 @@ import {
   daysUrl,
   optimisticCreatedDay,
   peekTemplate,
+  readCachedDay,
   targetsFromCache,
   withDayOptimistic,
   writeDayResponse,
 } from "@/lib/day/cache";
 import type { DayWithMeals } from "@/lib/day/map";
-import { mealItemRestoreBody } from "@/lib/day/meal-item-restore";
+import {
+  mealItemRestoreBody,
+  restoredMealItem,
+} from "@/lib/day/meal-item-restore";
 import {
   dayCreateClientIds,
   isTempId,
   replaceItemsFromTemplate,
+  withAddedItem,
   withBodyWeight,
   withDayType,
   withRemovedItem,
+  withReplacedItem,
   withWaist,
 } from "@/lib/day/optimistic";
 import { mealsMatchRecipe } from "@/lib/day/remaining";
 import { readDay, readRecipes } from "@/lib/day/today-payload";
+import { readMealItemPayload } from "@/lib/meal/parse";
 import {
   LOAD_FAILED,
   MEAL_UNDO_ACTION,
@@ -227,20 +234,55 @@ export function useTodayDayActions({
         message: mealRemovedUndoMessage(snapshot.name_snapshot),
         actionLabel: MEAL_UNDO_ACTION,
         onUndo: async () => {
-          if (viewOnly || !day) {
+          if (viewOnly) {
             return;
           }
           haptic("tap");
-          await queueMutate({
-            method: "POST",
-            url: `/api/meals/${mealId}/items`,
-            body: restoreBody,
-            cacheUrls: [daysUrl(date)],
-          });
+          await restoreRemovedItem(date, mealId, snapshot, restoreBody);
         },
       });
     }
   }
 
   return { createDay, switchType, saveBodyWeight, saveWaist, deleteItem };
+}
+
+async function restoreRemovedItem(
+  date: string,
+  mealId: string,
+  snapshot: MealItem,
+  body: NonNullable<ReturnType<typeof mealItemRestoreBody>>,
+): Promise<void> {
+  const temp = restoredMealItem({ ...snapshot, meal_id: mealId });
+  const current = readCachedDay(date);
+  if (!current) {
+    await queueMutate({
+      method: "POST",
+      url: `/api/meals/${mealId}/items`,
+      body,
+      cacheUrls: [daysUrl(date)],
+      clientIds: [temp.id],
+    });
+    return;
+  }
+
+  await withDayOptimistic(
+    date,
+    withAddedItem(current, mealId, temp),
+    async () => {
+      const data = await queueMutate({
+        method: "POST",
+        url: `/api/meals/${mealId}/items`,
+        body,
+        cacheUrls: [daysUrl(date)],
+        clientIds: [temp.id],
+      });
+      const saved = readMealItemPayload(data);
+      const latest = readCachedDay(date);
+      if (saved && latest) {
+        return withReplacedItem(latest, temp.id, saved);
+      }
+      return latest ?? "keep";
+    },
+  );
 }

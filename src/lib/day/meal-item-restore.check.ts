@@ -1,4 +1,7 @@
-import { mealItemRestoreBody } from "@/lib/day/meal-item-restore";
+import {
+  mealItemRestoreBody,
+  restoredMealItem,
+} from "@/lib/day/meal-item-restore";
 import type { MealItem } from "@/lib/types";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
@@ -45,3 +48,15 @@ assertEqual(
   { name: "Салат", protein: 5, fat: 10, carbs: 8 },
   "lump restore",
 );
+
+const restored = restoredMealItem(foodItem);
+assertEqual(restored.food_id, foodItem.food_id, "restore keeps food");
+assertEqual(restored.grams, foodItem.grams, "restore keeps grams");
+assertEqual(
+  restored.name_snapshot,
+  foodItem.name_snapshot,
+  "restore keeps name",
+);
+if (restored.id === foodItem.id || !restored.id.startsWith("temp:item:")) {
+  throw new Error("restore needs a fresh temp id");
+}

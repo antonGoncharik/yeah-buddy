@@ -45,6 +45,18 @@ import { readSessionDetail } from "@/lib/workout/session-payload";
 
 let flushPromise: Promise<void> | null = null;
 
+/** Drop one settled op from the queue as it is now, not as it was before the request. */
+export function outboxWithoutId(ops: OutboxOp[], id: string): OutboxOp[] {
+  return ops.filter((op) => op.id !== id);
+}
+
+/** A failed attempt is waiting. Network is back — send again instead of sitting out the pause. */
+export function releaseOutboxBackoff(): void {
+  for (const state of retryByOpId.values()) {
+    state.nextAt = 0;
+  }
+}
+
 interface RetryState {
   attempts: number;
   nextAt: number;
@@ -90,7 +102,7 @@ async function flushOnce(): Promise<void> {
     try {
       const data = await sendOp(op);
       retryByOpId.delete(op.id);
-      ops = applyFlushResult(ops.slice(1), op, data);
+      ops = applyFlushResult(outboxWithoutId(listOutbox(), op.id), op, data);
       replaceOutbox(ops);
     } catch (error) {
       const kind = classifyOutboxFlushError(error);
@@ -102,7 +114,10 @@ async function flushOnce(): Promise<void> {
         appendDeadOutbox(op, meta);
         reportOutboxSyncFailed(op, meta.status);
         retryByOpId.delete(op.id);
-        ops = parkFailedSessionDependents(ops.slice(1), op);
+        ops = parkFailedSessionDependents(
+          outboxWithoutId(listOutbox(), op.id),
+          op,
+        );
         replaceOutbox(ops);
         continue;
       }
@@ -113,7 +128,10 @@ async function flushOnce(): Promise<void> {
         appendDeadOutbox(op, meta);
         reportOutboxSyncFailed(op, meta.status);
         retryByOpId.delete(op.id);
-        ops = parkFailedSessionDependents(ops.slice(1), op);
+        ops = parkFailedSessionDependents(
+          outboxWithoutId(listOutbox(), op.id),
+          op,
+        );
         replaceOutbox(ops);
         continue;
       }

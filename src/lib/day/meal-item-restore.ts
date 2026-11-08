@@ -1,5 +1,11 @@
 import { isLumpMealItem } from "@/lib/day/lump";
+import { tempId } from "@/lib/day/optimistic";
 import type { MealItem } from "@/lib/types";
+
+/** Same row, new local id, so the undo does not collide with the deleted one. */
+export function restoredMealItem(item: MealItem): MealItem {
+  return { ...item, id: tempId("item") };
+}
 
 export function mealItemRestoreBody(
   item: MealItem,
