@@ -11,7 +11,7 @@ import {
   isSettingsPanelDismissSwipe,
   readSettingsPanelHistory,
   writeSettingsPanelHistory,
-} from "@/shared/lib/navigation/settings-panel-history";
+} from "@/shared/lib/navigation";
 
 const SETTINGS_PANELS = [
   "goals",
