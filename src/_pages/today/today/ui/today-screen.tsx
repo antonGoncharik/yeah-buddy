@@ -111,7 +111,10 @@ export function TodayScreen({
 
   return (
     <div
-      className={cn("flex w-full flex-col px-4", compact ? "gap-2" : "gap-3")}
+      className={cn(
+        "screen-pad-x flex w-full flex-col",
+        compact ? "gap-2" : "gap-3.5",
+      )}
     >
       <div className="today-chrome">
         <div className="today-chrome-head">

@@ -30,8 +30,8 @@ export function OnboardingStepShell({
   return (
     <div className="flex h-[var(--app-viewport-height)] min-h-0 flex-col">
       {canGoBack ? <TelegramBackButton onBack={onBack} /> : null}
-      <header className="shrink-0 px-4 py-3">
-        <div className="flex items-start gap-2">
+      <header className="screen-pad-x shrink-0 py-3.5">
+        <div className="flex items-start gap-2.5">
           {canGoBack ? (
             <button
               type="button"
@@ -46,7 +46,7 @@ export function OnboardingStepShell({
             {progressLabel || stepDots ? (
               <div className="flex items-center justify-between gap-2">
                 {progressLabel ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-num text-xs font-medium tracking-tight text-muted-foreground">
                     {progressLabel}
                   </p>
                 ) : (
@@ -59,7 +59,7 @@ export function OnboardingStepShell({
               {title}
             </h1>
             {subtitle ? (
-              <p className="mt-1 line-clamp-2 text-base leading-relaxed text-muted-foreground">
+              <p className="mt-1 line-clamp-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
                 {subtitle}
               </p>
             ) : null}
@@ -67,7 +67,7 @@ export function OnboardingStepShell({
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+      <div className="screen-pad-x min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5">
         <div className="flex min-h-full flex-col">
           {children}
           {showSticky && sticky ? (
@@ -107,13 +107,13 @@ export function OnboardingStepDots({
   current: OnboardingStep;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1" aria-hidden>
+    <div className="flex shrink-0 items-center gap-1.5" aria-hidden>
       {steps.map((id) => (
         <span
           key={id}
           className={cn(
-            "h-1 rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
-            id === current ? "w-4 bg-primary" : "w-1 bg-muted-foreground/35",
+            "h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
+            id === current ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/28",
           )}
         />
       ))}

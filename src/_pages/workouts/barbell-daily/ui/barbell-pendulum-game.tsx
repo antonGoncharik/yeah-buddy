@@ -10,6 +10,7 @@ import {
   pendulumPeriodMs,
   pendulumPlateKg,
   pendulumWindowDeg,
+  plateColor,
   readPendulumBest,
   recordPendulumHeight,
 } from "@/entities/workout";
@@ -127,9 +128,10 @@ export function BarbellPendulumGame() {
             y1="6"
             x2="0"
             y2={BAR_TOP - 1}
-            stroke="currentColor"
-            strokeOpacity="0.18"
-            strokeWidth="0.6"
+            stroke="var(--primary)"
+            strokeOpacity="0.35"
+            strokeWidth="0.65"
+            strokeDasharray="2 2"
           />
           <rect
             x="-42"
@@ -138,6 +140,7 @@ export function BarbellPendulumGame() {
             height="2.2"
             rx="1.1"
             fill="currentColor"
+            fillOpacity="0.65"
           />
           {stack.map((plate, index) => {
             const width = plateWidth(plate.kg);
@@ -149,8 +152,8 @@ export function BarbellPendulumGame() {
                 y={y}
                 width={width}
                 height={PLATE_THICK}
-                rx="0.6"
-                fill="currentColor"
+                rx="0.7"
+                fill={over ? "currentColor" : plateColor(plate.kg)}
               />
             );
           })}
@@ -161,25 +164,28 @@ export function BarbellPendulumGame() {
               x2="0"
               y2={Math.max(4, swingCenter - PLATE_THICK)}
               stroke="currentColor"
+              strokeOpacity="0.45"
               strokeWidth="0.7"
             />
-            <PendulumPlate kg={swingKg} centerY={swingCenter} />
+            <PendulumPlate kg={swingKg} centerY={swingCenter} over={over} />
           </g>
         </svg>
       </button>
-      <p
-        className={cn(
-          "text-center text-sm font-medium",
-          over ? "text-destructive" : "text-muted-foreground",
-        )}
-      >
-        {line}
-      </p>
-      {best > 0 ? (
-        <p className="text-center text-xs text-muted-foreground">
-          Рекорд {best}
+      <div className="flex items-center justify-center gap-3 text-sm">
+        <p
+          className={cn(
+            "font-num font-semibold",
+            over ? "text-destructive" : "text-foreground",
+          )}
+        >
+          {line}
         </p>
-      ) : null}
+        {best > 0 ? (
+          <span className="font-num rounded-full bg-muted/75 px-2.5 py-0.5 text-xs text-muted-foreground">
+            Рекорд {best}
+          </span>
+        ) : null}
+      </div>
       {over ? (
         <Button
           type="button"
@@ -198,7 +204,15 @@ export function BarbellPendulumGame() {
   );
 }
 
-function PendulumPlate({ kg, centerY }: { kg: number; centerY: number }) {
+function PendulumPlate({
+  kg,
+  centerY,
+  over,
+}: {
+  kg: number;
+  centerY: number;
+  over: boolean;
+}) {
   const width = plateWidth(kg);
   return (
     <rect
@@ -206,8 +220,8 @@ function PendulumPlate({ kg, centerY }: { kg: number; centerY: number }) {
       y={centerY - PLATE_THICK / 2}
       width={width}
       height={PLATE_THICK}
-      rx="0.6"
-      fill="currentColor"
+      rx="0.7"
+      fill={over ? "currentColor" : plateColor(kg)}
     />
   );
 }

@@ -60,12 +60,12 @@ export function FoodList({
   const { density } = useDiaryDensity();
   const compact = density === "compact";
   const rowClass = cn(
-    "flex min-w-0 flex-1 items-center gap-3 text-left transition-colors hover:bg-muted/40",
+    "flex min-w-0 flex-1 items-center gap-3 text-left transition-colors hover:bg-muted/35",
     compact ? "py-2" : "py-3",
   );
 
   return (
-    <ul className="card-surface animate-rise divide-y divide-border/70 px-5 py-1">
+    <ul className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
       {foods.map((food) => (
         <li key={food.id} className="flex items-stretch">
           {onSelectFood ? (
@@ -89,7 +89,7 @@ export function FoodList({
               type="button"
               variant="ghost"
               size="icon-lg"
-              className="-mr-3 h-auto w-12 self-stretch rounded-lg"
+              className="-mr-2 h-auto w-11 self-stretch rounded-xl"
               aria-label={
                 food.is_favorite
                   ? "Убрать из избранного"
@@ -99,7 +99,7 @@ export function FoodList({
             >
               <Star
                 className={cn(
-                  "size-5 transition-[transform,fill,color] duration-300 ease-[var(--ease-out-soft)]",
+                  "size-[1.125rem] text-muted-foreground/60 transition-[transform,fill,color] duration-300 ease-[var(--ease-out-soft)]",
                   food.is_favorite && "scale-110 fill-current text-primary",
                 )}
               />
@@ -126,13 +126,13 @@ export function CatalogFoodList({
   const compact = density === "compact";
 
   return (
-    <ul className="card-surface animate-rise divide-y divide-border/70 px-5 py-1">
+    <ul className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
       {foods.map((food) => (
         <li key={food.id}>
           <button
             type="button"
             className={cn(
-              "flex min-w-0 w-full items-center gap-3 text-left transition-colors hover:bg-muted/40 disabled:opacity-50",
+              "flex min-w-0 w-full items-center gap-3 text-left transition-colors hover:bg-muted/35 disabled:opacity-50",
               compact ? "py-2" : "py-3",
             )}
             disabled={pendingId === food.id}
@@ -196,25 +196,29 @@ function FoodListBody({
         {subtitle || expanded ? (
           <span
             className={cn(
-              "block text-sm text-muted-foreground",
+              "mt-0.5 block text-xs text-muted-foreground",
               wrapNames ? "break-words" : "truncate",
             )}
           >
             {subtitle ? `${subtitle}${expanded ? " · " : ""}` : null}
-            {expanded
-              ? `Б ${formatMacro(food.protein_per_100)} · Ж ${formatMacro(food.fat_per_100)} · У ${formatMacro(food.carbs_per_100)}`
-              : null}
+            {expanded ? (
+              <span className="font-num">
+                {`Б ${formatMacro(food.protein_per_100)} · Ж ${formatMacro(food.fat_per_100)} · У ${formatMacro(food.carbs_per_100)}`}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </span>
       <span className="shrink-0 text-right text-sm text-muted-foreground">
         <AlignedPair
           beside
-          className="grid-cols-[3.25rem_auto]"
+          className="grid-cols-[3rem_auto]"
           leading={
-            <span className="font-medium">{formatKcal(food.kcal_per_100)}</span>
+            <span className="font-num font-semibold text-foreground">
+              {formatKcal(food.kcal_per_100)}
+            </span>
           }
-          trailing={<span>ккал</span>}
+          trailing={<span className="text-xs">ккал</span>}
         />
         {state ? <span className="block text-xs">{state}</span> : null}
       </span>

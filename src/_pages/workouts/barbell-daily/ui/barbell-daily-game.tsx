@@ -12,6 +12,7 @@ import {
   loadedKg,
   loadStatus,
   movesHitTarget,
+  plateColor,
   plateCountWord,
   plateLabel,
   rackCount,
@@ -125,8 +126,17 @@ export function BarbellDailyGame({
               }}
             >
               <span className="flex flex-col items-center leading-none">
-                <span>{plateLabel(plate)}</span>
-                <span className="mt-1 text-xs font-medium tabular-nums text-foreground/75">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ background: plateColor(plate) }}
+                  />
+                  <span className="font-num font-semibold">
+                    {plateLabel(plate)}
+                  </span>
+                </span>
+                <span className="font-num mt-1.5 text-xs text-muted-foreground">
                   ×{left}
                 </span>
               </span>

@@ -122,7 +122,7 @@ export function TodayTextMealForm({
         rows={1}
         disabled={disabled}
         className={cn(
-          "field-control w-full resize-none rounded-xl px-3 text-foreground",
+          "field-control max-h-36 w-full resize-none rounded-2xl px-3.5 text-foreground",
           compact ? "text-sm" : "text-base",
         )}
         onKeyDown={(event) => {
@@ -132,12 +132,16 @@ export function TodayTextMealForm({
           }
         }}
       />
-      {quotaLine ? (
-        <p className="text-xs text-muted-foreground">{quotaLine}</p>
-      ) : null}
-      <MealChatHint className="text-xs" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <MealChatHint className="text-xs" />
+        {quotaLine ? (
+          <span className="font-num rounded-full bg-muted/75 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+            {quotaLine}
+          </span>
+        ) : null}
+      </div>
       {error ? (
-        <p className="text-base leading-snug text-destructive">{error}</p>
+        <p className="text-sm leading-snug text-destructive">{error}</p>
       ) : null}
       <Button
         type="button"

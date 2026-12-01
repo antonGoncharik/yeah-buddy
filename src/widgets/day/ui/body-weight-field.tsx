@@ -46,16 +46,16 @@ export function BodyWeightField({
   if (readOnly || !onSave) {
     if (value == null) {
       return (
-        <p className="text-xl font-semibold tabular-nums text-muted-foreground">
+        <p className="font-num text-xl font-semibold text-muted-foreground">
           —
         </p>
       );
     }
 
     return (
-      <p className="text-xl font-semibold tracking-tight tabular-nums">
+      <p className="font-num text-xl font-bold">
         {format(value)}
-        <span className="ml-1 text-lg font-medium text-muted-foreground">
+        <span className="ml-1 font-sans text-sm font-medium text-muted-foreground">
           {unit}
         </span>
       </p>
@@ -128,18 +128,18 @@ export function BodyWeightField({
             }
           }}
           className={cn(
-            "h-8 w-[4.5rem] rounded-lg px-2 text-xl font-semibold tabular-nums md:text-xl",
+            "h-9 w-[4.75rem] rounded-xl px-2.5 text-lg font-bold md:text-lg",
             align === "start" ? "text-left" : "text-right",
           )}
         />
-        <span className="text-lg font-medium text-muted-foreground">
+        <span className="text-sm font-medium text-muted-foreground">
           {unit}
         </span>
       </div>
       {value == null && placeholder != null && draft.trim() === "" ? (
         <button
           type="button"
-          className="-my-2 min-h-11 px-1 text-sm font-medium text-primary disabled:opacity-50"
+          className="font-num inline-flex min-h-8 items-center rounded-lg bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/16 disabled:opacity-50"
           disabled={disabled}
           onClick={() => {
             const parsed = parse(placeholder);

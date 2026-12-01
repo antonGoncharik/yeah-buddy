@@ -75,6 +75,10 @@ export function ProgressBodyWeightChart({
             : undefined
         }
         endValue={last ? `${formatBodyWeight(last.weight)} кг` : undefined}
+        scrubPoints={points.map((point) => ({
+          value: `${formatBodyWeight(point.weight)} кг`,
+          sub: formatIsoDate(point.date, "d MMM"),
+        }))}
       />
       <ChartLegend
         items={[

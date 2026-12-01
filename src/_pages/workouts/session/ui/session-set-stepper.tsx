@@ -25,7 +25,7 @@ function StepButton({
       type="button"
       aria-label={label}
       disabled={disabled}
-      className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-background disabled:opacity-50"
+      className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border/75 bg-card shadow-2xs transition-[transform,background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/70 active:scale-95 disabled:opacity-50"
       onClick={onClick}
     >
       {children}

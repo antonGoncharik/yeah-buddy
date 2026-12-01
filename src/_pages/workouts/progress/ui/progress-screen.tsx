@@ -64,7 +64,7 @@ export function ProgressScreen() {
         backHref="/workouts"
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-5 pb-4">
         {loading ? <ScreenLoading /> : null}
 
         {!loading && error ? (
@@ -92,23 +92,20 @@ export function ProgressScreen() {
 
         {!loading && progress && progress.exercises.length > 0 ? (
           <>
-            <div className="animate-rise">
+            <div className="animate-rise flex flex-col gap-2">
               <Segmented
                 value={horizon}
                 options={PROGRESS_HORIZON_OPTIONS}
                 onChange={setHorizon}
               />
-            </div>
-
-            {mixedCategories ? (
-              <div className="animate-rise">
+              {mixedCategories ? (
                 <Segmented
                   value={filter}
                   options={FILTERS}
                   onChange={setFilter}
                 />
-              </div>
-            ) : null}
+              ) : null}
+            </div>
 
             {tracked.length === 0 ? (
               <EmptyNote

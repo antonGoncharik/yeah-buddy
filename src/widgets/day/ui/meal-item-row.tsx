@@ -6,8 +6,9 @@ import { useState } from "react";
 import { lumpHref } from "@/entities/day";
 import { formatGrams, formatKcal, formatMacro } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
-import { Button, buttonVariants } from "@/shared/ui/button";
-import { RemoveRowButton } from "@/shared/ui/remove-row-button";
+import { buttonVariants } from "@/shared/ui/button";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
+import { SwipeToDeleteRow } from "@/shared/ui/swipe-to-delete";
 import {
   mealActionFullButtonClass,
   mealActionIconSegmentClass,
@@ -43,70 +44,72 @@ export function MealItemRow({
   const [macrosOpen, setMacrosOpen] = useState(false);
   const macros = `Б ${formatMacro(item.protein)} · Ж ${formatMacro(item.fat)} · У ${formatMacro(item.carbs)}`;
   const showMacros = macrosOpen || Boolean(item.lump);
-  const gramsLabel = `${formatGrams(item.grams)} г`;
+  const gramsLabel = item.grams > 0 ? `${formatGrams(item.grams)} г` : null;
   const nameClassName = cn(
-    "block min-w-0 rounded-xl px-1 py-2 text-base font-medium",
+    "block min-w-0 rounded-xl px-1 py-2 text-[0.9375rem] font-medium leading-snug",
     wrapName ? "break-words" : "truncate",
     href &&
       "transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/60",
   );
 
   return (
-    <div
-      className={cn(
-        "grid w-full min-w-0 items-center gap-x-1",
-        onDelete
-          ? "grid-cols-[minmax(0,1fr)_2.75rem_4.75rem_3.5rem_2.75rem]"
-          : "grid-cols-[minmax(0,1fr)_2.75rem_4.75rem_3.5rem]",
-      )}
+    <SwipeToDeleteRow
+      onDelete={onDelete}
+      deleteLabel={`Удалить ${item.name}`}
+      className="-mx-1 px-1"
     >
-      {href ? (
-        <Link href={href} className={nameClassName}>
-          {item.name}
-        </Link>
-      ) : (
-        <p className={nameClassName}>{item.name}</p>
-      )}
-      {item.lump ? (
-        <span />
-      ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          className="min-h-11 w-full px-0 text-sm"
-          aria-expanded={macrosOpen}
-          onClick={() => setMacrosOpen((open) => !open)}
-        >
-          БЖУ
-        </Button>
-      )}
-      {gramsLabel && onEditGrams ? (
-        <button
-          type="button"
-          className="min-h-11 w-full rounded-lg text-right text-sm font-medium text-muted-foreground tabular-nums transition-colors hover:bg-muted/60"
-          onClick={onEditGrams}
-        >
-          {gramsLabel}
-        </button>
-      ) : (
-        <span className="text-right text-sm font-medium text-muted-foreground tabular-nums">
-          {gramsLabel}
-        </span>
-      )}
-      <span className="text-right text-base font-semibold tabular-nums">
-        {formatKcal(item.kcal)}
-      </span>
-      {onDelete ? (
-        <div className="justify-self-end">
-          <RemoveRowButton onClick={onDelete} />
-        </div>
-      ) : null}
-      {showMacros ? (
-        <p className="col-span-4 px-1 pb-2 text-sm text-muted-foreground tabular-nums">
+      <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 py-0.5">
+        {href ? (
+          <Link href={href} className={nameClassName}>
+            {item.name}
+          </Link>
+        ) : (
+          <p className={nameClassName}>{item.name}</p>
+        )}
+        {gramsLabel ? (
+          onEditGrams ? (
+            <button
+              type="button"
+              className="font-num inline-flex min-h-9 items-center justify-center rounded-lg bg-muted/65 px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              onClick={onEditGrams}
+            >
+              {gramsLabel}
+            </button>
+          ) : (
+            <span className="font-num px-1.5 text-right text-xs font-medium text-muted-foreground">
+              {gramsLabel}
+            </span>
+          )
+        ) : (
+          <span />
+        )}
+        {item.lump ? (
+          <span className="font-num min-w-11 px-1 text-right text-[0.9375rem] font-semibold">
+            {formatKcal(item.kcal)}
+          </span>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={macrosOpen}
+            aria-label={`${formatKcal(item.kcal)} ккал, БЖУ`}
+            className={cn(
+              "font-num inline-flex min-h-9 min-w-11 items-center justify-end rounded-lg px-1.5 text-right text-[0.9375rem] font-semibold transition-colors",
+              macrosOpen
+                ? "bg-primary/12 text-primary"
+                : "text-foreground hover:bg-muted/60",
+            )}
+            onClick={() => setMacrosOpen((open) => !open)}
+          >
+            {formatKcal(item.kcal)}
+          </button>
+        )}
+      </div>
+      <SmoothCollapse open={showMacros}>
+        <p className="font-num px-1 pb-1.5 text-xs font-medium text-muted-foreground">
           {macros}
         </p>
-      ) : null}
-    </div>
+      </SmoothCollapse>
+    </SwipeToDeleteRow>
   );
 }
 

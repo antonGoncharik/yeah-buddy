@@ -22,8 +22,10 @@ export function SessionSetReservePicker({
   const shownReserve = typedReserve ?? set.planned_rir;
 
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm text-muted-foreground">Запас</span>
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-muted-foreground">
+        Повторов в запасе
+      </span>
       <div className="grid grid-cols-4 gap-1.5">
         {RESERVE_CHOICES.map((choice) => {
           const selected = shownReserve === choice;
@@ -34,10 +36,12 @@ export function SessionSetReservePicker({
               disabled={disabled}
               aria-pressed={selected}
               className={cn(
-                "h-11 rounded-lg text-base font-medium disabled:opacity-50",
+                "h-11 rounded-xl border text-base font-semibold transition-[transform,background-color,color,border-color] duration-150 active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none",
+                choice !== 0 && "font-num",
+                choice === 0 && "text-sm",
                 selected
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-background text-foreground",
+                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                  : "border-border/65 bg-card text-foreground shadow-2xs hover:bg-muted/40",
               )}
               onClick={() => {
                 if (typedReserve == null && set.planned_rir === choice) {

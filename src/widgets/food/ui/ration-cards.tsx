@@ -19,7 +19,7 @@ export function RationCards({
   onPick: (id: RationId) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       {RATIONS.map((preset) => {
         const pressed = selected === preset.id;
         const preview = goals ? previewRation(preset.id, goals) : null;
@@ -30,8 +30,8 @@ export function RationCards({
             aria-pressed={pressed}
             disabled={disabled}
             className={cn(
-              "w-full rounded-2xl text-left transition-[transform,box-shadow,background-color,color] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.97] motion-reduce:transition-none disabled:opacity-50",
-              compact ? "px-4 py-3" : "px-5 py-4",
+              "w-full rounded-[22px] text-left transition-[transform,box-shadow,background-color,color] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.98] motion-reduce:transition-none disabled:opacity-50",
+              compact ? "px-4 py-3" : "px-4 py-4",
               pressed
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "card-surface hover:bg-muted/30",
@@ -45,14 +45,19 @@ export function RationCards({
               onPick(preset.id);
             }}
           >
-            <p className={cn("font-medium", compact ? "text-base" : "text-lg")}>
+            <p
+              className={cn(
+                "font-semibold tracking-tight",
+                compact ? "text-base" : "text-lg",
+              )}
+            >
               {preset.name}
             </p>
             {compact ? (
               preview ? (
                 <p
                   className={cn(
-                    "mt-1 text-xs tabular-nums",
+                    "font-num mt-1 text-xs",
                     pressed
                       ? "text-primary-foreground/80"
                       : "text-muted-foreground",
@@ -77,7 +82,7 @@ export function RationCards({
               <>
                 <p
                   className={cn(
-                    "mt-1 text-sm",
+                    "mt-1 text-sm leading-snug",
                     pressed
                       ? "text-primary-foreground/80"
                       : "text-muted-foreground",
@@ -88,16 +93,21 @@ export function RationCards({
                 {preview ? (
                   <div
                     className={cn(
-                      "mt-2 flex flex-col gap-0.5 text-sm tabular-nums",
+                      "mt-2.5 flex flex-col gap-1 rounded-2xl px-3 py-2 text-xs",
                       pressed
-                        ? "text-primary-foreground/80"
-                        : "text-muted-foreground",
+                        ? "bg-primary-foreground/12 text-primary-foreground/90"
+                        : "surface-inset text-muted-foreground",
                     )}
                   >
-                    <MacroLine label="Отдых" totals={preview.rest.totals} />
+                    <MacroLine
+                      label="Отдых"
+                      totals={preview.rest.totals}
+                      pressed={pressed}
+                    />
                     <MacroLine
                       label="Тренировка"
                       totals={preview.training.totals}
+                      pressed={pressed}
                     />
                   </div>
                 ) : null}
@@ -110,11 +120,24 @@ export function RationCards({
   );
 }
 
-function MacroLine({ label, totals }: { label: string; totals: Macros }) {
+function MacroLine({
+  label,
+  totals,
+  pressed,
+}: {
+  label: string;
+  totals: Macros;
+  pressed: boolean;
+}) {
   return (
-    <p>
-      {label} · Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} ·
-      У {formatMacro(totals.carbs)} · {formatKcal(totals.kcal)} ккал
-    </p>
+    <div className="flex items-baseline justify-between gap-2">
+      <span className={pressed ? "font-medium" : "font-medium text-foreground"}>
+        {label}
+      </span>
+      <span className="font-num">
+        Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} · У{" "}
+        {formatMacro(totals.carbs)} · {formatKcal(totals.kcal)} ккал
+      </span>
+    </div>
   );
 }

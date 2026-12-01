@@ -77,7 +77,7 @@ export function MealMemoryChips({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4">
+    <div className="screen-pad-x flex flex-col gap-3">
       <ChipGroup
         title="Вчера в этом приёме"
         chips={groups.yesterday}
@@ -110,7 +110,9 @@ function ChipGroup({
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium text-muted-foreground">{title}</p>
+      <p className="text-xs font-medium tracking-tight text-muted-foreground">
+        {title}
+      </p>
       <div className="flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {chips.map((chip) => {
           const pending = addingId === chip.id;
@@ -121,12 +123,21 @@ function ChipGroup({
               disabled={addingId != null}
               onClick={() => onPick(chip, chip.grams)}
               className={cn(
-                "h-12 shrink-0 rounded-full border border-border bg-card px-3 text-base font-medium text-foreground shadow-sm",
-                "hover:bg-muted/80 active:scale-[0.98] disabled:opacity-50",
+                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 text-[0.9375rem] font-medium text-foreground shadow-[0_1px_2px_oklch(0.24_0.03_50/4%)] transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-soft)]",
+                "hover:border-border hover:bg-muted/50 active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none",
                 pending && "opacity-70",
               )}
             >
-              {pending ? "…" : chip.label}
+              {pending ? (
+                "…"
+              ) : (
+                <>
+                  <span>{chip.name}</span>
+                  <span className="font-num rounded-md bg-muted/80 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    {chip.grams} г
+                  </span>
+                </>
+              )}
             </button>
           );
         })}

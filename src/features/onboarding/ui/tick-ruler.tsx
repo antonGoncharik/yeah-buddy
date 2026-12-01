@@ -189,35 +189,63 @@ export function TickRuler({
   }, []);
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label ? (
         <p className="text-center text-sm font-medium text-muted-foreground">
           {label}
         </p>
       ) : null}
       <div className={cn("flex flex-col", compact ? "gap-2" : "gap-3")}>
-        <div
-          className={cn(
-            "flex items-baseline justify-center gap-2 tabular-nums",
-            invalid && "text-destructive",
-          )}
-          aria-live="polite"
-        >
-          <span className="text-5xl font-semibold tracking-tight">
-            {display}
-          </span>
-          <span className="text-lg text-muted-foreground">{unitText}</span>
+        <div className="flex items-center justify-center gap-4">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Уменьшить на 1"
+            disabled={display <= min}
+            className="flex size-9 items-center justify-center rounded-full bg-muted/65 text-lg font-medium text-foreground transition-transform active:scale-92 disabled:opacity-30 motion-reduce:transition-none"
+            onClick={() => nudge(-1)}
+          >
+            −
+          </button>
+          <div
+            className={cn(
+              "flex min-w-[7.5rem] items-baseline justify-center gap-1.5",
+              invalid && "text-destructive",
+            )}
+            aria-live="polite"
+          >
+            <span className="font-num text-5xl font-bold">{display}</span>
+            <span className="text-base font-medium text-muted-foreground">
+              {unitText}
+            </span>
+          </div>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Увеличить на 1"
+            disabled={display >= safeMax}
+            className="flex size-9 items-center justify-center rounded-full bg-muted/65 text-lg font-medium text-foreground transition-transform active:scale-92 disabled:opacity-30 motion-reduce:transition-none"
+            onClick={() => nudge(1)}
+          >
+            +
+          </button>
         </div>
 
-        <div className={cn("relative w-full", compact ? "h-16" : "h-24")}>
+        <div
+          className={cn(
+            "surface-inset relative w-full overflow-hidden",
+            compact ? "h-16" : "h-24",
+          )}
+        >
           <div
-            className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center"
             aria-hidden
           >
+            <div className="h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-primary" />
             <div
               className={cn(
-                "mx-auto w-0.5 rounded-full bg-foreground",
-                compact ? "h-12" : "h-16",
+                "w-[2.5px] rounded-full bg-primary shadow-[0_0_8px_color-mix(in_oklab,var(--primary)_45%,transparent)]",
+                compact ? "h-11" : "h-15",
               )}
             />
           </div>
@@ -232,7 +260,7 @@ export function TickRuler({
             aria-valuetext={`${display} ${unitText}`}
             aria-invalid={invalid || undefined}
             tabIndex={0}
-            className="h-full w-full touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="h-full w-full touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [mask-image:linear-gradient(90deg,transparent,black_18%,black_82%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             style={{ scrollSnapType: "x mandatory" }}
             onScroll={() => {
               if (suppressRef.current) {
@@ -271,27 +299,39 @@ export function TickRuler({
                 paddingRight: edgePadding,
               }}
             >
-              {ticks.map((tick) => (
-                <div
-                  key={tick}
-                  className="flex h-full shrink-0 items-center justify-center"
-                  style={{
-                    width: ITEM_WIDTH_PX,
-                    scrollSnapAlign: "center",
-                  }}
-                >
+              {ticks.map((tick) => {
+                const major = tick % 10 === 0;
+                const mid = tick % 5 === 0;
+                return (
                   <div
-                    className={cn(
-                      "w-0.5 rounded-full bg-foreground",
-                      tick % 10 === 0
-                        ? "h-10 opacity-80"
-                        : tick % 5 === 0
-                          ? "h-7 opacity-50"
-                          : "h-4 opacity-30",
-                    )}
-                  />
-                </div>
-              ))}
+                    key={tick}
+                    className="relative flex h-full shrink-0 flex-col items-center justify-center"
+                    style={{
+                      width: ITEM_WIDTH_PX,
+                      scrollSnapAlign: "center",
+                    }}
+                  >
+                    <div
+                      className={cn(
+                        "w-0.5 rounded-full bg-foreground",
+                        major
+                          ? "h-9 opacity-85"
+                          : mid
+                            ? "h-6 opacity-45"
+                            : "h-3.5 opacity-25",
+                      )}
+                    />
+                    {major && !compact ? (
+                      <span
+                        aria-hidden
+                        className="font-num pointer-events-none absolute bottom-1.5 text-[10px] leading-none text-muted-foreground/80"
+                      >
+                        {tick}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

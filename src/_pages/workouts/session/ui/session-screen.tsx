@@ -48,10 +48,48 @@ export function SessionScreen() {
     ? (restExerciseFor(detail, screen.openSetIds) ?? rest.exerciseId)
     : rest.exerciseId;
   const loadTarget = restLoadTargetKg(detail?.exercises ?? [], focusExerciseId);
+  const workSetsTotal =
+    session?.status === "planned" && detail
+      ? detail.exercises.reduce(
+          (sum, ex) =>
+            sum + ex.sets.filter((set) => set.set_type === "work").length,
+          0,
+        )
+      : 0;
+  const workSetsDone =
+    session?.status === "planned" && detail
+      ? detail.exercises.reduce(
+          (sum, ex) =>
+            sum +
+            ex.sets.filter((set) => set.set_type === "work" && set.is_completed)
+              .length,
+          0,
+        )
+      : 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <AppHeader title={title} subtitle={subtitle} backHref="/workouts" />
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-1">
+        <AppHeader title={title} subtitle={subtitle} backHref="/workouts" />
+        {workSetsTotal > 0 ? (
+          <div className="screen-pad-x flex items-center gap-2.5 pb-1">
+            <div
+              aria-hidden
+              className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-primary/14"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-400 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+                style={{
+                  width: `${Math.round((workSetsDone / workSetsTotal) * 100)}%`,
+                }}
+              />
+            </div>
+            <span className="font-num shrink-0 text-xs font-semibold text-muted-foreground">
+              {workSetsDone}/{workSetsTotal}
+            </span>
+          </div>
+        ) : null}
+      </div>
 
       <div
         className={sessionScreenContentPadding(showStickyComplete, rest.left)}

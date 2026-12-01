@@ -1,10 +1,18 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useRef, useState } from "react";
 
 import type { chartLayout, chartSeries } from "@/shared/lib/chart";
 import { cn } from "@/shared/lib/core";
+import { haptic } from "@/shared/lib/telegram";
 
 type ChartLayout = NonNullable<ReturnType<typeof chartLayout>>;
 type ChartSeries = NonNullable<ReturnType<typeof chartSeries>>;
+
+export type TrendScrubPoint = {
+  value: string;
+  sub?: string;
+};
 
 export const CHART_OVERLAY_COLOR =
   "color-mix(in oklab, var(--foreground) 78%, var(--card))";
@@ -22,6 +30,7 @@ export function TrendPlot({
   extraMaxLabel,
   guideY,
   endValue,
+  scrubPoints,
   className,
   children,
 }: {
@@ -37,6 +46,7 @@ export function TrendPlot({
   extraMaxLabel?: string;
   guideY?: number;
   endValue?: string;
+  scrubPoints?: ReadonlyArray<TrendScrubPoint>;
   className?: string;
   children?: ReactNode;
 }) {
@@ -55,7 +65,51 @@ export function TrendPlot({
   const showGuide =
     guideY != null && guideY > pad + 10 && guideY < height - pad - 10;
 
-  return (
+  const interactive =
+    scrubPoints != null &&
+    scrubPoints.length === series.dots.length &&
+    series.dots.length >= 2;
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const activeIndexRef = useRef<number | null>(null);
+  const gestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    wasPinnedIndex: number | null;
+    locked: "x" | "y" | null;
+  } | null>(null);
+
+  const activeDot =
+    interactive && activeIndex != null ? series.dots[activeIndex] : null;
+  const activeScrub =
+    interactive && activeIndex != null ? scrubPoints[activeIndex] : null;
+  const scrubbing = activeDot != null && activeScrub != null;
+
+  function resolveIndex(el: HTMLElement, clientX: number): number {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) {
+      return series.dots.length - 1;
+    }
+    const viewX = ((clientX - rect.left) / rect.width) * width;
+    return nearestDotIndex(series.dots, viewX);
+  }
+
+  function applyIndex(next: number | null, withHaptic: boolean) {
+    if (activeIndexRef.current === next) {
+      return;
+    }
+    activeIndexRef.current = next;
+    setActiveIndex(next);
+    if (withHaptic && next != null) {
+      haptic("tick");
+    }
+  }
+
+  const pillLeftPct = activeDot
+    ? Math.min(84, Math.max(16, (activeDot.x / width) * 100))
+    : 50;
+
+  const svg = (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       className={cn("h-48 w-full overflow-visible", className)}
@@ -64,12 +118,12 @@ export function TrendPlot({
     >
       <defs>
         <linearGradient id={`trend-fill-${fillId}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.4" />
-          <stop offset="55%" stopColor={color} stopOpacity="0.14" />
-          <stop offset="100%" stopColor={color} stopOpacity="0.02" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.3" />
+          <stop offset="60%" stopColor={color} stopOpacity="0.08" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
         <radialGradient id={`trend-glow-${fillId}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={color} stopOpacity="0.5" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.55" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -80,9 +134,8 @@ export function TrendPlot({
           x2={width - pad}
           y1={y}
           y2={y}
-          stroke="color-mix(in oklab, var(--foreground) 28%, transparent)"
-          strokeWidth="1.25"
-          strokeDasharray="4 4"
+          stroke="color-mix(in oklab, var(--foreground) 10%, transparent)"
+          strokeWidth="1"
         />
       ))}
       {showGuide ? (
@@ -92,8 +145,9 @@ export function TrendPlot({
           y1={guideY}
           y2={guideY}
           stroke={color}
-          strokeOpacity="0.38"
-          strokeWidth="1.3"
+          strokeOpacity="0.35"
+          strokeWidth="1.25"
+          strokeDasharray="4 4"
         />
       ) : null}
       {children}
@@ -107,7 +161,7 @@ export function TrendPlot({
         fill="none"
         className="motion-safe:animate-draw-line"
         stroke={color}
-        strokeWidth="2.85"
+        strokeWidth="2.75"
         strokeLinejoin="round"
         strokeLinecap="round"
         pathLength={1}
@@ -117,21 +171,21 @@ export function TrendPlot({
           d={overlay.line}
           fill="none"
           stroke={CHART_OVERLAY_COLOR}
-          strokeWidth="2.6"
-          strokeLinejoin="miter"
-          strokeLinecap="butt"
-          strokeDasharray="9 6"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          strokeDasharray="6 5"
         />
       ) : null}
-      {showPeak && peak ? (
+      {showPeak && peak && !scrubbing ? (
         <circle
           cx={peak.x}
           cy={peak.y}
-          r="7"
+          r="6.5"
           fill="none"
           stroke={color}
-          strokeWidth="1.3"
-          strokeOpacity="0.55"
+          strokeWidth="1.25"
+          strokeOpacity="0.5"
         />
       ) : null}
       {dots.map((dot, index) => {
@@ -143,11 +197,11 @@ export function TrendPlot({
             className="motion-safe:animate-fade"
             style={{ animationDelay: `${120 + index * 40}ms` }}
           >
-            {last ? (
+            {last && !scrubbing ? (
               <circle
                 cx={dot.x}
                 cy={dot.y}
-                r="12"
+                r="13"
                 fill={`url(#trend-glow-${fillId})`}
                 className="motion-safe:animate-chart-halo"
               />
@@ -155,37 +209,72 @@ export function TrendPlot({
             <circle
               cx={dot.x}
               cy={dot.y}
-              r={last ? 5.4 : 3.3}
+              r={last && !scrubbing ? 5.2 : 3}
               fill={color}
+              fillOpacity={scrubbing ? 0.55 : 1}
               stroke="var(--card)"
-              strokeWidth={last ? 2.4 : 1.6}
+              strokeWidth={last && !scrubbing ? 2.4 : 1.5}
             />
           </g>
         );
       })}
-      {lastDot && callout && endAnchor ? (
+      {activeDot ? (
+        <g>
+          <line
+            x1={activeDot.x}
+            x2={activeDot.x}
+            y1={pad}
+            y2={height - pad}
+            stroke={color}
+            strokeOpacity="0.5"
+            strokeWidth="1.35"
+            strokeDasharray="3 3"
+          />
+          <circle
+            cx={activeDot.x}
+            cy={activeDot.y}
+            r="10"
+            fill={color}
+            fillOpacity="0.18"
+          />
+          <circle
+            cx={activeDot.x}
+            cy={activeDot.y}
+            r="5.5"
+            fill={color}
+            stroke="var(--card)"
+            strokeWidth="2.4"
+          />
+        </g>
+      ) : null}
+      {lastDot && callout && endAnchor && !scrubbing ? (
         <text
           x={endAnchor.x}
           y={endAnchor.y}
           textAnchor={endAnchor.anchor}
           fill={color}
-          className="text-[11px] font-medium"
+          className="font-num text-[11px] font-bold"
         >
           {callout}
         </text>
       ) : null}
-      {showScaleMax ? (
-        <text x={pad} y="12" fill={color} className="text-[11px] font-medium">
+      {showScaleMax && !scrubbing ? (
+        <text
+          x={pad}
+          y="12"
+          fill={color}
+          className="font-num text-[11px] font-semibold"
+        >
           {maxLabel}
         </text>
       ) : null}
-      {extraMaxLabel ? (
+      {extraMaxLabel && !scrubbing ? (
         <text
           x={width - pad}
           y="12"
           textAnchor="end"
           fill={CHART_OVERLAY_COLOR}
-          className="text-[11px] font-medium"
+          className="font-num text-[11px] font-semibold"
         >
           {extraMaxLabel}
         </text>
@@ -193,7 +282,7 @@ export function TrendPlot({
       <text
         x={pad}
         y={height - 4}
-        className="fill-muted-foreground text-[11px]"
+        className="font-num fill-muted-foreground text-[10.5px]"
       >
         {minLabel}
       </text>
@@ -201,11 +290,114 @@ export function TrendPlot({
         x={width - pad}
         y={height - 4}
         textAnchor="end"
-        className="fill-muted-foreground text-[11px]"
+        className="fill-muted-foreground text-[10.5px]"
       >
         {endLabel}
       </text>
     </svg>
+  );
+
+  if (!interactive) {
+    return svg;
+  }
+
+  return (
+    <div
+      className="relative touch-pan-y select-none"
+      onPointerDown={(event) => {
+        const idx = resolveIndex(event.currentTarget, event.clientX);
+        gestureRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          wasPinnedIndex: activeIndexRef.current,
+          locked: null,
+        };
+        applyIndex(idx, event.pointerType !== "mouse");
+      }}
+      onPointerMove={(event) => {
+        const gesture = gestureRef.current;
+        if (!gesture) {
+          if (event.pointerType === "mouse") {
+            applyIndex(resolveIndex(event.currentTarget, event.clientX), false);
+          }
+          return;
+        }
+        if (gesture.pointerId !== event.pointerId) {
+          return;
+        }
+        if (gesture.locked == null) {
+          const dx = Math.abs(event.clientX - gesture.startX);
+          const dy = Math.abs(event.clientY - gesture.startY);
+          if (dy > 8 && dy > dx) {
+            gesture.locked = "y";
+            applyIndex(null, false);
+            return;
+          }
+          if (dx > 6) {
+            gesture.locked = "x";
+            try {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            } catch {
+              // ignore if pointer already lost
+            }
+          }
+        }
+        if (gesture.locked === "y") {
+          return;
+        }
+        applyIndex(
+          resolveIndex(event.currentTarget, event.clientX),
+          event.pointerType !== "mouse",
+        );
+      }}
+      onPointerUp={(event) => {
+        const gesture = gestureRef.current;
+        gestureRef.current = null;
+        if (!gesture || gesture.pointerId !== event.pointerId) {
+          return;
+        }
+        if (gesture.locked === "x") {
+          applyIndex(null, false);
+          return;
+        }
+        if (
+          gesture.locked == null &&
+          event.pointerType !== "mouse" &&
+          gesture.wasPinnedIndex != null &&
+          gesture.wasPinnedIndex === activeIndexRef.current
+        ) {
+          applyIndex(null, false);
+        }
+      }}
+      onPointerCancel={() => {
+        gestureRef.current = null;
+        applyIndex(null, false);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && gestureRef.current == null) {
+          applyIndex(null, false);
+        }
+      }}
+    >
+      {activeScrub ? (
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute -top-1 z-10 flex -translate-x-1/2 items-baseline gap-1.5 whitespace-nowrap rounded-full border border-border/60 bg-card/92 px-2.5 py-0.5 text-xs shadow-sm backdrop-blur-md"
+          style={{ left: `${pillLeftPct}%` }}
+        >
+          <span className="font-num font-bold text-foreground">
+            {activeScrub.value}
+          </span>
+          {activeScrub.sub ? (
+            <span className="text-[11px] text-muted-foreground">
+              · {activeScrub.sub}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {svg}
+    </div>
   );
 }
 
@@ -375,4 +567,24 @@ function endValueAnchor(
     y: nearTop ? dot.y + 16 : dot.y - 12,
     anchor: nearRight ? "end" : "start",
   };
+}
+
+function nearestDotIndex(
+  dots: ReadonlyArray<{ x: number; y: number }>,
+  viewX: number,
+): number {
+  let bestIndex = 0;
+  let bestDist = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < dots.length; index += 1) {
+    const dot = dots[index];
+    if (!dot) {
+      continue;
+    }
+    const dist = Math.abs(dot.x - viewX);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIndex = index;
+    }
+  }
+  return bestIndex;
 }

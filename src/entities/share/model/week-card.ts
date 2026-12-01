@@ -35,13 +35,14 @@ export const WEEK_CARD_EMPTY =
 export const WEEK_CARD_QUERY_LIMIT = 256;
 
 const CARD_WIDTH = 1080;
-const INK = "#2A100A";
-const MUTED = "#8C7368";
-const PAPER = "#FFF6EE";
-const TRACK = "#F0E4D8";
+const INK = "#241610";
+const MUTED = "#7D6A60";
+const PAPER = "#F4ECE3";
+const SURFACE = "#FFFDF9";
+const TRACK = "#EFE6DC";
 const ACCENT = "#CD4918";
 const GREEN = "#1F7A4D";
-const LINE = "#E7D5C8";
+const LINE = "#E6DAD0";
 
 const MACRO_KEYS = ["protein", "fat", "carbs"] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
@@ -225,41 +226,42 @@ export function decodeWeekCard(query: string, secret: string): WeekCard | null {
 
 export function weekCardSvg(card: WeekCard, fontCss = ""): string {
   const chunks: string[] = [];
-  let y = 108;
+  let y = 92;
 
   chunks.push(
+    `<rect x="64" y="${y - 30}" width="212" height="42" rx="21" fill="${ACCENT}" opacity="0.12"/>`,
     text({
-      x: 80,
-      y,
-      size: 22,
+      x: 90,
+      y: y - 1,
+      size: 20,
       weight: 700,
-      fill: MUTED,
+      fill: ACCENT,
       value: "YEAH BUDDY",
-      spacing: 3,
+      spacing: 2.5,
     }),
   );
-  y = 196;
+  y = 192;
   chunks.push(
     text({
-      x: 80,
+      x: 64,
       y,
-      size: 68,
+      size: 72,
       weight: 700,
       fill: INK,
       value: WEEK_CARD_HEADING,
     }),
   );
-  y = 252;
+  y = 246;
   chunks.push(
     text({
-      x: 80,
+      x: 64,
       y,
       size: 30,
       fill: MUTED,
       value: rangeLine(card),
     }),
   );
-  y = 300;
+  y = 288;
 
   if (card.weights.length > 0) {
     y = drawWeight(chunks, card.weights, y);
@@ -271,12 +273,12 @@ export function weekCardSvg(card: WeekCard, fontCss = ""): string {
     y = drawMacros(chunks, card.macros, y);
   }
 
-  const height = y + 48;
+  const height = y + 64;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}">
   <style>${fontCss}</style>
   <rect width="${CARD_WIDTH}" height="${height}" fill="${PAPER}"/>
-  <rect width="${CARD_WIDTH}" height="12" fill="${ACCENT}"/>
+  <circle cx="980" cy="80" r="240" fill="${ACCENT}" opacity="0.06"/>
   ${chunks.join("\n  ")}
 </svg>`;
 }
@@ -400,65 +402,84 @@ function averageMacros(days: Array<WeekSlot["day"]>): WeekCardMacro[] {
 }
 
 function drawWeight(chunks: string[], weights: number[], y: number): number {
-  y += 56;
-  chunks.push(sectionLabel("Вес", y));
+  const top = y + 24;
+  const hasChart = weights.length >= 2;
+  const cardH = hasChart ? 336 : 168;
+  chunks.push(
+    `<rect x="56" y="${top}" width="968" height="${cardH}" rx="36" fill="${SURFACE}" stroke="${LINE}" stroke-width="2"/>`,
+  );
+
   const first = weights[0] ?? 0;
   const last = weights.at(-1) ?? first;
   const delta = round1(last - first);
   const tone = delta < -0.05 ? GREEN : delta > 0.05 ? ACCENT : MUTED;
 
-  if (weights.length >= 2) {
-    y += 28;
-    const chart = sparkline(weights, 80, y, 920, 150);
-    chunks.push(
-      `<polygon points="${chart.area}" fill="${tone}" opacity="0.14"/>`,
-      `<polyline points="${chart.line}" fill="none" stroke="${tone}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
-      `<circle cx="${chart.lastX}" cy="${chart.lastY}" r="8" fill="${PAPER}" stroke="${tone}" stroke-width="5"/>`,
-    );
-    y += 230;
-  } else {
-    y += 64;
-  }
-
+  let cy = top + 54;
+  chunks.push(sectionLabel("Вес", cy));
+  cy += 64;
   chunks.push(
     text({
-      x: 80,
-      y,
-      size: 56,
+      x: 100,
+      y: cy,
+      size: 58,
       weight: 700,
       fill: INK,
       value: `${posterNumber(last)} кг`,
     }),
   );
-  if (weights.length >= 2 && Math.abs(delta) >= 0.05) {
+  if (hasChart && Math.abs(delta) >= 0.05) {
     chunks.push(
+      `<rect x="820" y="${cy - 44}" width="160" height="56" rx="28" fill="${tone}" opacity="0.12"/>`,
       text({
-        x: 1000,
-        y,
-        size: 40,
+        x: 900,
+        y: cy - 6,
+        size: 34,
         weight: 700,
         fill: tone,
-        anchor: "end",
+        anchor: "middle",
         value: signedPoster(delta),
       }),
     );
   }
-  y += 48;
-  chunks.push(`<line x1="80" y1="${y}" x2="1000" y2="${y}" stroke="${LINE}"/>`);
-  return y;
+
+  if (hasChart) {
+    const chartY = cy + 34;
+    const chart = sparkline(weights, 100, chartY, 880, 140);
+    chunks.push(
+      `<polygon points="${chart.area}" fill="${tone}" opacity="0.14"/>`,
+      `<polyline points="${chart.line}" fill="none" stroke="${tone}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<circle cx="${chart.lastX}" cy="${chart.lastY}" r="9" fill="${SURFACE}" stroke="${tone}" stroke-width="5"/>`,
+    );
+  }
+
+  return top + cardH;
 }
 
 function drawLifts(chunks: string[], lifts: WeekCardLift[], y: number): number {
-  y += 64;
-  chunks.push(sectionLabel("Рабочие", y));
-  y += 56;
-  for (const lift of lifts) {
+  const top = y + 24;
+  const cardH = 104 + lifts.length * 76;
+  chunks.push(
+    `<rect x="56" y="${top}" width="968" height="${cardH}" rx="36" fill="${SURFACE}" stroke="${LINE}" stroke-width="2"/>`,
+  );
+  let cy = top + 56;
+  chunks.push(sectionLabel("Рабочие", cy));
+  cy += 58;
+  for (let idx = 0; idx < lifts.length; idx += 1) {
+    const lift = lifts[idx];
+    if (!lift) {
+      continue;
+    }
     const grew = lift.end - lift.start >= 0.05;
     const dropped = lift.start - lift.end >= 0.05;
+    if (idx > 0) {
+      chunks.push(
+        `<line x1="100" y1="${cy - 46}" x2="980" y2="${cy - 46}" stroke="${LINE}" stroke-opacity="0.7"/>`,
+      );
+    }
     chunks.push(
       text({
-        x: 80,
-        y,
+        x: 100,
+        y: cy,
         size: 34,
         weight: 700,
         fill: INK,
@@ -471,8 +492,8 @@ function drawLifts(chunks: string[], lifts: WeekCardLift[], y: number): number {
         : posterNumber(lift.end);
     chunks.push(
       text({
-        x: 1000,
-        y,
+        x: 980,
+        y: cy,
         size: 34,
         weight: 700,
         fill: grew ? GREEN : INK,
@@ -480,11 +501,9 @@ function drawLifts(chunks: string[], lifts: WeekCardLift[], y: number): number {
         value,
       }),
     );
-    y += 64;
+    cy += 76;
   }
-  y -= 16;
-  chunks.push(`<line x1="80" y1="${y}" x2="1000" y2="${y}" stroke="${LINE}"/>`);
-  return y;
+  return top + cardH;
 }
 
 function drawMacros(
@@ -492,15 +511,20 @@ function drawMacros(
   macros: WeekCardMacro[],
   y: number,
 ): number {
-  y += 64;
-  chunks.push(sectionLabel("БЖУ", y));
-  y += 52;
+  const top = y + 24;
+  const cardH = 104 + macros.length * 98;
+  chunks.push(
+    `<rect x="56" y="${top}" width="968" height="${cardH}" rx="36" fill="${SURFACE}" stroke="${LINE}" stroke-width="2"/>`,
+  );
+  let cy = top + 56;
+  chunks.push(sectionLabel("БЖУ", cy));
+  cy += 54;
   for (const macro of macros) {
     const zone = macroInZone(macro);
     chunks.push(
       text({
-        x: 80,
-        y,
+        x: 100,
+        y: cy,
         size: 30,
         weight: 700,
         fill: INK,
@@ -509,45 +533,46 @@ function drawMacros(
     );
     if (zone) {
       chunks.push(
+        `<rect x="556" y="${cy - 28}" width="124" height="38" rx="19" fill="${GREEN}" opacity="0.12"/>`,
         text({
-          x: 680,
-          y,
-          size: 26,
+          x: 618,
+          y: cy - 1,
+          size: 24,
           weight: 700,
           fill: GREEN,
-          anchor: "end",
+          anchor: "middle",
           value: "в цели",
         }),
       );
     }
     chunks.push(
       text({
-        x: 1000,
-        y,
+        x: 980,
+        y: cy,
         size: 28,
         fill: MUTED,
         anchor: "end",
         value: `${posterNumber(macro.fact)} из ${posterNumber(macro.target)}`,
       }),
     );
-    y += 22;
-    const width = barWidth(macro);
+    cy += 22;
+    const width = barWidth(macro, 880);
     chunks.push(
-      `<rect x="80" y="${y}" width="920" height="16" rx="8" fill="${TRACK}"/>`,
+      `<rect x="100" y="${cy}" width="880" height="18" rx="9" fill="${TRACK}"/>`,
     );
     if (width > 0) {
       chunks.push(
-        `<rect x="80" y="${y}" width="${width}" height="16" rx="8" fill="${zone ? GREEN : ACCENT}"/>`,
+        `<rect x="100" y="${cy}" width="${width}" height="18" rx="9" fill="${zone ? GREEN : ACCENT}"/>`,
       );
     }
-    y += 72;
+    cy += 76;
   }
-  return y;
+  return top + cardH;
 }
 
 function sectionLabel(value: string, y: number): string {
   return text({
-    x: 80,
+    x: 100,
     y,
     size: 22,
     weight: 700,
@@ -627,12 +652,12 @@ function sparkline(
   };
 }
 
-function barWidth(macro: WeekCardMacro): number {
+function barWidth(macro: WeekCardMacro, maxWidth = 920): number {
   if (macro.fact <= 0 || macro.target <= 0) {
     return 0;
   }
   const ratio = Math.min(1, macro.fact / macro.target);
-  return Math.max(16, Math.round(ratio * 920));
+  return Math.max(18, Math.round(ratio * maxWidth));
 }
 
 function text(input: {
@@ -642,10 +667,10 @@ function text(input: {
   fill: string;
   value: string;
   weight?: 500 | 700;
-  anchor?: "end";
+  anchor?: "end" | "middle";
   spacing?: number;
 }): string {
-  const anchor = input.anchor === "end" ? ' text-anchor="end"' : "";
+  const anchor = input.anchor ? ` text-anchor="${input.anchor}"` : "";
   const spacing =
     input.spacing == null ? "" : ` letter-spacing="${input.spacing}"`;
   return `<text x="${input.x}" y="${input.y}" font-family="Manrope" font-size="${input.size}" font-weight="${input.weight ?? 500}" fill="${input.fill}"${anchor}${spacing}>${xml(input.value)}</text>`;

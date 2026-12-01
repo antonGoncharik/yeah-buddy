@@ -5,6 +5,7 @@ import {
   addSidePlate,
   loadedKg,
   loadStatus,
+  plateColor,
   plateLabel,
   restLoadLine,
   SIDE_PLATES,
@@ -73,9 +74,14 @@ export function RestLoadGame({ targetKg }: { targetKg: number }) {
             key={plate}
             type="button"
             variant="outline"
-            className="h-11 px-1.5 text-base"
+            className="font-num h-11 gap-1.5 px-1.5 text-sm font-semibold"
             onClick={() => setNext(addSidePlate(plates, plate))}
           >
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: plateColor(plate) }}
+            />
             {plateLabel(plate)}
           </Button>
         ))}

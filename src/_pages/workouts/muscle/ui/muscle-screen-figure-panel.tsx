@@ -39,9 +39,9 @@ export function MuscleScreenFigurePanel({
   const swipe = useMuscleViewSwipe(setView);
 
   return (
-    <div className="card-surface flex flex-col gap-3 px-4 py-4">
+    <div className="card-surface flex flex-col gap-3.5 px-4 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs font-medium tracking-tight text-muted-foreground">
           {formatIsoDate(since, "d MMM")} — {formatIsoDate(until, "d MMM")}
         </p>
         <div className="sm:hidden">
@@ -56,9 +56,11 @@ export function MuscleScreenFigurePanel({
         </div>
       </div>
 
-      <div className="hidden w-full items-start justify-center gap-3 sm:flex">
+      <div className="surface-inset hidden w-full items-start justify-center gap-3 px-2 py-3 sm:flex">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
-          <span className="text-xs text-muted-foreground">Спереди</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Спереди
+          </span>
           <MuscleBodyFigure
             view="front"
             muscles={muscles}
@@ -71,7 +73,9 @@ export function MuscleScreenFigurePanel({
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
-          <span className="text-xs text-muted-foreground">Сзади</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Сзади
+          </span>
           <MuscleBodyFigure
             view="back"
             muscles={muscles}
@@ -86,7 +90,7 @@ export function MuscleScreenFigurePanel({
       </div>
 
       <div
-        className="sm:hidden"
+        className="surface-inset px-2 py-3 sm:hidden"
         onTouchStart={swipe.onTouchStart}
         onTouchEnd={swipe.onTouchEnd}
       >

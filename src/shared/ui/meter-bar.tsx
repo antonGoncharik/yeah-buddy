@@ -31,9 +31,9 @@ export function MeterBar({
       aria-valuenow={ariaNow}
       aria-valuetext={valueText}
     >
-      <div className="absolute inset-0 rounded-full bg-muted/80" />
+      <div className="absolute inset-0 rounded-full bg-muted/80 ring-1 ring-inset ring-foreground/[0.04]" />
       <div
-        className="absolute inset-y-0 left-0 overflow-hidden rounded-full"
+        className="absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
         style={{ width: `${pct}%` }}
       >
         <div
@@ -46,7 +46,7 @@ export function MeterBar({
       {showCap ? (
         <span
           className={cn(
-            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card shadow-sm transition-[left,background-color] duration-700 ease-[var(--ease-out-soft)]",
+            "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card shadow-sm transition-[left,background-color] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
             overflow ? "bg-destructive" : barClass,
           )}
           style={{ left: `${pct}%` }}

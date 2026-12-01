@@ -28,7 +28,7 @@ export function WorkoutsHubSessionLink({
     <Link
       href={href}
       className={cn(
-        "card-surface flex items-center gap-3 px-5 transition-colors hover:bg-muted/40",
+        "card-surface group flex items-center gap-3.5 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-5 transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-[color-mix(in_oklch,var(--primary)_9%,var(--card))] active:scale-[0.99]",
         compact ? "py-3" : "py-4",
         className,
       )}
@@ -37,10 +37,12 @@ export function WorkoutsHubSessionLink({
         <DumbbellDoodle />
       </MarkBadge>
       <span className="min-w-0 flex-1">
-        <div className="text-sm font-medium">{eyebrow}</div>
+        <div className="text-xs font-semibold tracking-[0.04em] uppercase">
+          {eyebrow}
+        </div>
         <h2
           className={cn(
-            "mt-0.5 text-xl font-semibold tracking-tight",
+            "mt-0.5 text-xl font-bold tracking-[-0.02em]",
             titleClassName,
           )}
         >
@@ -49,7 +51,7 @@ export function WorkoutsHubSessionLink({
         {footer}
       </span>
       <ChevronRight
-        className="size-5 shrink-0 text-muted-foreground"
+        className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
         aria-hidden
       />
     </Link>

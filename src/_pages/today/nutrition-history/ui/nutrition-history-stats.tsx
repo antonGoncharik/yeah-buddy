@@ -50,22 +50,36 @@ export function NutritionHistoryStats({
     Math.abs(weight.delta) >= WEIGHT_DELTA_KG;
 
   return (
-    <section className="card-surface animate-rise flex flex-col gap-5 px-5 py-5">
-      <p className="text-sm font-medium text-muted-foreground">
-        За {days} дней
-      </p>
-      <p className="text-3xl font-semibold tracking-tight">
-        {count}
-        <span className="ml-2 text-lg font-medium text-muted-foreground">
-          {pluralDays(count)}
-        </span>
-      </p>
-      {rest ? <TypeAverage label={DAY_TYPE_LABELS.rest} stats={rest} /> : null}
-      {training ? (
-        <TypeAverage label={DAY_TYPE_LABELS.training} stats={training} />
+    <section className="card-surface animate-rise flex flex-col gap-4 px-4 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-xs font-medium tracking-tight text-muted-foreground">
+          За {days} дней
+        </p>
+        <p className="font-num text-2xl font-bold leading-none">
+          {count}
+          <span className="ml-1.5 font-sans text-sm font-medium text-muted-foreground">
+            {pluralDays(count)}
+          </span>
+        </p>
+      </div>
+      {rest || training ? (
+        <div
+          className={
+            rest && training
+              ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              : "flex flex-col gap-2.5"
+          }
+        >
+          {rest ? (
+            <TypeAverage label={DAY_TYPE_LABELS.rest} stats={rest} />
+          ) : null}
+          {training ? (
+            <TypeAverage label={DAY_TYPE_LABELS.training} stats={training} />
+          ) : null}
+        </div>
       ) : null}
       {showWeight ? (
-        <p className="text-base tabular-nums">
+        <p className="font-num text-sm font-medium">
           Вес {formatBodyWeight(weight.start ?? 0)} →{" "}
           {formatBodyWeight(weight.end ?? 0)}{" "}
           <span className="text-muted-foreground">
@@ -74,7 +88,7 @@ export function NutritionHistoryStats({
         </p>
       ) : null}
       {showHits ? (
-        <div className="flex flex-col gap-3 border-t border-border/70 pt-4">
+        <div className="flex flex-col gap-3 border-t border-border/40 pt-3.5">
           <HitRow
             label={`Белок в цели (${band})`}
             hit={hits.proteinHit}
@@ -119,17 +133,18 @@ function TypeAverage({
   stats: MacroAverages;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-medium text-muted-foreground">
-        {label} · {stats.count} {pluralDays(stats.count)}
+    <div className="surface-inset flex flex-col gap-1 px-3.5 py-3">
+      <p className="text-xs font-medium text-muted-foreground">
+        {label} · <span className="font-num">{stats.count}</span>{" "}
+        {pluralDays(stats.count)}
       </p>
-      <p className="text-xl font-semibold tracking-tight tabular-nums">
+      <p className="font-num text-xl font-bold">
         {formatKcal(stats.fact.kcal)}
-        <span className="ml-1.5 text-sm font-medium text-muted-foreground">
+        <span className="ml-1.5 font-sans text-xs font-medium text-muted-foreground">
           / {formatKcal(stats.target.kcal)} ккал
         </span>
       </p>
-      <p className="text-sm text-muted-foreground">
+      <p className="font-num text-xs text-muted-foreground">
         Б {formatMacro(stats.fact.protein)} /{" "}
         {formatMacro(stats.target.protein)} · Ж {formatMacro(stats.fact.fat)} /{" "}
         {formatMacro(stats.target.fat)} · У {formatMacro(stats.fact.carbs)} /{" "}
@@ -160,7 +175,7 @@ function HitRow({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <p className="font-medium">{label}</p>
-        <p className="text-muted-foreground">
+        <p className="font-num text-xs font-medium text-muted-foreground">
           {hit} из {total}
         </p>
       </div>

@@ -79,14 +79,14 @@ export function ReviewLiftsCard({ brief }: { brief: ReviewBrief }) {
         <CategoryBars categories={maxes.categories} />
       ) : null}
       {maxes.last_recap ? (
-        <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 px-3 py-3">
+        <div className="surface-inset flex flex-col gap-1 px-3.5 py-3">
           <BlockTitle>Прошлый цикл</BlockTitle>
-          <p className="text-sm font-medium">
+          <p className="text-sm font-semibold">
             {maxes.last_recap.from} → {maxes.last_recap.to}
           </p>
           {maxes.last_recap.avg_percent != null ||
           maxes.last_recap.grown > 0 ? (
-            <p className="text-sm tabular-nums text-muted-foreground">
+            <p className="font-num text-sm text-muted-foreground">
               {maxes.last_recap.avg_percent != null
                 ? formatPct(maxes.last_recap.avg_percent)
                 : null}
@@ -153,7 +153,7 @@ function LiftBars({ rows }: { rows: ReviewMaxRow[] }) {
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{row.name}</span>
                 {kgLine(row) ? (
-                  <span className="text-sm tabular-nums text-muted-foreground">
+                  <span className="font-num text-sm text-muted-foreground">
                     {kgLine(row)}
                   </span>
                 ) : null}
@@ -161,11 +161,11 @@ function LiftBars({ rows }: { rows: ReviewMaxRow[] }) {
               {percent != null ? (
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium tabular-nums",
+                    "font-num shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold",
                     percent > 0
-                      ? "bg-primary/15"
+                      ? "bg-primary/15 text-primary"
                       : percent < 0
-                        ? "bg-destructive/12"
+                        ? "bg-destructive/12 text-destructive"
                         : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -179,7 +179,7 @@ function LiftBars({ rows }: { rows: ReviewMaxRow[] }) {
               </p>
             ) : null}
             {percent != null && percent !== 0 ? (
-              <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-2 overflow-hidden rounded-full bg-muted/75">
                 <div
                   className={cn(
                     "h-full rounded-full",

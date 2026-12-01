@@ -26,7 +26,7 @@ export function ProgressExerciseList({
 
   return (
     <>
-      <ul className="animate-rise flex flex-col gap-2">
+      <ul className="animate-rise flex flex-col gap-2.5">
         {shown.map((item) => {
           const lifetime = progress.exercises.find(
             (row) => row.exercise_id === item.exercise_id,
@@ -46,10 +46,10 @@ export function ProgressExerciseList({
       {hiddenCount > 0 ? (
         <button
           type="button"
-          className="h-12 text-base font-medium text-muted-foreground"
+          className="card-surface flex h-11 items-center justify-center text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground active:scale-[0.98]"
           onClick={onShowRest}
         >
-          Ещё {hiddenCount}
+          Ещё <span className="font-num ml-1">{hiddenCount}</span>
         </button>
       ) : null}
     </>

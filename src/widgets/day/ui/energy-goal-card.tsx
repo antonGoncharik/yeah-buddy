@@ -70,29 +70,34 @@ export function EnergyGoalCard({
   return (
     <section
       className={cn(
-        "card-surface flex flex-col border border-primary/15 bg-primary/5",
-        compact ? "gap-2 px-4 py-3" : "gap-3 px-5 py-4",
+        "card-surface flex flex-col border-primary/25",
+        compact ? "gap-2.5 px-4 py-3.5" : "gap-3.5 px-4 py-4",
       )}
     >
       <div>
-        <p className="text-sm font-medium text-muted-foreground">
+        <span className="inline-flex items-center rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary">
           Цель по дневнику
-        </p>
+        </span>
         <p
-          className={cn("mt-1 leading-snug", compact ? "text-sm" : "text-base")}
+          className={cn(
+            "mt-2 font-medium leading-snug",
+            compact ? "text-sm" : "text-base",
+          )}
         >
           {energyGoalLine(offer)}
         </p>
         {shift ? (
-          <p className="mt-1 text-sm text-muted-foreground">{shift}</p>
+          <div className="surface-inset mt-2.5 px-3 py-2 text-sm font-medium">
+            {shift}
+          </div>
         ) : null}
-        <p className="mt-2 text-sm leading-snug text-muted-foreground">
+        <p className="mt-2.5 text-sm leading-snug text-muted-foreground">
           Цифра — цель дня отдыха, не вчерашней тренировки. Расход считается по
           всей еде и весу за эти недели. «Поставить» обновит и отдых, и зал: в
           зале углеводов больше.
         </p>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button
           className="h-12 w-full text-base"
           disabled={busy}

@@ -69,7 +69,7 @@ export function ReviewBodyCard({ brief }: { brief: ReviewBrief }) {
         />
       ) : null}
       {energy ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-muted/40 px-3.5 py-3.5">
+        <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
           <StatGrid
             items={[
               {

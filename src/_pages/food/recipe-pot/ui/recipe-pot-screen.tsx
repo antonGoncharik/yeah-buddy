@@ -253,52 +253,60 @@ export function RecipePotScreen() {
             ))}
           </div>
         ) : null}
-        {lines.map((line) => (
-          <div key={line.food.id} className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 text-base">{line.food.name}</p>
-            <Input
-              inputMode="decimal"
-              value={line.grams}
-              aria-label={`Граммы, ${line.food.name}`}
-              className="h-11 w-24 text-base"
-              onChange={(event) =>
-                setLines((current) =>
-                  current.map((item) =>
-                    item.food.id === line.food.id
-                      ? { ...item, grams: event.target.value }
-                      : item,
-                  ),
-                )
-              }
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              className="min-h-11"
-              onClick={() =>
-                setLines((current) =>
-                  current.filter((item) => item.food.id !== line.food.id),
-                )
-              }
-            >
-              Убрать
-            </Button>
+        {lines.length > 0 ? (
+          <div className="card-surface divide-y divide-border/35 px-4 py-1">
+            {lines.map((line) => (
+              <div key={line.food.id} className="flex items-center gap-2 py-2">
+                <p className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">
+                  {line.food.name}
+                </p>
+                <Input
+                  inputMode="decimal"
+                  value={line.grams}
+                  aria-label={`Граммы, ${line.food.name}`}
+                  className="h-10 w-22 text-right text-sm font-semibold"
+                  onChange={(event) =>
+                    setLines((current) =>
+                      current.map((item) =>
+                        item.food.id === line.food.id
+                          ? { ...item, grams: event.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+                <span className="text-xs text-muted-foreground">г</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-lg text-xs text-muted-foreground"
+                  onClick={() =>
+                    setLines((current) =>
+                      current.filter((item) => item.food.id !== line.food.id),
+                    )
+                  }
+                >
+                  Убрать
+                </Button>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : null}
         <div className="flex flex-wrap gap-2">
           {SHRINK.map((value) => (
             <Button
               key={value}
               type="button"
               variant={shrink === value ? "secondary" : "outline"}
-              className="min-h-11"
+              className="font-num min-h-10 text-sm"
               onClick={() => {
                 haptic("tick");
                 setShrink((current) => (current === value ? null : value));
                 setCooked("");
               }}
             >
-              Ужарилось на {value}%
+              −{value}%
             </Button>
           ))}
         </div>
@@ -312,30 +320,48 @@ export function RecipePotScreen() {
           placeholder="Вес готового, г"
           className="h-12 text-base"
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-4 gap-2">
           {PORTIONS.map((value) => (
             <Button
               key={value}
               type="button"
               variant={portions === value ? "secondary" : "outline"}
-              className="min-h-11"
+              className="min-h-10 text-sm"
               onClick={() => {
                 haptic("tick");
                 setPortions(value);
               }}
             >
-              {value === 1 ? "1 порция" : `${value} порции`}
+              {value === 1 ? "1 порц." : `${value} порц.`}
             </Button>
           ))}
         </div>
-        <p className="text-lg font-semibold tabular-nums">
-          {per100
-            ? `На 100 г: ${formatKcal(per100.kcal)} ккал · Б ${formatMacro(per100.protein)} · Ж ${formatMacro(per100.fat)} · У ${formatMacro(per100.carbs)}`
-            : raw > 0
-              ? "Проверь вес готового."
-              : "Добавь ингредиенты."}
-          {portion ? ` Порция ${portion.grams} г.` : ""}
-        </p>
+        <div className="surface-inset flex flex-col gap-1 px-4 py-3">
+          {per100 ? (
+            <>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  На 100 г готового
+                </span>
+                <span className="font-num text-base font-bold">
+                  {formatKcal(per100.kcal)}{" "}
+                  <span className="font-sans text-xs font-medium text-muted-foreground">
+                    ккал
+                  </span>
+                </span>
+              </div>
+              <p className="font-num text-xs text-muted-foreground">
+                Б {formatMacro(per100.protein)} · Ж {formatMacro(per100.fat)} ·
+                У {formatMacro(per100.carbs)}
+                {portion ? ` · порция ${portion.grams} г` : ""}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {raw > 0 ? "Проверь вес готового." : "Добавь ингредиенты."}
+            </p>
+          )}
+        </div>
         {error ? <p className="text-base text-destructive">{error}</p> : null}
         <Button
           type="button"

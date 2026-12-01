@@ -67,9 +67,9 @@ export function ProgressSummaryCard({
       : null;
 
   return (
-    <section className="card-surface animate-rise flex flex-col gap-6 px-5 py-5">
-      <div className="flex flex-col gap-4">
-        <p className="text-sm font-medium text-muted-foreground">
+    <section className="card-surface animate-rise flex flex-col gap-5 px-4 py-4">
+      <div className="flex flex-col gap-3.5">
+        <p className="text-xs font-medium tracking-tight text-muted-foreground">
           {horizon === "all" ? "С первой записи" : `За ${horizon} дней`}
           {rangeLabel ? (
             <span className="font-normal"> · {rangeLabel}</span>
@@ -123,13 +123,16 @@ export function ProgressSummaryCard({
       ) : null}
 
       {tonnage > 0 ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-muted/40 px-3.5 py-3.5">
+        <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-sm font-medium text-muted-foreground">
+            <h3 className="text-xs font-medium tracking-tight text-muted-foreground">
               Тоннаж
             </h3>
-            <p className="text-base font-semibold tabular-nums">
-              {formatTonnage(tonnage)} кг
+            <p className="font-num text-base font-bold">
+              {formatTonnage(tonnage)}{" "}
+              <span className="font-sans text-xs font-medium text-muted-foreground">
+                кг
+              </span>
             </p>
           </div>
           {weeks.length >= 2 ? (
@@ -139,9 +142,11 @@ export function ProgressSummaryCard({
       ) : null}
 
       {records.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium text-muted-foreground">Рекорды</h3>
-          <ul className="flex flex-col">
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-xs font-medium tracking-tight text-muted-foreground">
+            Рекорды
+          </h3>
+          <ul className="flex flex-col divide-y divide-border/35">
             {records.map((row) => (
               <li
                 key={`${row.exercise_id}:${row.date}:${row.weight}`}
@@ -153,8 +158,11 @@ export function ProgressSummaryCard({
                     {formatIsoDate(row.date, "d MMM")}
                   </span>
                 </span>
-                <span className="shrink-0 text-sm tabular-nums">
-                  {formatWeight(row.previous)} → {formatWeight(row.weight)} кг
+                <span className="font-num shrink-0 text-sm font-medium">
+                  {formatWeight(row.previous)} → {formatWeight(row.weight)}{" "}
+                  <span className="font-sans text-xs text-muted-foreground">
+                    кг
+                  </span>
                 </span>
               </li>
             ))}
@@ -188,9 +196,9 @@ function ProgressSummaryCategoryBars({
             <span>{EXERCISE_CATEGORY_LABELS[row.id]}</span>
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 font-medium tabular-nums",
+                "font-num rounded-full px-2.5 py-0.5 text-xs font-semibold",
                 row.avg_percent > 0
-                  ? "bg-primary/15"
+                  ? "bg-primary/15 text-primary"
                   : row.avg_percent < 0
                     ? "bg-destructive/12 text-destructive"
                     : "bg-muted text-muted-foreground",

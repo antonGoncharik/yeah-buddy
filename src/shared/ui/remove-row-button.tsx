@@ -16,12 +16,12 @@ export function RemoveRowButton({
       type="button"
       variant="ghost"
       size="icon-lg"
-      className="size-11"
+      className="size-10 text-muted-foreground/65 hover:bg-destructive/10 hover:text-destructive"
       disabled={disabled}
       aria-label={label}
       onClick={onClick}
     >
-      <X className="size-5" />
+      <X className="size-4" />
     </Button>
   );
 }

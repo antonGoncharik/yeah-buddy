@@ -54,21 +54,15 @@ export function MealLogActions({
 
   return (
     <div className={cn("flex w-full flex-col gap-2", className)}>
-      <div
-        className={cn(
-          mealActionBarClass,
-          hasPrimary ? "w-full" : "w-fit",
-          addProminent && addHref && "border-primary/35",
-        )}
-      >
+      <div className={cn(mealActionBarClass, hasPrimary ? "w-full" : "w-fit")}>
         {addHref ? (
           <Link
             href={addHref}
             className={cn(
               mealActionPrimarySegmentClass,
               addProminent
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "text-foreground hover:bg-muted/50",
+                ? "border-transparent bg-primary text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] hover:bg-primary/90"
+                : "text-foreground hover:bg-muted/80",
             )}
           >
             <Plus className="size-4 shrink-0" aria-hidden />
@@ -80,7 +74,7 @@ export function MealLogActions({
             href={lumpHref(lumpHrefBase, lumpQuery)}
             className={cn(
               mealActionPrimarySegmentClass,
-              "text-foreground hover:bg-muted/50",
+              "text-foreground hover:bg-muted/80",
             )}
           >
             {lumpLabel ? (
@@ -102,7 +96,7 @@ export function MealLogActions({
             aria-expanded={false}
             className={cn(
               mealActionIconSegmentClass,
-              "rounded-none border-0 px-3 text-sm",
+              "w-auto px-3 text-sm font-medium",
             )}
             onClick={() => setCaptureOpen(true)}
           >
@@ -131,8 +125,8 @@ export function MealLogActions({
             aria-pressed={textOpen}
             className={cn(
               mealActionIconSegmentClass,
-              "rounded-none border-0",
-              textOpen && "bg-background text-foreground shadow-inner",
+              textOpen &&
+                "border-primary/25 bg-primary/12 text-primary hover:bg-primary/16 hover:text-primary",
             )}
             onClick={() => setTextOpen((open) => !open)}
           >

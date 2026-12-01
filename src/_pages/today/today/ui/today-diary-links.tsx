@@ -7,7 +7,7 @@ import { buttonVariants } from "@/shared/ui/button";
 
 const linkClass = cn(
   buttonVariants({ variant: "outline", size: "touch" }),
-  "h-auto whitespace-normal px-1.5 text-center text-sm leading-tight",
+  "h-auto rounded-2xl border-border/65 bg-card/85 whitespace-normal px-2 py-2.5 text-center text-sm font-medium leading-tight",
 );
 
 export function TodayDiaryLinks({ className }: { className?: string }) {

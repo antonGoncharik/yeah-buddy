@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { formatKcal, formatMacro, macroOverGoal } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { MeterBar } from "@/shared/ui/meter-bar";
@@ -12,6 +13,7 @@ export function MacroBar({
   compact = false,
   kind = "macro",
   celebrateOverflow = false,
+  icon,
 }: {
   label: string;
   fact: number;
@@ -21,6 +23,7 @@ export function MacroBar({
   kind?: "macro" | "kcal";
   /** Protein past the target stays its own color. Fat and carbs warn. */
   celebrateOverflow?: boolean;
+  icon?: ReactNode;
 }) {
   const overflow =
     kind === "macro" ? macroOverGoal(fact, plan) : plan > 0 && fact > plan;
@@ -29,26 +32,12 @@ export function MacroBar({
   const formatAmount = (value: number) =>
     kind === "kcal" ? formatKcal(value) : formatMacro(value);
 
-  const amounts = (
-    <p
-      className={cn(
-        "flex items-baseline gap-1.5 tabular-nums text-muted-foreground",
-        warn && "text-destructive",
-      )}
-    >
-      <span className={cn("text-right", !overflow && "text-foreground")}>
-        {formatAmount(fact)}
-      </span>
-      <span>/</span>
-      <span>{formatAmount(plan)}</span>
-    </p>
-  );
   const meter = (
     <MeterBar
       ratio={ratio}
       barClass={barClass}
       overflow={warn}
-      size={compact ? "sm" : "md"}
+      size="sm"
       valueNow={fact}
       valueMax={plan > 0 ? plan : 1}
       valueText={`${formatAmount(fact)} из ${formatAmount(plan)} ${label}`}
@@ -62,7 +51,7 @@ export function MacroBar({
         <div className="min-w-0">{meter}</div>
         <span
           className={cn(
-            "text-right font-medium tabular-nums",
+            "font-num text-right font-medium",
             warn ? "text-destructive" : "text-foreground",
           )}
         >
@@ -71,7 +60,7 @@ export function MacroBar({
         <span className={cn(warn && "text-destructive")}>/</span>
         <span
           className={cn(
-            "tabular-nums text-muted-foreground",
+            "font-num text-muted-foreground",
             warn && "text-destructive",
           )}
         >
@@ -82,11 +71,37 @@ export function MacroBar({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3 text-base">
-        <p className="font-medium">{label}</p>
-        {amounts}
+    <div className="surface-inset flex min-w-0 flex-col justify-between gap-2.5 rounded-2xl p-3">
+      <div className="flex items-center justify-between gap-1">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span
+            aria-hidden
+            className={cn(
+              "size-2 shrink-0 rounded-full",
+              warn ? "bg-destructive" : barClass,
+            )}
+          />
+          <span className="truncate text-[11px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            {label}
+          </span>
+        </span>
+        {icon}
       </div>
+
+      <p
+        className={cn(
+          "font-num truncate text-lg font-bold leading-none",
+          warn ? "text-destructive" : "text-foreground",
+        )}
+      >
+        {formatAmount(fact)}
+        {plan > 0 ? (
+          <span className="ml-1 text-xs font-medium text-muted-foreground">
+            /{formatAmount(plan)}
+          </span>
+        ) : null}
+      </p>
+
       {meter}
     </div>
   );

@@ -25,10 +25,10 @@ export function SessionFeelPicker({
             aria-pressed={pressed}
             disabled={disabled}
             className={cn(
-              "h-12 rounded-xl border text-base font-medium transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-50",
+              "h-11 rounded-xl border text-sm font-semibold transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-50",
               pressed
-                ? "border-primary bg-primary/10 text-foreground"
-                : "border-border bg-card text-muted-foreground hover:bg-muted",
+                ? "border-primary/45 bg-primary/14 text-primary shadow-2xs"
+                : "border-border/65 bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
             onClick={() => {
               if (pressed) {

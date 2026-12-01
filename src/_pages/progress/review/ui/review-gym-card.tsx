@@ -114,9 +114,12 @@ export function ReviewGymCard({ brief }: { brief: ReviewBrief }) {
       {gym.records.length > 0 ? (
         <div className="flex flex-col gap-2">
           <BlockTitle>Рекорды</BlockTitle>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="surface-inset divide-y divide-border/35 px-3.5 py-1">
             {gym.records.slice(0, 6).map((row) => (
-              <li key={`${row.name}-${row.date}`} className="text-sm">
+              <li
+                key={`${row.name}-${row.date}`}
+                className="py-2 text-sm font-medium"
+              >
                 {formatPeakRecord(row)}
               </li>
             ))}
@@ -131,10 +134,10 @@ export function ReviewGymCard({ brief }: { brief: ReviewBrief }) {
             {gym.templates.map((item) => (
               <li
                 key={item.name}
-                className="rounded-full bg-muted px-3 py-1 text-sm"
+                className="rounded-full bg-muted/75 px-3 py-1 text-sm"
               >
                 {item.name}
-                <span className="tabular-nums text-muted-foreground">
+                <span className="font-num text-muted-foreground">
                   {" "}
                   · {item.count}
                 </span>
@@ -150,7 +153,7 @@ export function ReviewGymCard({ brief }: { brief: ReviewBrief }) {
             {gym.weak.map((name) => (
               <li
                 key={name}
-                className="rounded-full bg-muted px-3 py-1 text-sm"
+                className="rounded-full bg-muted/75 px-3 py-1 text-sm"
               >
                 {name}
               </li>
@@ -159,15 +162,15 @@ export function ReviewGymCard({ brief }: { brief: ReviewBrief }) {
         </div>
       ) : null}
       {gym.notes.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           <BlockTitle>Заметки</BlockTitle>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2.5">
             {gym.notes.slice(0, 5).map((note) => (
               <li
                 key={`${note.date}-${note.name}-${note.note}`}
-                className="rounded-2xl bg-muted/40 px-3 py-2.5"
+                className="surface-inset px-3.5 py-2.5"
               >
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {formatIsoDate(note.date, "d MMM")} · {note.name}
                 </p>
                 <p className="mt-1 text-sm leading-snug">{note.note}</p>

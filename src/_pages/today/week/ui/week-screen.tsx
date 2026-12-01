@@ -14,6 +14,7 @@ import { WeekProgressShare } from "@/widgets/share";
 import { useWeekScreen } from "./use-week-screen";
 import { WeekDayRow } from "./week-day-row";
 import { WeekLoadingSkeleton } from "./week-loading-skeleton";
+import { WeekRhythmStrip } from "./week-rhythm-strip";
 
 export function WeekScreen() {
   const fromSettings = useSearchParams().get("from") === "settings";
@@ -29,7 +30,7 @@ export function WeekScreen() {
         backHref={fromSettings ? "/settings" : "/today"}
       />
 
-      <div className="flex flex-col gap-3 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-4 pb-4">
         {loading ? <WeekLoadingSkeleton /> : null}
 
         {!loading && error && week == null ? (
@@ -45,6 +46,11 @@ export function WeekScreen() {
               />
             ) : (
               <>
+                <WeekRhythmStrip
+                  items={week.items}
+                  today={week.today}
+                  fromSettings={fromSettings}
+                />
                 <WeekProgressShare />
                 <FlavorNote
                   line={proteinLine}
@@ -53,7 +59,7 @@ export function WeekScreen() {
                 <ReviewCta from="week" />
               </>
             )}
-            <ul className="card-surface animate-rise divide-y divide-border/70 px-5 py-1">
+            <ul className="card-surface animate-rise divide-y divide-border/35 px-4 py-1.5">
               {week.items.map((item) => (
                 <li key={item.date}>
                   <WeekDayRow

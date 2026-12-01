@@ -106,9 +106,22 @@ export function PlateDraftPanel({
       ) : null}
 
       {totals ? (
-        <div className="card-surface px-5 py-4 text-lg">
-          Итого: Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} ·
-          У {formatMacro(totals.carbs)} · {formatKcal(totals.kcal)} ккал
+        <div className="card-surface flex items-baseline justify-between gap-3 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-3.5">
+          <div>
+            <span className="block text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+              Итого в черновике
+            </span>
+            <p className="font-num mt-0.5 text-xs font-medium text-muted-foreground">
+              Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} · У{" "}
+              {formatMacro(totals.carbs)}
+            </p>
+          </div>
+          <p className="font-num shrink-0 text-xl font-bold">
+            {formatKcal(totals.kcal)}{" "}
+            <span className="font-sans text-xs font-medium text-muted-foreground">
+              ккал
+            </span>
+          </p>
         </div>
       ) : null}
 

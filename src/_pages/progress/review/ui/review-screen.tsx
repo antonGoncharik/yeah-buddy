@@ -58,7 +58,7 @@ export function ReviewScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader title={REVIEW_LABEL} backHref={backHref} />
 
-      <div className="flex flex-col gap-5 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-4 pb-4">
         <div className="animate-rise">
           <Segmented
             value={range}
@@ -143,7 +143,7 @@ export function ReviewScreen() {
 
             <WeekProgressShare tone="card" />
 
-            <section className="card-surface animate-rise divide-y divide-border/70 px-5 py-2">
+            <section className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
               <NavRow
                 href="/progress/ask"
                 title="Спросить"

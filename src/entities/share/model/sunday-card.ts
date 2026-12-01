@@ -8,11 +8,14 @@ export const SUNDAY_CARD_HEADING = "14 дней";
 export const SUNDAY_CARD_QUERY_LIMIT = 160;
 
 const CARD_WIDTH = 1080;
-const INK = "#2A100A";
-const MUTED = "#8C7368";
-const PAPER = "#FFF6EE";
+const INK = "#241610";
+const MUTED = "#7D6A60";
+const PAPER = "#F4ECE3";
+const SURFACE = "#FFFDF9";
+const TRACK = "#EFE6DC";
 const ACCENT = "#CD4918";
-const LINE = "#E7D5C8";
+const GREEN = "#1F7A4D";
+const LINE = "#E6DAD0";
 
 const MAX_PROTEIN_DAYS = 14;
 const MAX_GYM_SESSIONS = 42;
@@ -143,48 +146,51 @@ export function decodeSundayCard(
 
 export function sundayCardSvg(card: SundayCard): string {
   const chunks: string[] = [];
-  let y = 108;
+  let y = 92;
   chunks.push(
+    `<rect x="64" y="${y - 30}" width="212" height="42" rx="21" fill="${ACCENT}" opacity="0.12"/>`,
     text({
-      x: 80,
-      y,
-      size: 22,
+      x: 90,
+      y: y - 1,
+      size: 20,
       weight: 700,
-      fill: MUTED,
+      fill: ACCENT,
       value: "YEAH BUDDY",
-      spacing: 3,
+      spacing: 2.5,
     }),
   );
-  y = 196;
+  y = 192;
   chunks.push(
     text({
-      x: 80,
+      x: 64,
       y,
-      size: 68,
+      size: 72,
       weight: 700,
       fill: INK,
       value: SUNDAY_CARD_HEADING,
     }),
   );
-  y = 252;
+  y = 246;
   chunks.push(
     text({
-      x: 80,
+      x: 64,
       y,
       size: 30,
       fill: MUTED,
       value: rangeLabel(card.from, card.to),
     }),
   );
-  y = 300;
+  y = 288;
 
   if (card.proteinDays > 0) {
+    const ratio = Math.min(1, card.proteinHit / card.proteinDays);
     y = drawStat(
       chunks,
       "Белок",
       `${card.proteinHit} из ${card.proteinDays}`,
       "дней в цели",
       y,
+      ratio,
     );
   }
   y = drawStat(
@@ -193,13 +199,14 @@ export function sundayCardSvg(card: SundayCard): string {
     String(card.gymSessions),
     card.gymSessions <= 0 ? "Без тренировок" : pluralWorkouts(card.gymSessions),
     y,
+    null,
   );
 
-  const height = y + 48;
+  const height = y + 64;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}">
   <rect width="${CARD_WIDTH}" height="${height}" fill="${PAPER}"/>
-  <rect width="${CARD_WIDTH}" height="12" fill="${ACCENT}"/>
+  <circle cx="980" cy="80" r="240" fill="${ACCENT}" opacity="0.06"/>
   ${chunks.join("\n  ")}
 </svg>`;
 }
@@ -221,43 +228,49 @@ function drawStat(
   value: string,
   hint: string,
   y: number,
+  ratio: number | null,
 ): number {
-  y += 72;
+  const top = y + 24;
+  const cardH = ratio != null ? 248 : 212;
   chunks.push(
+    `<rect x="56" y="${top}" width="968" height="${cardH}" rx="36" fill="${SURFACE}" stroke="${LINE}" stroke-width="2"/>`,
     text({
-      x: 80,
-      y,
+      x: 100,
+      y: top + 54,
       size: 22,
       weight: 700,
       fill: MUTED,
       value: label,
       spacing: 1.5,
     }),
-  );
-  y += 72;
-  chunks.push(
     text({
-      x: 80,
-      y,
-      size: 64,
+      x: 100,
+      y: top + 132,
+      size: 66,
       weight: 700,
       fill: INK,
       value,
     }),
-  );
-  y += 44;
-  chunks.push(
     text({
-      x: 80,
-      y,
-      size: 30,
+      x: 100,
+      y: top + 178,
+      size: 28,
       fill: MUTED,
       value: hint,
     }),
   );
-  y += 36;
-  chunks.push(`<line x1="80" y1="${y}" x2="1000" y2="${y}" stroke="${LINE}"/>`);
-  return y;
+  if (ratio != null) {
+    const barW = ratio > 0 ? Math.max(20, Math.round(ratio * 880)) : 0;
+    chunks.push(
+      `<rect x="100" y="${top + 202}" width="880" height="16" rx="8" fill="${TRACK}"/>`,
+    );
+    if (barW > 0) {
+      chunks.push(
+        `<rect x="100" y="${top + 202}" width="${barW}" height="16" rx="8" fill="${ratio >= 0.7 ? GREEN : ACCENT}"/>`,
+      );
+    }
+  }
+  return top + cardH;
 }
 
 function gymShareLine(sessions: number): string {

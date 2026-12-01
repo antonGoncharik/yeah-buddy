@@ -2,21 +2,26 @@
 
 import { Mic } from "lucide-react";
 import { useState } from "react";
-import type { WorkoutSet } from "@/entities/workout";
+import type { SidePlate, WorkoutSet } from "@/entities/workout";
 import {
   draftFromPlan,
   draftMatchesPlan,
   formatSetLine,
+  PLATE_DRAW,
   parseDecimal,
+  plateColor,
   plateDeltaLine,
   platesLine,
+  platesPerSide,
   type SetDraft,
   setCountWord,
   setUsesSeconds,
   stepDraftValue,
 } from "@/entities/workout";
+import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { SessionHoldTimer } from "./session-hold-timer";
 import { SessionSetReservePicker } from "./session-set-reserve-picker";
 import { SessionSetStepper } from "./session-set-stepper";
@@ -52,6 +57,7 @@ export function SessionSetEditor({
   const planLine = formatSetLine(set);
   const offPlan = !draftMatchesPlan(set, draft);
   const loadKg = parseDecimal(draft.weight) ?? 0;
+  const sidePlates = platesPerSide(loadKg);
   const loadLine = platesLine(loadKg);
   const deltaLine = plateDeltaLine(previousKg, loadKg);
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -82,18 +88,28 @@ export function SessionSetEditor({
 
   return (
     <div className="w-full pt-1 pb-1" data-field-group>
-      <div className="flex flex-col gap-3 rounded-xl bg-muted/60 px-3 py-3">
+      <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
         {groupTitle ? (
-          <p className="text-sm text-muted-foreground">{groupTitle}</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            {groupTitle}
+          </p>
         ) : null}
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-            План: <span className="tabular-nums">{planLine}</span>
+            План:{" "}
+            <span className="font-num font-semibold text-foreground">
+              {planLine}
+            </span>
           </p>
           {!disabled ? (
             <button
               type="button"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground"
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-2xs transition-colors",
+                voiceOpen
+                  ? "border-primary/30 bg-primary/12 text-primary"
+                  : "border-border/70 bg-card text-muted-foreground hover:text-foreground",
+              )}
               aria-label={voiceOpen ? "Скрыть ввод строкой" : "Сказать подход"}
               aria-expanded={voiceOpen}
               onClick={() => {
@@ -105,7 +121,7 @@ export function SessionSetEditor({
             </button>
           ) : null}
         </div>
-        {voiceOpen ? (
+        <SmoothCollapse open={voiceOpen}>
           <SessionSetVoice
             disabled={disabled}
             timed={timed}
@@ -116,7 +132,7 @@ export function SessionSetEditor({
               onLog ? (patch) => onLog({ ...draft, ...patch }) : undefined
             }
           />
-        ) : null}
+        </SmoothCollapse>
         <div className="flex flex-col gap-3">
           <SessionSetStepper
             label="Вес, кг"
@@ -150,10 +166,17 @@ export function SessionSetEditor({
           )}
         </div>
         {loadLine ? (
-          <p className="text-xs text-muted-foreground">
-            {loadLine}
-            {deltaLine ? ` ${deltaLine}` : ""}
-          </p>
+          <div className="flex items-center gap-2.5 rounded-xl bg-card/75 px-3 py-2 ring-1 ring-inset ring-border/45">
+            {sidePlates && sidePlates.length > 0 ? (
+              <BarSleevePreview plates={sidePlates} />
+            ) : null}
+            <p className="font-num min-w-0 flex-1 text-xs leading-snug text-muted-foreground">
+              {loadLine}
+              {deltaLine ? (
+                <span className="text-foreground/80"> {deltaLine}</span>
+              ) : null}
+            </p>
+          </div>
         ) : null}
         {timed ? (
           <SessionHoldTimer
@@ -184,5 +207,62 @@ export function SessionSetEditor({
         ) : null}
       </div>
     </div>
+  );
+}
+
+function BarSleevePreview({ plates }: { plates: readonly number[] }) {
+  const gap = 0.45;
+  let cursor = 3.2;
+  const items = plates.map((kg, index) => {
+    const dim = PLATE_DRAW[kg as SidePlate] ?? { w: 2, h: 8 };
+    const x = cursor;
+    cursor += dim.w + gap;
+    return { key: `${index}-${kg}`, kg, x, w: dim.w, h: dim.h };
+  });
+  const totalWidth = Math.max(18, cursor + 3.2);
+
+  return (
+    <svg
+      aria-hidden
+      viewBox={`0 -11 ${totalWidth} 22`}
+      className="h-6 w-auto shrink-0 text-foreground"
+    >
+      <rect
+        x="0"
+        y="-0.85"
+        width={totalWidth - 0.6}
+        height="1.7"
+        rx="0.85"
+        fill="currentColor"
+        fillOpacity="0.4"
+      />
+      <rect
+        x="1.6"
+        y="-4.2"
+        width="1.1"
+        height="8.4"
+        rx="0.45"
+        fill="currentColor"
+        fillOpacity="0.65"
+      />
+      {items.map((plate) => (
+        <rect
+          key={plate.key}
+          x={plate.x}
+          y={-plate.h / 2}
+          width={plate.w}
+          height={plate.h}
+          rx="0.55"
+          fill={plateColor(plate.kg)}
+        />
+      ))}
+      <circle
+        cx={cursor + 0.8}
+        cy="0"
+        r="1.1"
+        fill="currentColor"
+        fillOpacity="0.7"
+      />
+    </svg>
   );
 }

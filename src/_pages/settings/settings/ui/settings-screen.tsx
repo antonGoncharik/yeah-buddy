@@ -1,16 +1,19 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatKcal, formatMacro } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import {
-  BookDoodle,
   ChartDoodle,
   DumbbellDoodle,
   FriendsDoodle,
+  MacroDoodle,
   MealDayDoodle,
+  SlidersDoodle,
 } from "@/shared/ui/doodles";
+import { MarkBadge } from "@/shared/ui/mark-badge";
 import { NavRow } from "@/shared/ui/nav-row";
 import { ScreenError } from "@/shared/ui/screen-status";
 import { SectionHeading } from "@/shared/ui/section-heading";
@@ -112,7 +115,7 @@ export function SettingsScreen() {
 
       <div
         className={cn(
-          "flex flex-col gap-6 px-4 pb-4",
+          "screen-pad-x flex flex-col gap-5 pb-4",
           panel === "goals" && "pb-[var(--app-field-scroll-pad)]",
         )}
       >
@@ -127,18 +130,33 @@ export function SettingsScreen() {
             {!loading && form && goalLines ? (
               <button
                 type="button"
-                className="card-surface animate-rise px-5 py-4 text-left"
+                className="card-surface group animate-rise flex items-center gap-3.5 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-4 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-[color-mix(in_oklch,var(--primary)_9%,var(--card))] active:scale-[0.99]"
                 onClick={() => openPanel("goals")}
               >
-                {goalLines.map((line) => (
-                  <span key={line} className="block text-base font-medium">
-                    {line}
+                <MarkBadge>
+                  <MacroDoodle className="size-5" />
+                </MarkBadge>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+                    Цели на день
                   </span>
-                ))}
+                  {goalLines.map((line) => (
+                    <span
+                      key={line}
+                      className="font-num mt-0.5 block text-[0.9375rem] font-semibold"
+                    >
+                      {line}
+                    </span>
+                  ))}
+                </span>
+                <ChevronRight
+                  className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </button>
             ) : null}
             {!loading ? (
-              <div className="card-surface divide-y divide-border/70 px-5 py-2">
+              <div className="card-surface divide-y divide-border/35 px-4 py-1.5">
                 <NavRow
                   title="Еда"
                   hint="Шаблон и свои продукты"
@@ -160,7 +178,7 @@ export function SettingsScreen() {
                 <NavRow
                   title="Вид и бот"
                   hint="Тема и напоминания"
-                  icon={<BookDoodle />}
+                  icon={<SlidersDoodle className="size-4.5" />}
                   onClick={() => openPanel("look")}
                 />
                 <NavRow

@@ -264,8 +264,8 @@ function MealAverages({ label, meals }: { label: string; meals: MealPlate[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium">{label}</p>
+    <div className="surface-inset flex flex-col gap-2 px-3.5 py-3">
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       <ul className="flex flex-col gap-1.5">
         {ordered.map((meal) => (
           <li
@@ -273,7 +273,7 @@ function MealAverages({ label, meals }: { label: string; meals: MealPlate[] }) {
             className="flex items-baseline justify-between gap-3 text-sm"
           >
             <span>{getMealLabel(meal.meal)}</span>
-            <span className="shrink-0 tabular-nums text-muted-foreground">
+            <span className="font-num shrink-0 text-muted-foreground">
               {formatG(meal.protein)} г · {formatKcal(meal.kcal)}
             </span>
           </li>
@@ -313,7 +313,7 @@ function MissList({
         {rows.map((row) => (
           <li
             key={row.date}
-            className="rounded-full bg-muted px-2.5 py-1 text-xs tabular-nums"
+            className="font-num rounded-full bg-muted/75 px-2.5 py-1 text-xs"
           >
             {formatIsoDate(row.date, "d MMM")}
             {row.training ? " · зал" : ""} {formatMiss(row.miss)}

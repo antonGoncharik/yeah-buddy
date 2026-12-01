@@ -1,4 +1,8 @@
-import { formatBodyWeight, historyWeightPoints } from "@/entities/day";
+import {
+  formatBodyWeight,
+  formatIsoDate,
+  historyWeightPoints,
+} from "@/entities/day";
 import type { DayHistoryRow } from "@/entities/nutrition";
 import {
   formatKcal,
@@ -98,6 +102,10 @@ function MacroTrendChart({
       }
       endValue={formatMetricValue(metric, metricFact(last, metric))}
       insight={macroInsight(metric, facts, targets)}
+      scrubPoints={days.map((day) => ({
+        value: formatMetricValue(metric, metricFact(day, metric)),
+        sub: formatIsoDate(day.date, "d MMM"),
+      }))}
     />
   );
 }
@@ -134,6 +142,10 @@ function WeightTrendChart({ days }: { days: DayHistoryRow[] }) {
       }
       endValue={`${formatBodyWeight(last.weight)} кг`}
       insight={weightInsight(values)}
+      scrubPoints={points.map((point) => ({
+        value: `${formatBodyWeight(point.weight)} кг`,
+        sub: formatIsoDate(point.date, "d MMM"),
+      }))}
     />
   );
 }

@@ -68,7 +68,7 @@ export function BarbellDailyScreen() {
         subtitle={BARBELL_DAILY_MODE_SUBTITLE[mode]}
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-4 pb-4">
         <Segmented
           value={mode}
           options={BARBELL_DAILY_MODE_OPTIONS}
@@ -79,24 +79,28 @@ export function BarbellDailyScreen() {
         </p>
 
         <div className={mode === "rack" ? "flex flex-col gap-4" : "hidden"}>
-          <section className="card-surface flex flex-col gap-3 px-5 py-4">
+          <section className="card-surface flex flex-col gap-3 px-4 py-4">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-sm font-medium text-muted-foreground">Цель</p>
-              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Цель
+                </p>
+                {progress.streak > 0 ? (
+                  <span className="font-num rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    Серия {progress.streak} {streakDayWord(progress.streak)}
+                  </span>
+                ) : null}
+              </div>
+              <p className="font-num text-2xl font-bold">
                 {plateLabel(challenge.targetKg)} кг
               </p>
             </div>
-            <p className="text-sm leading-snug text-muted-foreground">
-              На стойке: {formatRack(challenge.rack)}
-            </p>
-            {missing ? (
-              <p className="text-sm text-muted-foreground">Нет {missing}</p>
-            ) : null}
-            {progress.streak > 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Серия {progress.streak} {streakDayWord(progress.streak)}
+            <div className="surface-inset flex flex-col gap-1 px-3 py-2.5 text-xs text-muted-foreground">
+              <p className="leading-snug">
+                На стойке: {formatRack(challenge.rack)}
               </p>
-            ) : null}
+              {missing ? <p>Нет {missing}</p> : null}
+            </div>
             {progress.bestMoves != null && progress.completed && win == null ? (
               <p className="text-sm text-muted-foreground">
                 Сегодня уже собрал за {progress.bestMoves} — можно лучше или
@@ -141,8 +145,8 @@ export function BarbellDailyScreen() {
           </section>
 
           {showShare ? (
-            <section className="card-surface flex flex-col gap-3 px-5 py-4">
-              <p className="text-base font-medium">Кинуть друзьям</p>
+            <section className="card-surface flex flex-col gap-3 px-4 py-4">
+              <p className="text-base font-semibold">Кинуть друзьям</p>
               <p className="text-sm leading-snug text-muted-foreground">
                 В чат или сторис — с кнопкой в дневник. Пусть тоже соберут
                 штангу.
@@ -160,10 +164,10 @@ export function BarbellDailyScreen() {
         </div>
 
         {mode === "balance" ? (
-          <section className="card-surface flex flex-col gap-3 px-5 py-4">
+          <section className="card-surface flex flex-col gap-3 px-4 py-4">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-sm font-medium text-muted-foreground">Цель</p>
-              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+              <p className="font-num text-2xl font-bold">
                 {plateLabel(challenge.targetKg)} кг
               </p>
             </div>
@@ -176,7 +180,7 @@ export function BarbellDailyScreen() {
         ) : null}
 
         {mode === "pendulum" ? (
-          <section className="card-surface flex flex-col gap-3 px-5 py-4">
+          <section className="card-surface flex flex-col gap-3 px-4 py-4">
             <BarbellPendulumGame />
           </section>
         ) : null}

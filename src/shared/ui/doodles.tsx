@@ -397,6 +397,38 @@ export function CoachMark({ ink = "currentColor" }: { ink?: string }) {
   );
 }
 
+export function SlidersMark({ ink = "currentColor" }: { ink?: string }) {
+  return (
+    <g>
+      <g {...STROKE} stroke={ink}>
+        <path d="M-10.4 -6 H-5.2" />
+        <path d="M0.6 -6 H10.4" />
+        <path d="M-10.4 0 H1.8" />
+        <path d="M7.6 0 H10.4" />
+        <path d="M-10.4 6 H-6.8" />
+        <path d="M-1 6 H10.4" />
+      </g>
+      <circle
+        cx="-2.3"
+        cy="-6"
+        r="2.6"
+        fill="none"
+        stroke={ink}
+        strokeWidth={1.7}
+      />
+      <circle cx="4.7" cy="0" r="2.6" fill={ink} stroke="none" />
+      <circle
+        cx="-3.9"
+        cy="6"
+        r="2.6"
+        fill="none"
+        stroke={ink}
+        strokeWidth={1.7}
+      />
+    </g>
+  );
+}
+
 export const COOKIE_VIEWBOX = "-12.8 -12.8 25.6 25.6";
 export const MUG_VIEWBOX = "-12.9 -16.2 29.8 33.2";
 export const DUMBBELL_VIEWBOX = "-19.2 -7.6 38.4 15.2";
@@ -414,6 +446,7 @@ export const BOOK_VIEWBOX = "-12.8 -12.8 25.6 25.6";
 export const QR_VIEWBOX = "-12.2 -12.2 24.4 24.4";
 export const SETS_VIEWBOX = "-13.2 -10.2 26.8 20.4";
 export const COACH_VIEWBOX = "-14.8 -11.8 30.2 24.8";
+export const SLIDERS_VIEWBOX = "-12.6 -10.8 25.2 21.6";
 
 export function Doodle({
   children,
@@ -591,6 +624,18 @@ export function CoachDoodle({
   return (
     <Doodle className={className} viewBox={COACH_VIEWBOX}>
       <CoachMark />
+    </Doodle>
+  );
+}
+
+export function SlidersDoodle({
+  className = "size-5",
+}: {
+  className?: string;
+}) {
+  return (
+    <Doodle className={className} viewBox={SLIDERS_VIEWBOX}>
+      <SlidersMark />
     </Doodle>
   );
 }

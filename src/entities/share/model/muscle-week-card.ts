@@ -134,35 +134,44 @@ export function decodeMuscleWeekCard(
 export function muscleWeekCardSvg(card: MuscleWeekCard): string {
   const width = 1080;
   const height = 1350;
-  const pad = 72;
-  let y = pad + 40;
   const lines: string[] = [];
+
   lines.push(
-    `<text x="${pad}" y="${y}" font-size="52" font-weight="700" fill="#1a1a1a">${escapeXml(MUSCLE_WEEK_CARD_TITLE)}</text>`,
+    `<rect x="64" y="68" width="212" height="42" rx="21" fill="#CD4918" opacity="0.12"/>`,
+    `<text x="90" y="97" font-family="Manrope" font-size="20" font-weight="700" letter-spacing="2.5" fill="#CD4918">YEAH BUDDY</text>`,
+    `<text x="64" y="192" font-family="Manrope" font-size="64" font-weight="700" fill="#241610">${escapeXml(MUSCLE_WEEK_CARD_TITLE)}</text>`,
+    `<text x="64" y="246" font-family="Manrope" font-size="28" font-weight="500" fill="#7D6A60">${escapeXml(card.from)} — ${escapeXml(card.to)} · ${card.sessions} трен.</text>`,
   );
-  y += 56;
+
+  const panelTop = 296;
+  const panelHeight = 96 + card.rows.length * 142;
   lines.push(
-    `<text x="${pad}" y="${y}" font-size="28" fill="#555">${escapeXml(card.from)} — ${escapeXml(card.to)} · ${card.sessions} трен.</text>`,
+    `<rect x="56" y="${panelTop}" width="968" height="${panelHeight}" rx="36" fill="#FFFDF9" stroke="#E6DAD0" stroke-width="2"/>`,
   );
-  y += 72;
+
   const maxSets = Math.max(...card.rows.map((row) => row.sets_per_week), 1);
+  let y = panelTop + 76;
   for (const row of card.rows) {
-    const barW = Math.round(
-      ((width - pad * 2) * 0.55 * row.sets_per_week) / maxSets,
+    const barMax = 880;
+    const barW = Math.max(
+      24,
+      Math.round((barMax * row.sets_per_week) / maxSets),
     );
     lines.push(
-      `<text x="${pad}" y="${y}" font-size="30" fill="#222">${escapeXml(row.label)}</text>`,
+      `<text x="100" y="${y}" font-family="Manrope" font-size="32" font-weight="700" fill="#241610">${escapeXml(row.label)}</text>`,
+      `<text x="980" y="${y}" font-family="Manrope" font-size="28" font-weight="700" text-anchor="end" fill="#7D6A60">${formatShareNumber(row.sets_per_week)} подх./нед</text>`,
+      `<rect x="100" y="${y + 22}" width="${barMax}" height="22" rx="11" fill="#EFE6DC"/>`,
+      `<rect x="100" y="${y + 22}" width="${barW}" height="22" rx="11" fill="#1F7A4D"/>`,
     );
-    y += 36;
-    lines.push(
-      `<rect x="${pad}" y="${y}" width="${barW}" height="28" rx="8" fill="#3d7a5f"/>`,
-    );
-    lines.push(
-      `<text x="${pad + barW + 16}" y="${y + 22}" font-size="26" fill="#333">${formatShareNumber(row.sets_per_week)} подх./нед</text>`,
-    );
-    y += 56;
+    y += 142;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#f6f3ee"/>${lines.join("")}</svg>`;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="100%" height="100%" fill="#F4ECE3"/>
+  <circle cx="980" cy="80" r="240" fill="#CD4918" opacity="0.06"/>
+  ${lines.join("\n  ")}
+</svg>`;
 }
 
 function sign(body: string, secret: string): string {

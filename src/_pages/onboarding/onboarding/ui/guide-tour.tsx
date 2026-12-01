@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { GuidePage } from "@/entities/guide";
 import { GUIDE_LABEL, onboardingIntroPages } from "@/entities/guide";
 import { OnboardingPrimaryAction } from "@/features/onboarding";
+import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { GuidePageBody } from "@/widgets/guide";
@@ -81,9 +82,27 @@ export function GuideTour({
       sticky={null}
     >
       <OnboardingThumbZone>
-        <section className="card-surface flex flex-col gap-4 px-5 py-5">
+        <section className="card-surface flex flex-col gap-4 px-4 py-5">
           <GuidePageBody page={page} showDoodle={false} />
         </section>
+        {introPages.length > 1 ? (
+          <div
+            aria-hidden
+            className="mt-4 flex items-center justify-center gap-1.5"
+          >
+            {introPages.map((item, dotIndex) => (
+              <span
+                key={item.title}
+                className={cn(
+                  "h-1.5 rounded-full transition-[width,background-color] duration-250 ease-[var(--ease-out-soft)]",
+                  dotIndex === index
+                    ? "w-6 bg-primary"
+                    : "w-1.5 bg-foreground/20",
+                )}
+              />
+            ))}
+          </div>
+        ) : null}
         {last ? (
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             {`Подробнее — в Настройках → «${GUIDE_LABEL}».`}

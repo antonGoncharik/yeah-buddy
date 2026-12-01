@@ -28,8 +28,8 @@ export function RestBar({
 }) {
   if (left === 0) {
     return (
-      <div className="flex animate-recap-glow flex-col gap-2 rounded-xl bg-background px-3 py-2">
-        <p className="text-lg font-semibold">
+      <div className="card-surface flex animate-recap-glow flex-col gap-2.5 border-primary/25 px-4 py-3">
+        <p className="text-lg font-semibold tracking-tight">
           {away ? "Отдых закончился" : REST_DONE_LABEL}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -50,15 +50,15 @@ export function RestBar({
   }
 
   return (
-    <div className="flex w-full flex-col gap-2 rounded-xl bg-background px-3 py-2">
+    <div className="card-surface flex w-full flex-col gap-2.5 px-4 py-3">
       <div className="flex items-center gap-2">
-        <p className="min-w-0 flex-1 text-3xl font-semibold tracking-tight tabular-nums">
+        <p className="font-num min-w-0 flex-1 text-3xl font-bold">
           {formatRestClock(left)}
         </p>
         <Button
           type="button"
           variant="ghost"
-          className="h-11 shrink-0 px-3 text-base"
+          className="h-10 shrink-0 px-3 text-sm font-medium"
           onClick={onStop}
         >
           Стоп

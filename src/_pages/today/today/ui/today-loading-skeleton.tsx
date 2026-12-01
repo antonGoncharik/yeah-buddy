@@ -74,17 +74,22 @@ const FREQUENT_CHIPS = [
 export function TodayDayTypeSkeleton() {
   return (
     <div
-      className="flex items-center gap-2 rounded-2xl bg-[oklch(0.9_0.045_140)] px-3 py-3 dark:bg-[oklch(0.32_0.04_145)]"
+      className="card-surface flex items-center gap-2 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))] p-2"
       aria-hidden
     >
-      <TextBone
-        text={DAY_TYPE_LABELS.rest}
-        className="px-2 text-base font-semibold"
-      />
-      <TextBone
-        text="осталось 1 975 ккал · белок 110 г"
-        className="min-w-0 flex-1 text-sm"
-      />
+      <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-border/60 bg-card/90 px-3 py-2">
+        <TextBone
+          text={DAY_TYPE_LABELS.rest}
+          className="text-sm font-semibold"
+        />
+      </span>
+      <span className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1">
+        <IconBone className="size-9 rounded-full" />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <TextBone text="осталось 1 975 ккал" className="text-sm" />
+          <TextBone text="белок 110 г" className="text-xs" />
+        </span>
+      </span>
     </div>
   );
 }
@@ -99,19 +104,15 @@ function MealItemSkeleton({
   kcal: string;
 }) {
   return (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.75rem_4.75rem_3.5rem_2.75rem] items-center gap-x-1">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 py-0.5">
       <div className="min-w-0 px-1 py-2">
-        <TextBone text={name} className="text-base font-medium" />
+        <TextBone text={name} className="text-[0.9375rem] font-medium" />
       </div>
-      <TextBone text="БЖУ" className="text-center text-sm font-medium" />
-      <span className="text-right">
-        <TextBone text={grams} className="text-sm font-medium" />
+      <span className="rounded-lg bg-muted/55 px-2 py-1 text-right">
+        <TextBone text={grams} className="text-xs font-medium" />
       </span>
-      <span className="text-right">
-        <TextBone text={kcal} className="text-base font-semibold" />
-      </span>
-      <span className="flex size-11 items-center justify-center" aria-hidden>
-        <IconBone className="size-5" />
+      <span className="min-w-11 px-1.5 text-right">
+        <TextBone text={kcal} className="text-[0.9375rem] font-semibold" />
       </span>
     </div>
   );
@@ -127,39 +128,43 @@ function MealCardSkeleton({
   return (
     <section
       className={cn(
-        "card-surface flex min-w-0 flex-col px-5",
-        compact ? "gap-1.5 py-2" : "gap-3 py-5",
+        "card-surface flex min-w-0 flex-col px-4",
+        compact ? "gap-1.5 py-2" : "gap-3 py-4",
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <IconBone className={MEAL_ICON_CLASS[meal.mealType]} />
+        <div className="flex min-w-0 items-center gap-2.5">
+          {compact ? (
+            <IconBone className={MEAL_ICON_CLASS[meal.mealType]} />
+          ) : (
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <IconBone className={MEAL_ICON_CLASS[meal.mealType]} />
+            </span>
+          )}
           <div className="min-w-0">
             <h2
               className={cn(
-                "truncate font-semibold",
-                compact ? "text-base leading-tight" : "text-xl",
+                "truncate font-semibold tracking-tight",
+                compact ? "text-base leading-tight" : "text-lg leading-snug",
               )}
             >
               <TextBone text={getMealLabel(meal.mealType)} />
             </h2>
-            {compact ? (
-              <p className="truncate text-xs leading-tight">
-                <TextBone text={meal.macros} />
-              </p>
-            ) : null}
+            <p className="truncate text-xs leading-tight">
+              <TextBone text={meal.macros} />
+            </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <TextBone
             text={meal.kcal}
-            className="text-base font-semibold tabular-nums"
+            className="text-base font-bold tabular-nums"
           />
           <span
-            className="flex size-12 items-center justify-center"
+            className="flex size-10 items-center justify-center"
             aria-hidden
           >
-            <IconBone className="size-5" />
+            <IconBone className="size-4" />
           </span>
         </div>
       </div>
@@ -172,12 +177,6 @@ function MealCardSkeleton({
           kcal={item.kcal}
         />
       ))}
-
-      {compact ? null : (
-        <p className="text-lg font-semibold tabular-nums tracking-tight">
-          <TextBone text={meal.macros} />
-        </p>
-      )}
 
       <div className={mealActionBarClass}>
         <div className={mealActionPrimarySegmentClass}>
@@ -253,11 +252,11 @@ export function TodayLoadingSkeleton() {
       role="status"
       aria-label="Загрузка дня"
       aria-busy="true"
-      className="flex w-full flex-col gap-3"
+      className="flex w-full flex-col gap-5"
     >
       <TodayDayTypeSkeleton />
-      {meals}
-      {tail}
+      <div className="flex flex-col gap-3">{meals}</div>
+      <div className="flex flex-col gap-3">{tail}</div>
       <DiaryLinksSkeleton />
       <p className="sr-only">Загрузка…</p>
     </div>
@@ -295,7 +294,10 @@ export function TodayRouteLoading() {
 
   return (
     <div
-      className={cn("flex w-full flex-col px-4", compact ? "gap-2" : "gap-3")}
+      className={cn(
+        "screen-pad-x flex w-full flex-col",
+        compact ? "gap-2" : "gap-3.5",
+      )}
     >
       <div className="today-chrome">
         <div className="today-chrome-head">

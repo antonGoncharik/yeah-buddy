@@ -38,29 +38,31 @@ export function MacroPhaseHeader({
   const steps = cycleTimeline(state.planned_cycle, timelineType, timelineName);
 
   return (
-    <section className="card-surface flex flex-col gap-3 px-5 py-5">
-      <p className="text-sm text-muted-foreground">
-        Круг{" "}
-        {phaseLinkLabel(
-          state.macro.number,
-          state.phase_circle,
-          state.phase.phase_type,
-          state.phase.name,
-        )}
-      </p>
-      <h2 className="text-2xl font-semibold">
+    <section className="card-surface flex flex-col gap-3 px-4 py-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          Круг{" "}
+          {phaseLinkLabel(
+            state.macro.number,
+            state.phase_circle,
+            state.phase.phase_type,
+            state.phase.name,
+          )}
+        </span>
+        <Link
+          href="/settings/formulas/cycle"
+          className="text-sm font-medium text-primary"
+        >
+          Изменить недели
+        </Link>
+      </div>
+      <h2 className="text-2xl font-semibold tracking-tight">
         {titleOverride ?? phaseLabel(state.phase.phase_type, state.phase.name)}
       </h2>
       {steps.length > 0 ? <CycleTimeline steps={steps} /> : null}
       <FlavorNote line={phaseLine} />
       {holdHint ? <p className="text-base leading-snug">{holdHint}</p> : null}
       {endHint ? <p className="text-base leading-snug">{endHint}</p> : null}
-      <Link
-        href="/settings/formulas/cycle"
-        className="text-base font-medium text-primary"
-      >
-        Изменить недели
-      </Link>
     </section>
   );
 }

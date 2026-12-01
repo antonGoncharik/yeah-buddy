@@ -80,15 +80,16 @@ function ReviewOverview({
     .join(" · ");
 
   return (
-    <section className="card-surface animate-rise flex flex-col gap-4 px-5 py-5">
-      <p className="text-sm font-medium text-muted-foreground">
-        За {brief.range} {pluralDays(brief.range)}
-        <span className="font-normal">
-          {" "}
-          · {formatIsoDate(brief.from, "d MMM")} –{" "}
+    <section className="card-surface animate-rise flex flex-col gap-3.5 px-4 py-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-foreground">
+          За {brief.range} {pluralDays(brief.range)}
+        </p>
+        <span className="rounded-full bg-muted/65 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+          {formatIsoDate(brief.from, "d MMM")} –{" "}
           {formatIsoDate(brief.to, "d MMM")}
         </span>
-      </p>
+      </div>
       <StatGrid
         size="lg"
         items={[

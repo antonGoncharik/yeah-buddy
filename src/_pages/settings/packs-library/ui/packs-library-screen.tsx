@@ -131,8 +131,8 @@ export function PacksLibraryScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader title={PACKS_LABEL} backHref="/settings" />
 
-      <div className="flex flex-col gap-4 px-4 pb-36">
-        <p className="px-1 text-base leading-relaxed text-muted-foreground">
+      <div className="screen-pad-x flex flex-col gap-4 pb-36">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Ссылки на день, приём или программу. В них только состав — дневник и
           рабочие веса остаются у тебя.
         </p>
@@ -143,7 +143,7 @@ export function PacksLibraryScreen() {
               title="Сохранённые приёмы"
               hint="Ссылка откроется карточкой — оттуда её можно отправить."
             />
-            <div className="card-surface divide-y divide-border/70 px-5 py-2">
+            <div className="card-surface divide-y divide-border/35 px-4 py-1">
               {namedMeals.map((meal) => (
                 <NavRow
                   key={meal.id}
@@ -177,16 +177,23 @@ export function PacksLibraryScreen() {
         ) : null}
 
         {!loading && packs.length > 0 ? (
-          <section className="card-surface animate-rise divide-y divide-border/70 px-5 py-2">
+          <section className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
             {packs.map((pack) => (
-              <div key={pack.id} className="flex items-center gap-1">
+              <div key={pack.id} className="flex items-center gap-1 py-1">
                 <Link
                   href={packPath(pack.token, "packs")}
-                  className="min-w-0 flex-1 rounded-xl py-2.5 transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/40"
+                  className="min-w-0 flex-1 rounded-xl py-2 transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/40"
                 >
-                  <p className="truncate text-lg font-medium">{pack.title}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-base font-semibold">
+                      {pack.title}
+                    </p>
+                    <span className="shrink-0 rounded-full bg-muted/75 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      {packKindLabel(pack)}
+                    </span>
+                  </div>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {packHint(pack)}
+                    {pack.hint}
                   </p>
                 </Link>
                 <RemoveRowButton
@@ -214,12 +221,10 @@ export function PacksLibraryScreen() {
   );
 }
 
-function packHint(pack: SharePackSummary): string {
-  const kind =
-    pack.kind === "workouts"
-      ? "Тренировки"
-      : pack.kind === "meals"
-        ? "Еда"
-        : "Приём";
-  return `${kind} · ${pack.hint}`;
+function packKindLabel(pack: SharePackSummary): string {
+  return pack.kind === "workouts"
+    ? "Тренировки"
+    : pack.kind === "meals"
+      ? "Еда"
+      : "Приём";
 }

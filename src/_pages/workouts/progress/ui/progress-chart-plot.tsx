@@ -2,7 +2,12 @@ import type { ProgressMetric } from "@/entities/workout";
 import { formatTonnage } from "@/entities/workout";
 import type { chartLayout, chartSeries, chartShape } from "@/shared/lib/chart";
 import { chartInsight, chartMean, chartSpan, chartY } from "@/shared/lib/chart";
-import { ChartInsight, ChartLegend, TrendPlot } from "@/shared/ui/trend-plot";
+import {
+  ChartInsight,
+  ChartLegend,
+  TrendPlot,
+  type TrendScrubPoint,
+} from "@/shared/ui/trend-plot";
 import type { phaseMarks } from "./progress-phase-marks";
 
 type ChartShape = NonNullable<ReturnType<typeof chartShape>>;
@@ -19,6 +24,7 @@ export function ProgressChartPlot({
   unit,
   formatValue,
   values,
+  scrubPoints,
   tonnageShape,
   tonnageLayout,
 }: {
@@ -30,6 +36,7 @@ export function ProgressChartPlot({
   unit: string;
   formatValue: (value: number) => string;
   values: number[];
+  scrubPoints?: ReadonlyArray<TrendScrubPoint>;
   tonnageShape: ChartSeries | null;
   tonnageLayout: ChartLayout | null;
 }) {
@@ -82,6 +89,7 @@ export function ProgressChartPlot({
             : undefined
         }
         endValue={last != null ? withUnit(last) : undefined}
+        scrubPoints={scrubPoints}
       >
         {marks.map((mark) => (
           <g key={`phase-${mark.x}-${mark.label}`}>

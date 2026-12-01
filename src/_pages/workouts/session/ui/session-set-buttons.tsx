@@ -49,48 +49,50 @@ export function SessionSetButtons({
     <ol className="flex w-full flex-col gap-1">
       {sets.map((set, index) => {
         const open = openIds.includes(set.id);
+        const completed = set.is_completed && !open;
         const line = open ? (
           <>
-            <span className="w-5 shrink-0 text-sm font-medium tabular-nums text-primary">
+            <span className="font-num w-5 shrink-0 text-xs font-semibold text-primary">
               {index + 1}
             </span>
-            <span className="min-w-0 text-xl font-semibold tracking-tight text-primary tabular-nums">
+            <span className="font-num min-w-0 text-xl font-bold text-primary">
               {labels[index]}
             </span>
             {set.id === testSetId ? (
-              <span className="text-sm font-medium text-primary">тест</span>
+              <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
+                тест
+              </span>
             ) : null}
             {rirLabels[index] ? (
-              <span className="text-sm text-muted-foreground">
+              <span className="font-num text-sm font-medium text-muted-foreground">
                 {rirLabels[index]}
               </span>
             ) : null}
           </>
         ) : (
           <>
-            <span
-              className={cn(
-                "w-5 shrink-0 text-sm tabular-nums",
-                "text-muted-foreground",
-              )}
-            >
+            <span className="font-num w-5 shrink-0 text-xs font-medium text-muted-foreground">
               {index + 1}
             </span>
             <span
               className={cn(
-                "tabular-nums",
+                "font-num transition-colors duration-200",
                 tone === "work"
-                  ? "min-w-0 text-xl font-semibold tracking-tight"
+                  ? completed
+                    ? "min-w-0 text-lg font-semibold text-muted-foreground"
+                    : "min-w-0 text-xl font-bold text-foreground"
                   : "text-base text-muted-foreground",
               )}
             >
               {labels[index]}
             </span>
             {set.id === testSetId ? (
-              <span className="text-sm font-medium text-primary">тест</span>
+              <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
+                тест
+              </span>
             ) : null}
             {rirLabels[index] ? (
-              <span className="text-sm text-muted-foreground">
+              <span className="font-num text-sm text-muted-foreground">
                 {rirLabels[index]}
               </span>
             ) : null}
@@ -102,7 +104,8 @@ export function SessionSetButtons({
             key={set.id}
             className={cn(
               "flex flex-col gap-1",
-              open && "-mx-2 rounded-xl bg-primary/8 px-2 py-1",
+              open &&
+                "-mx-2 rounded-2xl border border-primary/20 bg-primary/[0.06] px-2.5 py-1.5",
             )}
           >
             <div className="flex items-center">

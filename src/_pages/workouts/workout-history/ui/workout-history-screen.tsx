@@ -23,7 +23,7 @@ export function WorkoutHistoryScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader title="История тренировок" backHref="/workouts" />
 
-      <div className="flex flex-col gap-5 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-5 pb-4">
         {screen.loading ? <ScreenLoading /> : null}
 
         {!screen.loading && screen.error && screen.items.length === 0 ? (
@@ -76,7 +76,7 @@ export function WorkoutHistoryScreen() {
                 <h2 className="px-1 text-sm font-medium capitalize text-muted-foreground">
                   {group.label}
                 </h2>
-                <ul className="card-surface divide-y divide-border/70 px-5 py-1">
+                <ul className="card-surface divide-y divide-border/35 px-4 py-1">
                   {group.items.map((item) => (
                     <li key={item.session.id}>
                       <WorkoutHistoryRow item={item} />

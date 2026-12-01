@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronDown, Plus } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type CSSProperties, useRef } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { useDiaryDensity } from "@/entities/day";
 import type {
   CopyDayHint,
@@ -18,7 +20,8 @@ import {
   yesterdayMealSource,
 } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
-import { Button } from "@/shared/ui/button";
+import { haptic } from "@/shared/lib/telegram";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { SortableList } from "@/shared/ui/sortable-list";
 import { mealActionButtonClass } from "./meal-action-bar";
 import { MealCopyActions } from "./meal-copy-actions";
@@ -54,6 +57,7 @@ export function MealCard({
   readOnly = false,
   wrapItemNames = false,
   proteinShare = null,
+  defaultFoldedEmpty = false,
   className,
   style,
 }: {
@@ -84,12 +88,14 @@ export function MealCard({
   readOnly?: boolean;
   wrapItemNames?: boolean;
   proteinShare?: string | null;
+  defaultFoldedEmpty?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
   const { density } = useDiaryDensity();
   const compact = density === "compact";
   const router = useRouter();
+  const [expandedEmpty, setExpandedEmpty] = useState(false);
   const holdFired = useRef(false);
   const holdTimer = useRef<number | null>(null);
   const totals = sumMealItems(items);
@@ -121,30 +127,104 @@ export function MealCard({
     items.length === 0 && date && onCopyDate
       ? yesterdayMealSource(date, mealType, copyDays ?? [])
       : null;
+  const isFoldedEmpty =
+    defaultFoldedEmpty && items.length === 0 && !expandedEmpty;
+
+  if (isFoldedEmpty) {
+    return (
+      <section
+        className={cn(
+          "card-surface flex min-w-0 items-center justify-between gap-2 px-3.5",
+          compact ? "py-2" : "py-2.5",
+          className,
+        )}
+        style={style}
+      >
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 text-left transition-colors hover:text-foreground active:scale-[0.99] motion-reduce:transition-none"
+          aria-expanded={false}
+          onClick={() => {
+            haptic("tick");
+            setExpandedEmpty(true);
+          }}
+        >
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-[0.6875rem] bg-muted/75 text-muted-foreground"
+          >
+            <MealTypeMark mealType={mealType} />
+          </span>
+          <span className="truncate text-base font-medium tracking-tight text-foreground/85">
+            {getMealLabel(mealType)}
+          </span>
+          <ChevronDown
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground/55"
+          />
+        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {showFill && onFillTemplate ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="h-8 rounded-lg px-2.5 text-xs font-medium text-muted-foreground"
+              disabled={copyBusy}
+              onClick={() => onFillTemplate()}
+            >
+              Шаблон
+            </Button>
+          ) : null}
+          {showAdd && addHref ? (
+            <Link
+              href={addHref}
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "xs" }),
+                "h-8 gap-1 rounded-lg bg-primary/10 px-2.5 text-xs font-semibold text-primary hover:bg-primary/16",
+              )}
+            >
+              <Plus className="size-3.5" aria-hidden />
+              Добавить
+            </Link>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
       className={cn(
-        "card-surface flex min-w-0 flex-col px-5",
-        compact ? "gap-1.5 py-2" : "gap-3 py-5",
+        "card-surface flex min-w-0 flex-col px-4",
+        compact ? "gap-1.5 py-2" : "gap-3 py-4",
         className,
       )}
       style={style}
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <MealTypeMark mealType={mealType} />
+        <div className="flex min-w-0 items-center gap-2.5">
+          {compact ? (
+            <MealTypeMark mealType={mealType} />
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/14"
+            >
+              <MealTypeMark mealType={mealType} />
+            </span>
+          )}
           <div className="min-w-0">
             <h2
               className={cn(
-                "truncate font-semibold",
-                compact ? "text-base leading-tight" : "text-xl",
+                "truncate font-semibold tracking-tight",
+                compact ? "text-base leading-tight" : "text-lg leading-snug",
               )}
             >
               {getMealLabel(mealType)}
             </h2>
-            {compact && items.length > 0 ? (
-              <p className="truncate text-xs leading-tight text-muted-foreground tabular-nums">
+            {items.length > 0 ? (
+              <p className="font-num truncate text-xs font-medium leading-tight text-muted-foreground">
                 Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} ·
                 У {formatMacro(totals.carbs)}
               </p>
@@ -153,8 +233,11 @@ export function MealCard({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {items.length > 0 ? (
-            <p className="text-base font-semibold tabular-nums">
-              {formatKcal(totals.kcal)} ккал
+            <p className="font-num text-base font-bold">
+              {formatKcal(totals.kcal)}{" "}
+              <span className="font-sans text-xs font-medium text-muted-foreground">
+                ккал
+              </span>
             </p>
           ) : null}
           {copy ? (
@@ -177,7 +260,7 @@ export function MealCard({
       </div>
 
       {items.length === 0 ? (
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {mealEmptyLine(mealType)}
         </p>
       ) : onReorderItems && !readOnly ? (
@@ -198,7 +281,7 @@ export function MealCard({
           )}
         />
       ) : (
-        <div className="flex flex-col divide-y divide-border/80">
+        <div className="flex flex-col divide-y divide-border/35">
           {items.map((item) => (
             <MealItemRow
               key={item.id}
@@ -218,15 +301,8 @@ export function MealCard({
         </div>
       )}
 
-      {!compact && items.length > 0 ? (
-        <p className="text-lg font-semibold tabular-nums tracking-tight">
-          Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} · У{" "}
-          {formatMacro(totals.carbs)}
-        </p>
-      ) : null}
-
       {!compact && items.length > 0 && proteinShare ? (
-        <p className="text-sm text-muted-foreground tabular-nums">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {proteinShare}
         </p>
       ) : null}

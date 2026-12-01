@@ -38,29 +38,43 @@ export default function PublicProgramsIndexPage() {
         <div className="animate-rise flex flex-col gap-8">
           <Link
             href="/"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex w-fit items-center rounded-full bg-muted/70 px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             {PROGRAM_PAGE_BACK}
           </Link>
           <header>
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
               {PUBLIC_PROGRAMS_INDEX_TITLE}
             </h1>
-            <p className="mt-3 text-muted-foreground">
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
               {PUBLIC_PROGRAMS_INDEX_LEAD}
             </p>
           </header>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3.5 sm:grid-cols-2">
             {programs.map((program) => (
               <li key={program.id}>
                 <a
                   href={program.path}
-                  className="card-surface flex h-full flex-col p-5 text-left transition-transform hover:-translate-y-0.5"
+                  className="card-surface group flex h-full flex-col p-5 text-left transition-transform duration-200 ease-[var(--ease-out-soft)] hover:-translate-y-1"
                 >
-                  <h2 className="text-lg font-semibold">{program.name}</h2>
+                  <span className="inline-flex w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary uppercase">
+                    Готовая программа
+                  </span>
+                  <h2 className="mt-3 text-xl font-bold tracking-tight">
+                    {program.name}
+                  </h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {program.summary}
                   </p>
+                  <span className="mt-auto pt-4 text-sm font-semibold text-primary">
+                    Открыть{" "}
+                    <span
+                      aria-hidden
+                      className="inline-block transition-transform group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </span>
                 </a>
               </li>
             ))}

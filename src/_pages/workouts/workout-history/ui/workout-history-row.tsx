@@ -25,7 +25,7 @@ export function WorkoutHistoryRow({ item }: { item: RecentWorkoutSession }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 truncate text-base font-medium">{name}</span>
-          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          <span className="font-num shrink-0 text-xs font-medium text-muted-foreground">
             {formatIsoDate(item.session.session_date, "EEE d")}
           </span>
         </span>

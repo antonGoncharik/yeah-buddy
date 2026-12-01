@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { JetBrains_Mono, Onest } from "next/font/google";
 import {
   APP_DESCRIPTION,
   APP_NAME,
@@ -17,9 +17,14 @@ import {
 
 import "./globals.css";
 
-const manrope = Manrope({
+const onest = Onest({
   subsets: ["latin", "cyrillic"],
   variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-mono",
 });
 
 const siteOrigin = siteOriginUrl();
@@ -94,7 +99,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={cn("font-sans", manrope.variable)}>
+    <html
+      lang="ru"
+      className={cn("font-sans", onest.variable, jetbrainsMono.variable)}
+    >
       <head>
         <style>{TELEGRAM_BOOT_STYLE}</style>
         <script>{TELEGRAM_LANDING_ENTRY_SCRIPT}</script>

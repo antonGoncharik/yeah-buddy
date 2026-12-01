@@ -123,19 +123,23 @@ export function WeekProgressShare({
     <div className="flex flex-col gap-3">
       <div
         className={cn(
-          "flex flex-col gap-3 rounded-xl px-5 py-4",
+          "flex flex-col gap-3.5 px-4 py-4",
           motion && "animate-rise",
           tone === "solid"
-            ? "bg-primary text-primary-foreground"
+            ? "rounded-[var(--radius-2xl)] bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/22%),0_10px_26px_-8px_color-mix(in_oklch,var(--primary)_50%,transparent)]"
             : "card-surface",
         )}
       >
         <div className="flex flex-col gap-0.5">
-          <span className="text-lg font-semibold">{WEEK_PROGRESS_TITLE}</span>
+          <span className="text-lg font-semibold tracking-tight">
+            {WEEK_PROGRESS_TITLE}
+          </span>
           <span
             className={cn(
-              "text-sm",
-              tone === "solid" ? "opacity-80" : "text-muted-foreground",
+              "text-sm leading-snug",
+              tone === "solid"
+                ? "text-primary-foreground/82"
+                : "text-muted-foreground",
             )}
           >
             {working ? "Собираю картинку…" : WEEK_PROGRESS_HINT}
@@ -145,7 +149,7 @@ export function WeekProgressShare({
           <Button
             type="button"
             variant={tone === "solid" ? "secondary" : "default"}
-            className="h-12 text-base"
+            className="h-11 text-[0.9375rem]"
             disabled={working}
             aria-busy={busy === "chat"}
             onClick={() => void shareChat()}
@@ -155,7 +159,7 @@ export function WeekProgressShare({
           <Button
             type="button"
             variant={tone === "solid" ? "secondary" : "outline"}
-            className="h-12 text-base"
+            className="h-11 text-[0.9375rem]"
             disabled={working || !storyOk}
             aria-busy={busy === "story"}
             onClick={() => void shareStory()}

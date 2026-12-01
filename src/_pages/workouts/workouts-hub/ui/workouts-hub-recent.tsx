@@ -27,7 +27,7 @@ export function WorkoutsHubRecent({
         href="/workouts/history"
         linkLabel="Все"
       />
-      <ul className="card-surface divide-y divide-border/70 px-5 py-1">
+      <ul className="card-surface divide-y divide-border/35 px-4 py-1">
         {recent.map((item) => (
           <li key={item.session.id}>
             <Link
@@ -40,7 +40,7 @@ export function WorkoutsHubRecent({
                     {item.template_name ??
                       WORKOUT_KIND_LABELS[item.session.workout_type]}
                   </span>
-                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                  <span className="font-num shrink-0 text-xs font-medium text-muted-foreground">
                     {formatWorkDate(item.session.session_date)}
                   </span>
                 </span>

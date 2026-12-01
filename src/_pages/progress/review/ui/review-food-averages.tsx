@@ -13,13 +13,13 @@ export function AverageBlock({
   stats: ReviewAverages;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-muted/40 px-3.5 py-3.5">
-      <p className="text-sm font-medium">
-        {label}
-        <span className="ml-2 font-normal text-muted-foreground">
+    <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold">{label}</p>
+        <span className="font-num text-xs text-muted-foreground">
           {stats.count} {pluralDays(stats.count)}
         </span>
-      </p>
+      </div>
       <MacroMeter
         label="Ккал"
         fact={stats.fact.kcal}
@@ -107,12 +107,16 @@ export function HalfCompare({
   ];
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-muted/40 px-3.5 py-3.5">
+    <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
       <BlockTitle>Две половины</BlockTitle>
       <div className="grid grid-cols-[minmax(0,1.2fr)_1fr_1fr] gap-x-3 gap-y-2.5 text-sm">
         <span />
-        <span className="text-muted-foreground">Первая</span>
-        <span className="text-muted-foreground">Вторая</span>
+        <span className="text-xs font-medium text-muted-foreground">
+          Первая
+        </span>
+        <span className="text-xs font-medium text-muted-foreground">
+          Вторая
+        </span>
         {rows.map((row) => (
           <HalfRow key={row.label} row={row} />
         ))}
@@ -128,9 +132,9 @@ function HalfRow({
 }) {
   return (
     <>
-      <span>{row.label}</span>
-      <span className="tabular-nums">{row.first}</span>
-      <span className="font-medium tabular-nums">{row.second}</span>
+      <span className="text-muted-foreground">{row.label}</span>
+      <span className="font-num">{row.first}</span>
+      <span className="font-num font-semibold">{row.second}</span>
     </>
   );
 }

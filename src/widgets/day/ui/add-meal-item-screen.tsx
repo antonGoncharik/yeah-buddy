@@ -138,8 +138,10 @@ export function AddMealItemScreen({
         />
       ) : null}
       {frequentFoods.length > 0 ? (
-        <div className="flex flex-col gap-2 px-4">
-          <p className="text-sm font-medium text-muted-foreground">Частые</p>
+        <div className="screen-pad-x flex flex-col gap-2">
+          <p className="text-xs font-medium tracking-tight text-muted-foreground">
+            Частые
+          </p>
           <FrequentFoodChips
             foods={frequentFoods}
             addingId={addingId}

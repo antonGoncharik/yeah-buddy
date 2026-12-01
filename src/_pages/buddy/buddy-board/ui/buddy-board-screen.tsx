@@ -56,18 +56,18 @@ export function BuddyBoardScreen({ grantId }: { grantId: string }) {
         backHref="/settings/buddy"
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-8">
+      <div className="screen-pad-x flex flex-col gap-4 pb-8">
         {loading && !board ? <ScreenLoading /> : null}
         {!loading && error && !board ? (
           <ScreenError message={error} onRetry={() => void load()} />
         ) : null}
 
         {board ? (
-          <section className="card-surface flex flex-col gap-4 px-5 py-5">
-            <p className="text-sm text-muted-foreground">
+          <section className="card-surface flex flex-col gap-3.5 px-4 py-4">
+            <p className="text-xs font-medium tracking-tight text-muted-foreground">
               {formatIsoDate(board.date, "d MMMM")}
             </p>
-            <div className="grid gap-3">
+            <div className="divide-y divide-border/35">
               <StatusRow
                 label="Еда"
                 ok={board.food_logged}
@@ -80,9 +80,9 @@ export function BuddyBoardScreen({ grantId }: { grantId: string }) {
                 okText="В цели"
                 noText="Ещё нет"
               />
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 py-2.5">
                 <span className="text-base font-medium">Зал</span>
-                <span className="text-right text-base text-muted-foreground">
+                <span className="rounded-full bg-muted/80 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                   {board.gym.label}
                 </span>
               </div>
@@ -106,12 +106,14 @@ function StatusRow({
   noText: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 py-2.5">
       <span className="text-base font-medium">{label}</span>
       <span
         className={cn(
-          "text-base font-medium",
-          ok ? "text-primary" : "text-muted-foreground",
+          "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+          ok
+            ? "bg-primary/14 text-primary"
+            : "bg-muted/80 text-muted-foreground",
         )}
       >
         {ok ? okText : noText}

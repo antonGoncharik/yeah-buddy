@@ -243,8 +243,8 @@ export function MealTemplatesHubScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader title={MEAL_TEMPLATES_LABEL} backHref="/settings" />
 
-      <div className="flex flex-col gap-4 px-4 pb-28">
-        <p className="text-base text-muted-foreground">
+      <div className="screen-pad-x flex flex-col gap-4 pb-28">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Новый день скопирует этот состав. Уже записанное в дневнике не
           изменится.
         </p>
@@ -276,7 +276,7 @@ export function MealTemplatesHubScreen() {
                       : `${formatKcal(totals.kcal)} ккал · ${card.hint}`
                   }
                   icon={<DayTypeMark training={card.dayType === "training"} />}
-                  className="card-surface animate-rise px-5 py-4 hover:bg-muted/30"
+                  className="card-surface animate-rise px-4 py-3.5 hover:bg-muted/30"
                   style={{ animationDelay: `${index * 50}ms` }}
                 />
               );
@@ -308,9 +308,11 @@ export function MealTemplatesHubScreen() {
               </Button>
             ) : null}
             {modelAnswer ? (
-              <p className="whitespace-pre-wrap text-base leading-snug">
-                {modelAnswer}
-              </p>
+              <div className="card-surface border-primary/20 px-4 py-3.5">
+                <p className="whitespace-pre-wrap text-base leading-relaxed">
+                  {modelAnswer}
+                </p>
+              </div>
             ) : null}
             {hasTemplateFood ? (
               <p className="text-sm text-muted-foreground">

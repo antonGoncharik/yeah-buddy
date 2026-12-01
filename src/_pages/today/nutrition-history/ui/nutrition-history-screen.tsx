@@ -95,7 +95,7 @@ export function NutritionHistoryScreen() {
         backHref={fromSettings ? "/settings" : "/today"}
       />
 
-      <div className="flex flex-col gap-5 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-5 pb-4">
         {loading ? <ScreenLoading /> : null}
 
         {!loading && error && items.length === 0 ? (
@@ -133,7 +133,7 @@ export function NutritionHistoryScreen() {
         ) : null}
 
         {showStats && chartDays.length >= 2 ? (
-          <section className="card-surface animate-rise flex flex-col gap-4 px-5 py-5">
+          <section className="card-surface animate-rise flex flex-col gap-4 px-4 py-4">
             <Segmented
               value={metric}
               options={METRIC_OPTIONS}
@@ -182,7 +182,7 @@ export function NutritionHistoryScreen() {
         ) : null}
 
         {showStats ? (
-          <section className="card-surface animate-rise divide-y divide-border/70 px-5 py-2">
+          <section className="card-surface animate-rise divide-y divide-border/35 px-4 py-1.5">
             <NavRow
               href={reviewHref("food")}
               title={REVIEW_LABEL}

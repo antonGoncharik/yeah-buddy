@@ -27,12 +27,12 @@ export function BarbellDailyResultSummary({
         : `+${overPar} к пару.`;
 
   return (
-    <div className="rounded-xl bg-muted/50 px-4 py-3 text-sm">
-      <p className="font-medium">{barbellDailyGradeLine(grade)}</p>
-      <p className="mt-1 text-muted-foreground">
+    <div className="surface-inset px-3.5 py-3 text-sm">
+      <p className="font-semibold">{barbellDailyGradeLine(grade)}</p>
+      <p className="font-num mt-1 text-muted-foreground">
         {moves} {plateCountWord(moves)} · {detail}
       </p>
-      <p className="mt-1 text-muted-foreground">
+      <p className="font-num mt-1 text-muted-foreground">
         Пар на сторону: {formatSidePlateStack(parPlates)}
       </p>
     </div>

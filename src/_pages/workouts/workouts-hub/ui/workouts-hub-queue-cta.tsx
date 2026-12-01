@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type {
   ExerciseWithMax,
@@ -98,13 +99,15 @@ export function WorkoutsHubQueueCta({
 
   return (
     <section className="card-surface animate-rise flex flex-col gap-4 px-5 py-5">
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3.5">
         <MarkBadge>
           <DumbbellDoodle />
         </MarkBadge>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-muted-foreground">Сегодня</p>
-          <h2 className="mt-0.5 text-2xl font-semibold tracking-tight">
+          <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            Сегодня
+          </p>
+          <h2 className="mt-0.5 text-2xl font-bold tracking-[-0.025em]">
             {nextTemplate.name}
           </h2>
           {outlineLine ? (
@@ -131,7 +134,7 @@ export function WorkoutsHubQueueCta({
       {nextCanStart ? (
         <Button
           type="button"
-          className="h-14 text-lg"
+          className="h-14 text-lg font-semibold"
           disabled={busy}
           onClick={onStart}
         >
@@ -153,9 +156,10 @@ export function WorkoutsHubQueueCta({
 
       <Link
         href="/workouts/schedule"
-        className="text-base font-medium text-foreground"
+        className="inline-flex items-center gap-1 self-start text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         Изменить программу
+        <ChevronRight className="size-4" aria-hidden />
       </Link>
     </section>
   );

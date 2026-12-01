@@ -33,8 +33,8 @@ export function NutritionHistoryDayRow({
     <Link
       href={todayHistoryDayHref(item.date, fromSettings)}
       className={cn(
-        "card-surface flex items-center gap-3 px-5 transition-colors hover:bg-muted/40",
-        compact ? "py-3" : "py-4",
+        "card-surface flex items-center gap-3 px-4 transition-colors hover:bg-muted/35",
+        compact ? "py-2.5" : "py-3.5",
       )}
     >
       <MarkBadge className={cn("rounded-xl", compact ? "size-8" : "size-9")}>
@@ -43,15 +43,15 @@ export function NutritionHistoryDayRow({
       <span
         className={cn(
           "flex min-w-0 flex-1 flex-col",
-          compact ? "gap-1" : "gap-3",
+          compact ? "gap-1" : "gap-2",
         )}
       >
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-base font-medium">
+          <span className="text-base font-semibold tracking-tight capitalize">
             {formatIsoDate(item.date, compact ? "d MMMM" : "EEEE, d MMMM")}
           </span>
           {compact ? null : (
-            <span className="text-sm text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {item.is_training_day
                 ? DAY_TYPE_LABELS.training
                 : DAY_TYPE_LABELS.rest}
@@ -59,8 +59,10 @@ export function NutritionHistoryDayRow({
             </span>
           )}
         </div>
-        <p className="text-sm">
-          {formatKcal(item.fact_kcal)}
+        <p className="font-num text-xs font-medium">
+          <span className="font-semibold text-foreground">
+            {formatKcal(item.fact_kcal)}
+          </span>
           <span className="text-muted-foreground">
             {" "}
             / {formatKcal(item.target_kcal)} ккал

@@ -4,9 +4,14 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LUMP_KCAL_MAX, LUMP_MACRO_MAX, LUMP_NAME_MAX } from "@/entities/day";
 import { parseNonneg } from "@/entities/food";
-import { calcKcalFromMacros, formatKcal } from "@/entities/nutrition";
+import {
+  calcKcalFromMacros,
+  formatKcal,
+  formatMacro,
+} from "@/entities/nutrition";
 import { handleNumericEnter } from "@/shared/lib/form";
 import { haptic } from "@/shared/lib/telegram";
+import { AnimatedNumber } from "@/shared/ui/animated-number";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { StickyActions } from "@/shared/ui/sticky-actions";
@@ -130,83 +135,156 @@ export function LumpMacrosScreen({
     void pending;
   }
 
+  const liveMacros = useMemo(() => {
+    const p = Math.max(0, parseOptionalMacro(protein) ?? 0);
+    const f = Math.max(0, parseOptionalMacro(fat) ?? 0);
+    const c = Math.max(0, parseOptionalMacro(carbs) ?? 0);
+    const k = Math.max(0, parseOptionalMacro(kcal) ?? 0);
+    const fromMacros = calcKcalFromMacros(p, f, c);
+    const totalKcal = fromMacros > 0 ? fromMacros : k;
+    const macroSum = p * 4 + f * 9 + c * 4;
+    return { p, f, c, totalKcal, macroSum };
+  }, [carbs, fat, kcal, protein]);
+
   return (
     <form
-      className="flex flex-col gap-5 px-4 pb-28"
+      className="screen-pad-x flex flex-col gap-4 pb-28"
       onSubmit={(event) => {
         event.preventDefault();
         void onSave();
       }}
     >
-      <p className="text-base leading-relaxed text-muted-foreground">
-        Белки, жиры и углеводы в этой порции. Если их нет — хватит калорий.
-        Разовая запись, в список продуктов не попадёт.
-      </p>
-      <FoodFormField label="Что это">
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={readOnly ? undefined : handleNumericEnter}
-          className="h-12 text-base"
-          readOnly={readOnly}
-          maxLength={LUMP_NAME_MAX}
-          placeholder="Бургер, шаурма…"
-          enterKeyHint="next"
-          autoComplete="off"
-          autoFocus={!readOnly && initialName.trim() === ""}
-        />
-      </FoodFormField>
-      <div className="grid grid-cols-3 gap-3">
-        <FoodFormField label="Белки">
+      <section className="card-surface flex flex-col gap-3 px-4 py-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-sm font-medium text-muted-foreground">
+            Разовая запись
+          </span>
+          <p className="flex items-baseline gap-1.5">
+            <AnimatedNumber
+              value={liveMacros.totalKcal}
+              format={formatKcal}
+              className="font-num text-3xl font-bold"
+            />
+            <span className="text-sm font-medium text-muted-foreground">
+              ккал
+            </span>
+          </p>
+        </div>
+        {liveMacros.macroSum > 0 ? (
+          <>
+            <div className="flex h-2 overflow-hidden rounded-full bg-muted/70">
+              {liveMacros.p > 0 ? (
+                <div
+                  className="h-full bg-[var(--macro-protein)] transition-[flex-grow] duration-200"
+                  style={{ flexGrow: liveMacros.p * 4 }}
+                />
+              ) : null}
+              {liveMacros.f > 0 ? (
+                <div
+                  className="h-full bg-[var(--macro-fat)] transition-[flex-grow] duration-200"
+                  style={{ flexGrow: liveMacros.f * 9 }}
+                />
+              ) : null}
+              {liveMacros.c > 0 ? (
+                <div
+                  className="h-full bg-[var(--macro-carbs)] transition-[flex-grow] duration-200"
+                  style={{ flexGrow: liveMacros.c * 4 }}
+                />
+              ) : null}
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="surface-inset px-2 py-1.5">
+                <span className="text-muted-foreground">Б </span>
+                <span className="font-num font-semibold">
+                  {formatMacro(liveMacros.p)} г
+                </span>
+              </div>
+              <div className="surface-inset px-2 py-1.5">
+                <span className="text-muted-foreground">Ж </span>
+                <span className="font-num font-semibold">
+                  {formatMacro(liveMacros.f)} г
+                </span>
+              </div>
+              <div className="surface-inset px-2 py-1.5">
+                <span className="text-muted-foreground">У </span>
+                <span className="font-num font-semibold">
+                  {formatMacro(liveMacros.c)} г
+                </span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm leading-snug text-muted-foreground">
+            Белки, жиры и углеводы порции — или просто калории. В общий каталог
+            продуктов запись не попадёт.
+          </p>
+        )}
+      </section>
+
+      <section className="card-surface flex flex-col gap-4 px-4 py-4">
+        <FoodFormField label="Что это">
           <Input
-            inputMode="decimal"
-            enterKeyHint="next"
-            value={protein}
-            onChange={(event) => setProtein(event.target.value)}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             onKeyDown={readOnly ? undefined : handleNumericEnter}
             className="h-12 text-base"
             readOnly={readOnly}
-            autoFocus={!readOnly && initialName.trim() !== ""}
-          />
-        </FoodFormField>
-        <FoodFormField label="Жиры">
-          <Input
-            inputMode="decimal"
+            maxLength={LUMP_NAME_MAX}
+            placeholder="Бургер, шаурма…"
             enterKeyHint="next"
-            value={fat}
-            onChange={(event) => setFat(event.target.value)}
-            onKeyDown={readOnly ? undefined : handleNumericEnter}
-            className="h-12 text-base"
-            readOnly={readOnly}
+            autoComplete="off"
+            autoFocus={!readOnly && initialName.trim() === ""}
           />
         </FoodFormField>
-        <FoodFormField label="Углеводы">
+        <div className="grid grid-cols-3 gap-2.5">
+          <FoodFormField label="Белки">
+            <Input
+              inputMode="decimal"
+              enterKeyHint="next"
+              value={protein}
+              onChange={(event) => setProtein(event.target.value)}
+              onKeyDown={readOnly ? undefined : handleNumericEnter}
+              className="font-num h-12 text-base"
+              readOnly={readOnly}
+              autoFocus={!readOnly && initialName.trim() !== ""}
+            />
+          </FoodFormField>
+          <FoodFormField label="Жиры">
+            <Input
+              inputMode="decimal"
+              enterKeyHint="next"
+              value={fat}
+              onChange={(event) => setFat(event.target.value)}
+              onKeyDown={readOnly ? undefined : handleNumericEnter}
+              className="font-num h-12 text-base"
+              readOnly={readOnly}
+            />
+          </FoodFormField>
+          <FoodFormField label="Углеводы">
+            <Input
+              inputMode="decimal"
+              enterKeyHint="done"
+              value={carbs}
+              onChange={(event) => setCarbs(event.target.value)}
+              onKeyDown={readOnly ? undefined : handleNumericEnter}
+              className="font-num h-12 text-base"
+              readOnly={readOnly}
+            />
+          </FoodFormField>
+        </div>
+        <FoodFormField label="Ккал, если БЖУ неизвестны">
           <Input
             inputMode="decimal"
             enterKeyHint="done"
-            value={carbs}
-            onChange={(event) => setCarbs(event.target.value)}
+            value={kcal}
+            onChange={(event) => setKcal(event.target.value)}
             onKeyDown={readOnly ? undefined : handleNumericEnter}
-            className="h-12 text-base"
+            className="font-num h-12 text-base"
             readOnly={readOnly}
+            placeholder="350"
           />
         </FoodFormField>
-      </div>
-      <FoodFormField label="Ккал, если БЖУ неизвестны">
-        <Input
-          inputMode="decimal"
-          enterKeyHint="done"
-          value={kcal}
-          onChange={(event) => setKcal(event.target.value)}
-          onKeyDown={readOnly ? undefined : handleNumericEnter}
-          className="h-12 text-base"
-          readOnly={readOnly}
-          placeholder="350"
-        />
-      </FoodFormField>
-      <p className="text-lg font-semibold tabular-nums">
-        {parsed ? `${formatKcal(parsed.kcal)} ккал` : "Укажи БЖУ или калории"}
-      </p>
+      </section>
       {error ? (
         <p className="text-base leading-snug text-destructive">{error}</p>
       ) : null}

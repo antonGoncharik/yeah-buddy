@@ -44,8 +44,8 @@ export function SortableRow({
       }}
       className={cn(
         "flex flex-col",
-        variant === "rows" && "border-b border-border/70 last:border-b-0",
-        isDragging && "z-10 opacity-40",
+        variant === "rows" && "border-b border-border/35 last:border-b-0",
+        isDragging && "z-10 opacity-35",
       )}
     >
       <div
@@ -98,8 +98,8 @@ export function SortableOverlayCard({
   return (
     <div
       className={cn(
-        "flex items-start gap-1 rounded-xl bg-card shadow-lg ring-1 ring-border/80",
-        variant === "rows" && "px-1 py-1",
+        "flex scale-[1.015] items-start gap-1 rounded-2xl bg-card/96 shadow-xl ring-1 ring-primary/25 backdrop-blur-md",
+        variant === "rows" && "px-1.5 py-1.5",
       )}
     >
       <HandleSlot index={index} variant={variant} />
@@ -136,9 +136,9 @@ function HandleSlot({
 
 function HandleFace({ index }: { index: number }) {
   return (
-    <span className="flex h-8 items-center gap-0.5 rounded-full bg-muted pl-1 pr-2">
+    <span className="flex h-7 items-center gap-0.5 rounded-full bg-muted/85 pl-1 pr-2 ring-1 ring-inset ring-foreground/[0.05]">
       <GripVertical className="size-3.5 text-muted-foreground" aria-hidden />
-      <span className="text-sm font-semibold tabular-nums">{index + 1}</span>
+      <span className="font-num text-xs font-bold">{index + 1}</span>
     </span>
   );
 }

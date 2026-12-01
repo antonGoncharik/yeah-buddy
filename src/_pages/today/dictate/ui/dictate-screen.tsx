@@ -59,7 +59,7 @@ export function DictateScreen({
         />
       ) : null}
 
-      <div className="flex flex-col gap-4 px-4 pb-40">
+      <div className="screen-pad-x flex flex-col gap-4 pb-40">
         <OfflineCaptureHint />
         <DictateStatusCopy
           idle={dictate.view.status === "idle"}

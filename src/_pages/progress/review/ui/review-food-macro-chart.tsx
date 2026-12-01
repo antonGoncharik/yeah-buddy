@@ -2,6 +2,7 @@
 
 import type { ReviewDayRow } from "@/entities/ai";
 import { formatG } from "@/entities/ai";
+import { formatIsoDate } from "@/entities/day";
 import { formatKcal } from "@/entities/nutrition";
 import {
   chartInsight,
@@ -99,6 +100,10 @@ export function MacroChart({
           mean != null ? `среднее ${format(mean)}` : null,
           targetMean != null ? `цель ${format(targetMean)}` : null,
         ])}
+        scrubPoints={days.map((day) => ({
+          value: format(day[metric]),
+          sub: formatIsoDate(day.date, "d MMM"),
+        }))}
         plotClassName="h-36"
       />
     </div>

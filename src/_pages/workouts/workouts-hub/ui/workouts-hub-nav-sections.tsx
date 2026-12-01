@@ -18,7 +18,7 @@ export function WorkoutsHubNavSections({
   phaseHint: string | null;
 }) {
   return (
-    <section className="card-surface animate-rise divide-y divide-border/70 px-5 py-2">
+    <section className="card-surface animate-rise divide-y divide-border/35 px-4 py-1.5">
       <WorkoutsHubMacroCard
         macro={macro}
         phaseCircle={phaseCircle}

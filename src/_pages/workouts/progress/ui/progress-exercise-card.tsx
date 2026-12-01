@@ -22,6 +22,7 @@ import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { FoldChevron } from "@/shared/ui/fold-chevron";
 import { Segmented } from "@/shared/ui/segmented";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { ProgressChart } from "./progress-chart";
 import { ProgressSparkline } from "./progress-sparkline";
 
@@ -69,7 +70,7 @@ export function ProgressExerciseCard({
             : metric;
 
   return (
-    <article className="card-surface px-5 py-4">
+    <article className="card-surface px-4 py-3.5">
       <button
         type="button"
         className="flex w-full items-start gap-3 text-left"
@@ -79,18 +80,18 @@ export function ProgressExerciseCard({
         }}
         aria-expanded={open}
       >
-        <span className="min-w-0 flex-1 pt-1">
+        <span className="min-w-0 flex-1 pt-0.5">
           <span className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-base font-medium">
+            <span className="min-w-0 truncate text-base font-semibold tracking-tight">
               {item.name}
             </span>
             <ClosedMark stats={stats} />
           </span>
-          <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+          <p className="font-num mt-1 text-xs font-medium text-muted-foreground">
             {closedDetail(stats, lastSeconds)}
           </p>
           {record ? (
-            <span className="mt-1.5 inline-flex rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="mt-1.5 inline-flex rounded-full bg-primary/14 px-2 py-0.5 text-xs font-semibold text-primary">
               рекорд
             </span>
           ) : null}
@@ -98,8 +99,8 @@ export function ProgressExerciseCard({
         {open ? null : <ProgressSparkline points={series} className="mt-1" />}
         <FoldChevron open={open} />
       </button>
-      {open ? (
-        <div className="mt-5 flex flex-col gap-4">
+      <SmoothCollapse open={open}>
+        <div className="pt-4 flex flex-col gap-3.5">
           {kinds.length > 1 ? (
             <Segmented
               value={kind ?? kinds[0] ?? "dynamic"}
@@ -123,7 +124,7 @@ export function ProgressExerciseCard({
           ) : null}
           <ProgressChart points={series} metric={shownMetric} />
         </div>
-      ) : null}
+      </SmoothCollapse>
     </article>
   );
 }
@@ -149,8 +150,10 @@ function ClosedMark({ stats }: { stats: ReturnType<typeof measureProgress> }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium tabular-nums",
-        percent > 0 ? "bg-primary/15" : "bg-destructive/12 text-destructive",
+        "font-num shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        percent > 0
+          ? "bg-primary/15 text-primary"
+          : "bg-destructive/12 text-destructive",
       )}
     >
       {formatSignedPercent(percent)}

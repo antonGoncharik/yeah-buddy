@@ -16,7 +16,7 @@ export function StickyActions({
   return (
     <div
       className={cn(
-        "app-sticky-actions app-chrome-bar pointer-events-none fixed inset-x-0 z-[20]",
+        "app-sticky-actions pointer-events-none fixed inset-x-0 z-[20]",
         overlay &&
           (withNav
             ? "bottom-[calc(var(--app-sticky-nav,var(--app-bottom-nav-block))+var(--app-fixed-bottom))]"

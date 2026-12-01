@@ -19,6 +19,7 @@ import {
 } from "@/entities/nutrition";
 import { dayJoyMoment } from "@/entities/share";
 import { cn } from "@/shared/lib/core";
+import { AnimatedNumber } from "@/shared/ui/animated-number";
 import { CookieDoodle } from "@/shared/ui/doodles";
 import { useWiggle } from "@/shared/ui/wiggle-tap";
 import { JoyShareButton } from "@/widgets/share/@x/day";
@@ -119,108 +120,162 @@ export function DaySummary({
   const glance = almost ?? trainingGap ?? foodStreakLine ?? weekLine ?? macros;
   const flavor = compact ? null : overflow ? overflowKcalLabel(true) : glance;
   const kcalOver = overflow && targetKcal > 0;
+  const kcalRatio =
+    targetKcal > 0 ? Math.min(Math.max(fact.kcal / targetKcal, 0), 1) : 0;
+  const proteinRatio =
+    day.target_protein > 0
+      ? Math.min(Math.max(fact.protein / day.target_protein, 0), 1)
+      : 0;
   const bodyMetrics = showWeight;
+  const cookieButton = (
+    <button
+      type="button"
+      aria-label="Печенье"
+      className="text-primary/85 transition-transform active:scale-90"
+      onClick={cookie.wiggle}
+    >
+      <span
+        key={cookie.token}
+        className={cn("inline-flex", cookie.className)}
+        onAnimationEnd={cookie.onAnimationEnd}
+      >
+        <CookieDoodle className="size-3.5" />
+      </span>
+    </button>
+  );
 
   return (
     <section
       className={cn(
-        "card-surface flex flex-col px-5",
-        compact ? "gap-2 py-2" : "gap-5 py-5",
+        "card-surface flex flex-col px-4",
+        compact ? "gap-2 py-2" : "gap-3.5 py-4",
       )}
     >
-      <div className="flex flex-col gap-3">
-        <div
-          className={cn(
-            "flex justify-between gap-3",
-            compact ? "items-center" : "items-start gap-4",
-          )}
-        >
-          <div className="min-w-0">
-            <div
-              className={cn(
-                "flex items-center text-sm font-medium text-muted-foreground",
-                compact ? "gap-1.5" : "gap-2",
-              )}
-            >
-              <button
-                type="button"
-                aria-label="Печенье"
-                className="text-primary/80"
-                onClick={cookie.wiggle}
-              >
-                <span
-                  key={cookie.token}
-                  className={cn("inline-flex", cookie.className)}
-                  onAnimationEnd={cookie.onAnimationEnd}
-                >
-                  <CookieDoodle className={compact ? "size-3.5" : "size-4"} />
+      {compact ? (
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-muted-foreground">
+            {cookieButton}
+            <span className="min-w-0 truncate">
+              Белок{" "}
+              <span className="font-num font-semibold text-foreground">
+                {formatMacro(fact.protein)}
+              </span>
+              {day.target_protein > 0 ? (
+                <span className="font-num font-medium">
+                  {" "}
+                  / {formatMacro(day.target_protein)}
                 </span>
-              </button>
-              {compact ? (
-                <span className="min-w-0 truncate">
-                  Белок{" "}
-                  <span className="font-semibold text-foreground tabular-nums">
-                    {formatMacro(fact.protein)}
-                  </span>
-                  {day.target_protein > 0 ? (
-                    <span className="font-medium">
-                      {" "}
-                      / {formatMacro(day.target_protein)}
-                    </span>
-                  ) : null}
-                </span>
-              ) : (
-                "Белок"
-              )}
+              ) : null}
+            </span>
+          </div>
+          <p
+            className={cn(
+              "font-num shrink-0 text-right text-sm font-semibold",
+              kcalOver && "text-destructive",
+            )}
+          >
+            {formatKcal(fact.kcal)}
+            {targetKcal > 0 ? (
+              <span className="ml-1 font-medium text-muted-foreground">
+                / {formatKcal(targetKcal)}
+              </span>
+            ) : null}
+            <span className="ml-1 font-sans font-medium text-muted-foreground">
+              ккал
+            </span>
+          </p>
+        </div>
+      ) : (
+        <div className="surface-inset flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+                Энергия за день
+              </span>
               {flashClosed ? (
-                <span className="animate-fade">{PROTEIN_CLOSED_LABEL}</span>
+                <span className="animate-fade rounded-full bg-primary/14 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  {PROTEIN_CLOSED_LABEL}
+                </span>
               ) : null}
             </div>
-            {compact ? null : (
-              <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
-                {formatMacro(fact.protein)}
-                {day.target_protein > 0 ? (
-                  <span className="ml-1.5 text-base font-medium text-muted-foreground">
-                    / {formatMacro(day.target_protein)}
-                  </span>
-                ) : null}
-              </p>
-            )}
-          </div>
-          <div className="shrink-0 text-right">
-            {compact ? null : (
-              <p className="text-sm font-medium text-muted-foreground">Съел</p>
-            )}
             <p
               className={cn(
-                "font-semibold tracking-tight tabular-nums",
-                compact ? "text-sm" : "mt-1 text-2xl",
+                "font-num mt-1 text-3xl font-bold leading-none",
                 kcalOver && "text-destructive",
               )}
             >
-              {formatKcal(fact.kcal)}
+              <AnimatedNumber
+                value={fact.kcal}
+                format={(n) => formatKcal(Math.round(n))}
+              />
               {targetKcal > 0 ? (
-                <span
-                  className={cn(
-                    "font-medium text-muted-foreground",
-                    compact ? "ml-1" : "ml-1.5 text-base",
-                  )}
-                >
-                  / {formatKcal(targetKcal)}
-                </span>
-              ) : null}
-              {compact ? (
-                <span className="ml-1 font-medium text-muted-foreground">
-                  ккал
+                <span className="ml-1.5 text-base font-medium text-muted-foreground">
+                  / {formatKcal(targetKcal)}{" "}
+                  <span className="font-sans text-sm">ккал</span>
                 </span>
               ) : null}
             </p>
+            {flavor ? (
+              <p className="mt-2 text-xs leading-snug text-muted-foreground">
+                {flavor}
+              </p>
+            ) : null}
           </div>
+
+          <svg
+            aria-hidden
+            viewBox="0 0 56 56"
+            className="size-15 shrink-0 -rotate-90"
+          >
+            <circle
+              cx="28"
+              cy="28"
+              r="23"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4.5"
+              className="text-foreground/10"
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r="23"
+              fill="none"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={100 - Math.round(kcalRatio * 100)}
+              className={cn(
+                "transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
+                kcalOver ? "stroke-destructive" : "stroke-foreground/80",
+              )}
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4.5"
+              className="text-primary/15"
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r="15"
+              fill="none"
+              stroke="var(--macro-protein)"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={100 - Math.round(proteinRatio * 100)}
+              className="transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+            />
+          </svg>
         </div>
-        {flavor ? (
-          <p className="text-sm text-muted-foreground">{flavor}</p>
-        ) : null}
-      </div>
+      )}
 
       {joy && !compact ? <JoyShareButton moment={joy} /> : null}
 
@@ -228,7 +283,7 @@ export function DaySummary({
         className={cn(
           compact
             ? "grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
-            : "flex flex-col gap-3.5",
+            : "grid grid-cols-3 gap-2",
         )}
       >
         <MacroBar
@@ -238,6 +293,7 @@ export function DaySummary({
           barClass="bg-[var(--macro-protein)]"
           compact={compact}
           celebrateOverflow
+          icon={cookieButton}
         />
         <MacroBar
           label="Жиры"
@@ -257,8 +313,8 @@ export function DaySummary({
       {bodyMetrics ? (
         <div
           className={cn(
-            "flex flex-col border-t border-border",
-            compact ? "gap-2 pt-3" : "gap-3 pt-4",
+            "flex flex-col border-t border-border/60",
+            compact ? "gap-2 pt-3" : "gap-3 pt-3.5",
           )}
         >
           <WeightBlock

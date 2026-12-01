@@ -17,7 +17,11 @@ import type {
   SessionFeel,
   SessionMaxRaiseOffer,
 } from "@/entities/workout";
-import { buildSessionCompletedCopy, easeWeekMessage } from "@/entities/workout";
+import {
+  buildSessionCompletedCopy,
+  easeWeekMessage,
+  formatTonnage,
+} from "@/entities/workout";
 import { Button } from "@/shared/ui/button";
 import { FlavorNote } from "@/shared/ui/flavor-note";
 import { JoyShareButton } from "@/widgets/share";
@@ -100,15 +104,64 @@ export function SessionCompletedPanel({
     ],
   );
   const splash = useSessionCompletedSplash(feel);
+  const sessionStats = useMemo(() => {
+    let sets = 0;
+    let tonnage = 0;
+    for (const ex of sessionExercises) {
+      for (const set of ex.sets) {
+        if (set.set_type !== "work" || !set.is_completed) {
+          continue;
+        }
+        sets += 1;
+        const kg = set.actual_weight ?? set.planned_weight ?? 0;
+        const reps = set.actual_reps ?? set.planned_reps ?? 0;
+        if (kg > 0 && reps > 0) {
+          tonnage += kg * reps;
+        }
+      }
+    }
+    return { sets, tonnage: Math.round(tonnage) };
+  }, [sessionExercises]);
 
   return (
-    <section className="card-surface flex flex-col gap-3 px-5 py-5">
+    <section className="card-surface animate-rise flex flex-col gap-3.5 border-primary/25 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-4">
       <SessionCompletedPanelHeader
         feel={feel}
         easyPointer={splash.easyPointer}
         barbellPointer={splash.barbellPointer}
         extraPlate={splash.extraPlate}
       />
+      {sessionStats.sets > 0 ? (
+        <div
+          className={
+            sessionStats.tonnage > 0
+              ? "surface-inset grid grid-cols-2 gap-3 px-3.5 py-2.5"
+              : "surface-inset flex items-baseline justify-between gap-3 px-3.5 py-2.5"
+          }
+        >
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">
+              Рабочие подходы
+            </p>
+            <p className="font-num mt-0.5 text-lg font-bold">
+              {sessionStats.sets}
+            </p>
+          </div>
+          {sessionStats.tonnage > 0 ? (
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                Тоннаж
+              </p>
+              <p className="font-num mt-0.5 text-lg font-bold">
+                {formatTonnage(sessionStats.tonnage)}{" "}
+                <span className="font-sans text-xs font-medium text-muted-foreground">
+                  кг
+                </span>
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <FlavorNote
         line={sessionDoneLead(feel)}
         className="text-muted-foreground"

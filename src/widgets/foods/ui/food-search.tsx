@@ -1,6 +1,6 @@
 "use client";
 
-import { ScanBarcode, X } from "lucide-react";
+import { ScanBarcode, Search, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -28,6 +28,10 @@ export function FoodSearch({
   return (
     <>
       <div className="relative">
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground"
+        />
         <Input
           ref={inputRef}
           value={value}
@@ -35,8 +39,8 @@ export function FoodSearch({
           placeholder={placeholder}
           className={
             value.trim() === ""
-              ? "h-14 rounded-2xl pr-14 text-base"
-              : "h-14 rounded-2xl pr-28 text-base"
+              ? "h-12 rounded-full border-border/60 bg-card/90 pl-11 pr-12 text-base shadow-xs"
+              : "h-12 rounded-full border-border/60 bg-card/90 pl-11 pr-23 text-base shadow-xs"
           }
           inputMode="search"
           enterKeyHint="search"
@@ -46,18 +50,18 @@ export function FoodSearch({
             type="button"
             variant="ghost"
             size="icon-lg"
-            className="absolute top-1/2 right-14 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 right-12 -translate-y-1/2 rounded-full text-muted-foreground"
             aria-label="Очистить поиск"
             onClick={() => onChange("")}
           >
-            <X className="size-5" />
+            <X className="size-4.5" />
           </Button>
         ) : null}
         <Button
           type="button"
           variant="ghost"
           size="icon-lg"
-          className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
+          className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full text-muted-foreground"
           aria-label="Сканировать штрихкод"
           onClick={() => setScanning(true)}
         >

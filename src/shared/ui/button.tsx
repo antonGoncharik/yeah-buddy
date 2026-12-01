@@ -9,15 +9,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/85",
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] hover:bg-primary/90",
         outline:
-          "border border-border bg-card text-foreground shadow-sm hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border border-border/80 bg-card/90 text-foreground shadow-[0_1px_2px_oklch(0.25_0.03_50/4%)] hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
-          "border border-primary/15 bg-[color-mix(in_oklch,var(--primary)_14%,var(--background))] text-foreground shadow-sm hover:bg-[color-mix(in_oklch,var(--primary)_22%,var(--background))] aria-expanded:bg-[color-mix(in_oklch,var(--primary)_14%,var(--background))] aria-expanded:text-foreground dark:border-primary/20",
+          "border border-primary/15 bg-[color-mix(in_oklch,var(--primary)_13%,var(--card))] text-foreground shadow-2xs hover:bg-[color-mix(in_oklch,var(--primary)_20%,var(--card))] aria-expanded:bg-[color-mix(in_oklch,var(--primary)_14%,var(--card))] aria-expanded:text-foreground dark:border-primary/20",
         ghost:
-          "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "text-muted-foreground hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:
-          "border border-destructive/20 bg-[color-mix(in_oklch,var(--destructive)_14%,var(--background))] text-destructive shadow-sm hover:bg-[color-mix(in_oklch,var(--destructive)_22%,var(--background))] focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "border border-destructive/20 bg-[color-mix(in_oklch,var(--destructive)_14%,var(--background))] text-destructive shadow-2xs hover:bg-[color-mix(in_oklch,var(--destructive)_22%,var(--background))] focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

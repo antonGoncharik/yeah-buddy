@@ -26,15 +26,17 @@ export function SectionHeading({
   const body = (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-lg font-semibold">{title}</span>
+        <span className="block truncate text-base font-bold tracking-[-0.015em]">
+          {title}
+        </span>
         {hint ? (
-          <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
+          <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
             {hint}
           </span>
         ) : null}
       </span>
       {href ? (
-        <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground">
+        <span className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-primary">
           {linkLabel}
           <ChevronRight className="size-4" aria-hidden />
         </span>

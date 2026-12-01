@@ -9,7 +9,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { cn } from "@/shared/lib/core";
+import { cn, refreshSystemChromeColors } from "@/shared/lib/core";
 import {
   BarbellMark,
   CookieMark,
@@ -35,9 +35,10 @@ export function DayMoodProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     if (mood) {
       root.dataset.day = mood;
-      return;
+    } else {
+      delete root.dataset.day;
     }
-    delete root.dataset.day;
+    refreshSystemChromeColors();
   }, [mood]);
 
   const value = useMemo(() => ({ mood, setMood }), [mood, setMood]);
@@ -88,6 +89,20 @@ export function DayBackdrop() {
       >
         <TrainingBackdrop deload />
       </div>
+      <svg
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.028] mix-blend-overlay dark:opacity-[0.038]"
+      >
+        <filter id="yb-film-grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.8"
+            numOctaves={3}
+            stitchTiles="stitch"
+          />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#yb-film-grain)" />
+      </svg>
     </div>
   );
 }

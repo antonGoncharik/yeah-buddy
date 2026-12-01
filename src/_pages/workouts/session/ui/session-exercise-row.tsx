@@ -118,12 +118,13 @@ export function SessionExerciseRow({
 
   if (quiet) {
     const name = item.exercise.short_name || item.exercise.name;
+    const total = display.work.length;
     const done = display.work.filter((set) => set.is_completed).length;
     const openId = display.work[0]?.id;
     return (
       <button
         type="button"
-        className="flex w-full items-center gap-3 border-b border-border/70 px-3 py-3 text-left last:border-b-0"
+        className="flex w-full items-center gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/35 last:border-b-0"
         disabled={disabled || openId == null}
         onClick={() => {
           if (openId) {
@@ -131,10 +132,34 @@ export function SessionExerciseRow({
           }
         }}
       >
-        <span className="min-w-0 flex-1 truncate text-base">{name}</span>
-        <span className="text-sm text-muted-foreground" aria-hidden>
-          {"✓".repeat(done)}
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-[0.9375rem] font-medium",
+            done === total && total > 0 && "text-muted-foreground",
+          )}
+        >
+          {name}
         </span>
+        {done > 0 ? (
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+              done === total
+                ? "bg-primary/12 text-primary"
+                : "bg-muted text-muted-foreground",
+            )}
+            aria-hidden
+          >
+            {done}/{total} ✓
+          </span>
+        ) : total > 0 ? (
+          <span
+            className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
+            aria-hidden
+          >
+            {total} подх.
+          </span>
+        ) : null}
       </button>
     );
   }
@@ -179,7 +204,7 @@ export function SessionExerciseRow({
             {display.canLogPlan && onLogPlan ? (
               <button
                 type="button"
-                className="min-h-16 w-full rounded-2xl bg-primary px-3 text-lg font-semibold text-primary-foreground disabled:opacity-50"
+                className="min-h-14 w-full rounded-2xl bg-primary px-4 text-lg font-semibold text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50"
                 disabled={disabled}
                 onClick={onLogPlan}
               >

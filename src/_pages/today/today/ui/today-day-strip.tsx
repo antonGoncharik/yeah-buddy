@@ -4,6 +4,9 @@ import type { DayType } from "@/entities/nutrition";
 import { DAY_TYPE_LABELS, formatKcal } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
+import { AnimatedNumber } from "@/shared/ui/animated-number";
+import { CookieDoodle, DumbbellDoodle } from "@/shared/ui/doodles";
+import { FoldChevron } from "@/shared/ui/fold-chevron";
 
 export function TodayDayStrip({
   training,
@@ -12,6 +15,11 @@ export function TodayDayStrip({
   viewOnly,
   remainingKcal,
   remainingProtein,
+  factKcal = 0,
+  targetKcal = 0,
+  factProtein = 0,
+  targetProtein = 0,
+  filledMeals,
   summaryOpen,
   onToggleSummary,
   onSwitchType,
@@ -22,57 +30,195 @@ export function TodayDayStrip({
   viewOnly: boolean;
   remainingKcal: number;
   remainingProtein: number;
+  factKcal?: number;
+  targetKcal?: number;
+  factProtein?: number;
+  targetProtein?: number;
+  filledMeals?: number;
   summaryOpen: boolean;
   onToggleSummary: () => void;
   onSwitchType: (dayType: DayType) => Promise<void>;
 }) {
   const kcalOver = remainingKcal < 0;
+  const proteinClosed = remainingProtein <= 0 && factProtein > 0;
   const proteinLeft = Math.max(0, Math.round(remainingProtein));
-  const kcalText = kcalOver
-    ? `сверх ${formatKcal(-remainingKcal)} ккал`
-    : `осталось ${formatKcal(Math.max(0, remainingKcal))} ккал`;
-  const proteinText =
-    remainingProtein <= 0 ? "белок закрыт" : `белок ${proteinLeft} г`;
+  const kcalRatio =
+    targetKcal > 0 ? Math.min(Math.max(factKcal / targetKcal, 0), 1) : 0;
+  const proteinRatio =
+    targetProtein > 0
+      ? Math.min(Math.max(factProtein / targetProtein, 0), 1)
+      : 0;
+  const mealDots =
+    filledMeals != null && filledMeals < 4
+      ? Math.max(0, Math.min(4, filledMeals))
+      : null;
+
+  const dayIcon = training ? (
+    <DumbbellDoodle className="h-3 w-5.5 shrink-0 text-primary" />
+  ) : (
+    <CookieDoodle className="size-3.5 shrink-0 text-primary" />
+  );
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2 rounded-2xl px-3 py-3",
-        training
-          ? "bg-primary/15"
-          : "bg-[oklch(0.9_0.045_140)] dark:bg-[oklch(0.32_0.04_145)]",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        {gymEnabled ? (
-          <button
-            type="button"
-            className="shrink-0 rounded-xl px-2 py-2 text-base font-semibold disabled:opacity-60"
-            disabled={busy || viewOnly}
-            onClick={() => {
-              haptic("tap");
-              void onSwitchType(training ? "rest" : "training");
-            }}
-          >
-            {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
-          </button>
-        ) : (
-          <span className="shrink-0 px-2 text-base font-semibold">
-            {DAY_TYPE_LABELS.rest}
-          </span>
-        )}
+    <div className="card-surface flex items-center gap-2 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))] p-2">
+      {gymEnabled ? (
         <button
           type="button"
-          className="min-w-0 flex-1 py-2 text-left text-sm leading-snug"
-          aria-expanded={summaryOpen}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border/70 bg-card/95 px-3 py-2 text-sm font-semibold shadow-2xs transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-card active:scale-[0.97] disabled:opacity-60"
+          disabled={busy || viewOnly}
           onClick={() => {
             haptic("tap");
-            onToggleSummary();
+            void onSwitchType(training ? "rest" : "training");
           }}
         >
-          {kcalText} · {proteinText}
+          {dayIcon}
+          {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
         </button>
-      </div>
+      ) : (
+        <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border/55 bg-card/80 px-3 py-2 text-sm font-semibold">
+          {dayIcon}
+          {DAY_TYPE_LABELS.rest}
+        </span>
+      )}
+
+      <button
+        type="button"
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/6"
+        aria-expanded={summaryOpen}
+        onClick={() => {
+          haptic("tap");
+          onToggleSummary();
+        }}
+      >
+        {targetKcal > 0 || targetProtein > 0 ? (
+          <svg
+            aria-hidden
+            viewBox="0 0 36 36"
+            className="size-9 shrink-0 -rotate-90"
+          >
+            <circle
+              cx="18"
+              cy="18"
+              r="14.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              className="text-foreground/10"
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="14.5"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={100 - Math.round(kcalRatio * 100)}
+              className={cn(
+                "transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
+                kcalOver ? "stroke-destructive" : "stroke-foreground/75",
+              )}
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="9.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              className="text-primary/15"
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="9.2"
+              fill="none"
+              stroke="var(--macro-protein)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={100 - Math.round(proteinRatio * 100)}
+              className="transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+            />
+          </svg>
+        ) : null}
+
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span
+            className={cn(
+              "truncate text-sm leading-tight",
+              kcalOver
+                ? "font-semibold text-destructive"
+                : "font-semibold text-foreground",
+            )}
+          >
+            {kcalOver ? (
+              <>
+                сверх{" "}
+                <AnimatedNumber
+                  value={-remainingKcal}
+                  format={(n) => formatKcal(Math.round(n))}
+                  className="font-num"
+                />{" "}
+                ккал
+              </>
+            ) : (
+              <>
+                осталось{" "}
+                <AnimatedNumber
+                  value={Math.max(0, remainingKcal)}
+                  format={(n) => formatKcal(Math.round(n))}
+                  className="font-num"
+                />{" "}
+                ккал
+              </>
+            )}
+          </span>
+          <span
+            className={cn(
+              "truncate text-xs leading-tight",
+              proteinClosed
+                ? "font-semibold text-primary"
+                : "font-medium text-muted-foreground",
+            )}
+          >
+            {remainingProtein <= 0 ? (
+              "белок закрыт ✓"
+            ) : (
+              <>
+                белок{" "}
+                <AnimatedNumber
+                  value={proteinLeft}
+                  format={(n) => String(Math.round(n))}
+                  className="font-num"
+                />{" "}
+                г
+              </>
+            )}
+          </span>
+        </span>
+
+        {mealDots != null ? (
+          <span
+            className="hidden shrink-0 items-center gap-1 min-[380px]:flex"
+            aria-hidden
+          >
+            {[0, 1, 2, 3].map((index) => (
+              <span
+                key={index}
+                className={cn(
+                  "size-1.5 rounded-full transition-colors duration-300",
+                  index < mealDots ? "bg-primary" : "bg-foreground/15",
+                )}
+              />
+            ))}
+          </span>
+        ) : null}
+
+        <FoldChevron open={summaryOpen} />
+      </button>
     </div>
   );
 }

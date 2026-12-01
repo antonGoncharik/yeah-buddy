@@ -33,13 +33,22 @@ export function PlateStatusCopy({
   return (
     <>
       {idle ? (
-        <p className="text-base text-muted-foreground">{PLATE_IDLE_LINE}</p>
+        <div className="surface-inset flex flex-col gap-1 px-4 py-3.5">
+          <p className="text-[0.9375rem] leading-relaxed text-foreground/90">
+            {PLATE_IDLE_LINE}
+          </p>
+          {quotaLine ? (
+            <p className="font-num text-xs text-muted-foreground">
+              {quotaLine}
+            </p>
+          ) : null}
+        </div>
       ) : null}
       {empty ? (
         <p className="text-base text-muted-foreground">{AI_PLATE_EMPTY}</p>
       ) : null}
-      {quotaLine ? (
-        <p className="text-sm text-muted-foreground">{quotaLine}</p>
+      {!idle && quotaLine ? (
+        <p className="font-num text-xs text-muted-foreground">{quotaLine}</p>
       ) : null}
     </>
   );

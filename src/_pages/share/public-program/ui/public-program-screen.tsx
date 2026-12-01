@@ -34,16 +34,16 @@ export function PublicProgramScreen({
     <div className="animate-rise flex w-full flex-col items-center gap-6">
       <a
         href="/"
-        className="self-start text-sm font-medium text-muted-foreground"
+        className="inline-flex self-start rounded-full bg-muted/70 px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         {PROGRAM_PAGE_BACK}
       </a>
 
-      <header className="flex w-full flex-col gap-2 text-left">
-        <p className="text-sm font-medium text-muted-foreground">{APP_NAME}</p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {program.name}
-        </h1>
+      <header className="flex w-full flex-col gap-2.5 text-left">
+        <span className="inline-flex w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          {APP_NAME}
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight">{program.name}</h1>
         <p className="text-base leading-relaxed text-muted-foreground">
           {program.hint}
         </p>
@@ -54,25 +54,33 @@ export function PublicProgramScreen({
         {program.days.map((day) => (
           <section
             key={day.name}
-            className="card-surface flex flex-col gap-2 px-5 py-4"
+            className="card-surface flex flex-col gap-1.5 px-4 py-4"
           >
-            <h2 className="text-lg font-semibold">{day.name}</h2>
-            <p className="text-sm leading-relaxed">{day.exercises}</p>
+            <h2 className="text-lg font-semibold tracking-tight">{day.name}</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {day.exercises}
+            </p>
           </section>
         ))}
 
         <ProgramMusclePreview presetId={preset.id} />
         {program.weeks ? (
-          <p className="px-1 text-sm text-muted-foreground">
-            Недели: {program.weeks.join(" → ")}
-          </p>
+          <div className="surface-inset px-3.5 py-2.5 text-sm text-muted-foreground">
+            Недели:{" "}
+            <span className="font-medium text-foreground">
+              {program.weeks.join(" → ")}
+            </span>
+          </div>
         ) : null}
       </div>
 
       {openUrl ? (
         <a
           href={openUrl}
-          className={cn(buttonVariants(), "h-14 w-full text-lg")}
+          className={cn(
+            buttonVariants(),
+            "h-14 w-full rounded-2xl text-lg font-semibold",
+          )}
         >
           {PROGRAM_PAGE_CTA}
         </a>

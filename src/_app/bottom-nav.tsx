@@ -1,6 +1,5 @@
 "use client";
 
-import { Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -18,6 +17,7 @@ import {
   DUMBBELL_VIEWBOX,
   DumbbellMark,
   MealDayDoodle,
+  SlidersDoodle,
 } from "@/shared/ui/doodles";
 
 function DumbbellNavIcon({ className }: { className?: string }) {
@@ -41,7 +41,7 @@ const BASE_ITEMS: Array<{
     icon: DumbbellNavIcon,
     gymOnly: true,
   },
-  { href: "/settings", label: "Настройки", icon: Settings },
+  { href: "/settings", label: "Настройки", icon: SlidersDoodle },
 ];
 
 export function BottomNav() {
@@ -72,11 +72,15 @@ export function BottomNav() {
   }
 
   return (
-    <nav className="app-bottom-nav app-chrome-bar app-fixed-bottom fixed inset-x-0 z-30 overflow-hidden">
+    <nav className="app-bottom-nav app-fixed-bottom pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 bg-[linear-gradient(to_top,var(--background)_22%,color-mix(in_oklch,var(--background)_68%,transparent)_65%,transparent)]"
+      />
       <ul
         className={cn(
-          "mx-auto grid h-16 w-full max-w-lg",
-          items.length === 2 ? "grid-cols-2" : "grid-cols-3",
+          "pointer-events-auto relative mx-auto grid h-15 w-full max-w-[22.5rem] items-center gap-1 rounded-full border border-border/65 bg-card/82 p-1.5 shadow-[0_12px_32px_-8px_oklch(0.18_0.03_45/22%),0_2px_6px_oklch(0.2_0.03_45/8%),inset_0_1px_0_oklch(1_0_0/58%)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/12 dark:bg-card/78 dark:shadow-[0_14px_36px_-6px_oklch(0_0_0/55%),inset_0_1px_0_oklch(1_0_0/10%)]",
+          items.length === 2 ? "grid-cols-2 max-w-[16.5rem]" : "grid-cols-3",
         )}
       >
         {items.map((item) => {
@@ -85,36 +89,32 @@ export function BottomNav() {
           const workouts = item.href === "/workouts";
 
           return (
-            <li key={item.href}>
+            <li key={item.href} className="h-full">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onClick={(event) => onTabClick(item.href, event)}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 px-1 text-center text-xs font-medium transition-colors duration-300 ease-[var(--ease-out-soft)] motion-reduce:transition-none sm:text-sm",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full px-2 text-center text-[11px] leading-tight tracking-[-0.01em] transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.96] motion-reduce:transition-none",
+                  active
+                    ? "bg-primary/14 font-semibold text-primary ring-1 ring-inset ring-primary/18"
+                    : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full transition-[transform,background-color] duration-300 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
-                    active ? "scale-100 bg-primary/12" : "scale-90",
+                    "flex h-5 items-center justify-center",
+                    wiggleHref === item.href && "animate-nav-wiggle",
                   )}
+                  onAnimationEnd={() => setWiggleHref(null)}
                 >
-                  <span
+                  <Icon
                     className={cn(
-                      wiggleHref === item.href && "animate-nav-wiggle",
+                      workouts ? "h-3.5 w-6" : "size-4.5",
+                      "transition-transform duration-300 ease-[var(--ease-spring)]",
+                      active && "scale-110",
                     )}
-                    onAnimationEnd={() => setWiggleHref(null)}
-                  >
-                    <Icon
-                      className={cn(
-                        workouts ? "size-7" : "size-5",
-                        "transition-transform duration-300 ease-[var(--ease-out-soft)]",
-                        active && "scale-105",
-                      )}
-                    />
-                  </span>
+                  />
                 </span>
                 {item.label}
               </Link>

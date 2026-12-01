@@ -112,7 +112,7 @@ export function PlateLiveCamera({
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-black">
-      <div className="relative min-h-0 flex-1 bg-black">
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <video
           ref={videoRef}
           className="size-full object-contain"
@@ -127,30 +127,47 @@ export function PlateLiveCamera({
             frozen ? "opacity-100" : "opacity-0",
           )}
         />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex items-center justify-center p-8"
+        >
+          <div className="relative aspect-square w-full max-w-72">
+            <span className="absolute top-0 left-0 size-7 rounded-tl-2xl border-t-2 border-l-2 border-white/65" />
+            <span className="absolute top-0 right-0 size-7 rounded-tr-2xl border-t-2 border-r-2 border-white/65" />
+            <span className="absolute bottom-0 left-0 size-7 rounded-bl-2xl border-b-2 border-l-2 border-white/65" />
+            <span className="absolute right-0 bottom-0 size-7 rounded-br-2xl border-r-2 border-b-2 border-white/65" />
+          </div>
+        </div>
         {flash ? (
           <div className="pointer-events-none absolute inset-0 bg-white" />
         ) : null}
       </div>
-      <div className="flex flex-col gap-2 px-4 pt-4 pb-[max(1.25rem,var(--app-safe-bottom))]">
+      <div className="flex flex-col items-center gap-3 bg-black/75 px-5 pt-4 pb-[max(1.5rem,var(--app-safe-bottom))] backdrop-blur-xl">
         {error ? <p className="text-sm text-red-200">{error}</p> : null}
-        {error ? null : (
+        <div className="grid w-full max-w-sm grid-cols-3 items-center">
           <Button
             type="button"
-            className="h-14 w-full text-lg"
-            disabled={capturing}
-            onClick={() => void shoot()}
+            variant="ghost"
+            className="h-11 justify-self-start rounded-full px-4 text-sm font-medium text-white/85 hover:bg-white/12 hover:text-white"
+            onClick={onCancel}
           >
-            {capturing ? "Снято" : "Снять"}
+            Отмена
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-12 w-full text-base text-white hover:bg-white/10 hover:text-white"
-          onClick={onCancel}
-        >
-          Отмена
-        </Button>
+          {error ? (
+            <span />
+          ) : (
+            <button
+              type="button"
+              aria-label={capturing ? "Снято" : "Снять"}
+              disabled={capturing}
+              onClick={() => void shoot()}
+              className="group flex size-18 items-center justify-center justify-self-center rounded-full border-[3px] border-white/90 p-1 transition-transform active:scale-92 disabled:opacity-60"
+            >
+              <span className="size-full rounded-full bg-white transition-transform duration-150 group-active:scale-90" />
+            </button>
+          )}
+          <span />
+        </div>
       </div>
     </div>
   );

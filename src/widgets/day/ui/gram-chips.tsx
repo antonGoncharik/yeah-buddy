@@ -30,13 +30,13 @@ export function GramChips({
             : "Стандартная порция"}
         </Button>
       ) : null}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-1.5">
         {QUICK_GRAMS.map((value) => (
           <Button
             key={value}
             type="button"
             variant="outline"
-            className="h-12 text-base"
+            className="font-num h-11 rounded-xl text-sm font-semibold"
             onClick={() => {
               haptic("tick");
               onPick(value);

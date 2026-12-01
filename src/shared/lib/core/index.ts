@@ -241,6 +241,7 @@ export {
   LIGHT_THEME_COLOR,
   parseTheme,
   persistTheme,
+  refreshSystemChromeColors,
   THEME_COOKIE,
 } from "./theme";
 export { useFirstLoad } from "./use-first-load";

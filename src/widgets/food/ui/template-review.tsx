@@ -18,12 +18,19 @@ export function TemplateReview({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="card-surface flex flex-col gap-3 px-4 py-3.5">
       {lines.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {lines.map((line) => (
-            <li key={line} className="text-base leading-snug text-foreground">
-              {line}
+            <li
+              key={line}
+              className="flex items-start gap-2.5 text-sm leading-snug text-foreground"
+            >
+              <span
+                aria-hidden
+                className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
+              />
+              <span>{line}</span>
             </li>
           ))}
         </ul>
@@ -32,7 +39,7 @@ export function TemplateReview({
         <Button
           type="button"
           variant="secondary"
-          className="h-12 w-full text-base"
+          className="h-11 w-full text-base"
           disabled={disabled}
           onClick={onFit}
         >

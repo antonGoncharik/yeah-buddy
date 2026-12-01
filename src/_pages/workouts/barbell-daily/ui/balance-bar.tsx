@@ -1,7 +1,7 @@
 "use client";
 
 import type { SidePlate } from "@/entities/workout";
-import { balanceTiltDeg, PLATE_DRAW } from "@/entities/workout";
+import { balanceTiltDeg, PLATE_DRAW, plateColor } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
 
 export function BalanceBar({
@@ -32,11 +32,12 @@ export function BalanceBar({
     >
       <rect
         x={-reach + 1.2}
-        y="-0.7"
+        y="-0.75"
         width={reach * 2 - 2.4}
-        height="1.4"
-        rx="0.7"
+        height="1.5"
+        rx="0.75"
         fill="currentColor"
+        fillOpacity="0.5"
       />
       {leftDrawn.plates.map((plate) => (
         <PlateRect key={`l-${plate.x}-${plate.kg}`} side={-1} plate={plate} />
@@ -44,7 +45,7 @@ export function BalanceBar({
       {rightDrawn.plates.map((plate) => (
         <PlateRect key={`r-${plate.x}-${plate.kg}`} side={1} plate={plate} />
       ))}
-      <Collar x={leftDrawn.collar} />
+      <Collar x={-leftDrawn.collar} />
       <Collar x={rightDrawn.collar} />
     </svg>
   );
@@ -94,8 +95,8 @@ function PlateRect({
       y={-plate.size.h / 2}
       width={plate.size.w}
       height={plate.size.h}
-      rx="0.55"
-      fill="currentColor"
+      rx="0.6"
+      fill={plateColor(plate.kg)}
     />
   );
 }

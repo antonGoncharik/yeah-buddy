@@ -1,6 +1,7 @@
 import { AppHeader } from "@/shared/ui/app-header";
 import { SectionHeading } from "@/shared/ui/section-heading";
 import {
+  IconBone,
   NavRowSkeleton,
   SwitchRowSkeleton,
   TextBone,
@@ -8,20 +9,27 @@ import {
 
 export function SettingsGoalsSkeleton() {
   return (
-    <div className="card-surface px-5 py-4">
-      <p className="text-base font-medium">
-        <TextBone text="Отдых: 1 975 / Б 140,0" />
-      </p>
-      <p className="text-base font-medium">
-        <TextBone text="Тренировка: 2 175 / Б 160,0" />
-      </p>
+    <div className="card-surface flex items-center gap-3.5 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-5 py-4">
+      <IconBone className="size-11 rounded-2xl" />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase">
+          <TextBone text="Цели на день" />
+        </p>
+        <p className="mt-0.5 text-base font-semibold">
+          <TextBone text="Отдых: 1 975 / Б 140,0" />
+        </p>
+        <p className="mt-0.5 text-base font-semibold">
+          <TextBone text="Тренировка: 2 175 / Б 160,0" />
+        </p>
+      </div>
+      <IconBone className="size-5" />
     </div>
   );
 }
 
 export function SettingsMenuSkeleton() {
   return (
-    <div className="card-surface divide-y divide-border/70 px-5 py-2">
+    <div className="card-surface divide-y divide-border/60 px-5 py-1.5">
       <NavRowSkeleton title="Еда" hint="Шаблон и свои продукты" />
       <NavRowSkeleton title="Зал" hint="Вкладка тренировок" />
       <NavRowSkeleton title="Люди" hint="Тренер, пара, паки" />

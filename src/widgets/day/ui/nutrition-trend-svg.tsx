@@ -1,6 +1,11 @@
 import { formatIsoDate } from "@/entities/day";
 import type { chartLayout, chartSeries } from "@/shared/lib/chart";
-import { ChartInsight, ChartLegend, TrendPlot } from "@/shared/ui/trend-plot";
+import {
+  ChartInsight,
+  ChartLegend,
+  TrendPlot,
+  type TrendScrubPoint,
+} from "@/shared/ui/trend-plot";
 
 export function NutritionTrendSvg({
   layout,
@@ -15,6 +20,7 @@ export function NutritionTrendSvg({
   guideY,
   endValue,
   insight,
+  scrubPoints,
   plotClassName,
 }: {
   layout: NonNullable<ReturnType<typeof chartLayout>>;
@@ -29,6 +35,7 @@ export function NutritionTrendSvg({
   guideY?: number;
   endValue?: string;
   insight?: string | null;
+  scrubPoints?: ReadonlyArray<TrendScrubPoint>;
   plotClassName?: string;
 }) {
   return (
@@ -46,6 +53,7 @@ export function NutritionTrendSvg({
         endLabel={formatIsoDate(lastDate, "d MMM")}
         guideY={guideY}
         endValue={endValue}
+        scrubPoints={scrubPoints}
         className={plotClassName}
       />
       <ChartLegend

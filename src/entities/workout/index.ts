@@ -258,7 +258,11 @@ export {
 export { parseFormulas } from "./model/parse-formulas";
 export { parseMuscleSnapshot } from "./model/parse-muscles";
 export { partialFormSaveLabel } from "./model/partial-form-save-label";
-export { plateDeltaLine, platesLine } from "./model/plates";
+export {
+  plateDeltaLine,
+  platesLine,
+  platesPerSide,
+} from "./model/plates";
 export {
   dismissProgramEditableHint,
   isProgramEditableHintPending,
@@ -328,7 +332,7 @@ export {
   SIDE_PLATES,
   undoSidePlate,
 } from "./model/rest-load";
-export { PLATE_DRAW } from "./model/rest-load-plates";
+export { PLATE_DRAW, plateColor } from "./model/rest-load-plates";
 export {
   clearStoredRest,
   formatRestClock,

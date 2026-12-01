@@ -8,8 +8,10 @@ import { formatGrams, formatKcal, formatMacro } from "@/entities/nutrition";
 import { mutateJson } from "@/shared/api";
 import { CATCH_UP_MARK, cn, LOAD_FAILED } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
+import { FoldChevron } from "@/shared/ui/fold-chevron";
 import { MeterBar } from "@/shared/ui/meter-bar";
 import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 
 const REFRESH_MS = 30_000;
 
@@ -72,7 +74,7 @@ export function CoachBoardScreen({ grantId }: { grantId: string }) {
         backHref="/settings/coach"
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-8">
+      <div className="screen-pad-x flex flex-col gap-4 pb-8">
         {loading && !board ? <ScreenLoading /> : null}
         {!loading && error && !board ? (
           <ScreenError message={error} onRetry={() => void load()} />
@@ -80,15 +82,17 @@ export function CoachBoardScreen({ grantId }: { grantId: string }) {
 
         {board ? (
           <>
-            <p className="text-lg font-medium">
-              {weightLine(board) ?? "Веса ещё нет"}
-            </p>
-            {board.muscle_insight ? (
-              <p className="text-sm text-muted-foreground">
-                {board.muscle_insight}
+            <div className="card-surface flex flex-col gap-1 px-4 py-3.5">
+              <p className="font-num text-lg font-bold">
+                {weightLine(board) ?? "Веса ещё нет"}
               </p>
-            ) : null}
-            <div className="card-surface divide-y divide-border/70 px-5">
+              {board.muscle_insight ? (
+                <p className="text-sm text-muted-foreground">
+                  {board.muscle_insight}
+                </p>
+              ) : null}
+            </div>
+            <div className="card-surface divide-y divide-border/35 px-4">
               {board.days.map((day) => (
                 <DayBlock
                   key={day.date}
@@ -104,7 +108,7 @@ export function CoachBoardScreen({ grantId }: { grantId: string }) {
                 />
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="px-1 text-xs text-muted-foreground">
               Online дневник. Цифры обновляются сами.
             </p>
             {error ? (
@@ -138,27 +142,30 @@ function DayBlock({
     <div className="py-3">
       <button
         type="button"
-        className="flex w-full items-start justify-between gap-3 text-left"
+        className="flex w-full items-center justify-between gap-3 text-left"
         aria-expanded={open}
         onClick={onToggle}
       >
-        <span className="min-w-0">
-          <span className="block text-base font-medium">
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold tracking-tight">
             {day.date === today
               ? "Сегодня"
               : formatIsoDate(day.date, "EEEEEE, d MMMM")}
             {day.caught_up ? (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {CATCH_UP_MARK}
               </span>
             ) : null}
           </span>
-          <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+          <span className="font-num mt-0.5 block truncate text-xs text-muted-foreground">
             {facts.join(" · ")}
           </span>
         </span>
+        <FoldChevron open={open} />
       </button>
-      {open ? <DayDetail day={day} /> : null}
+      <SmoothCollapse open={open}>
+        <DayDetail day={day} />
+      </SmoothCollapse>
     </div>
   );
 }

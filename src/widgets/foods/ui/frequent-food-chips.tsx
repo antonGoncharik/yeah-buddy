@@ -34,7 +34,6 @@ export function FrequentFoodChips({
     >
       {foods.map((food) => {
         const portion = quickAddPortionLabel(food);
-        const label = portion ? `${food.name} · ${portion}` : food.name;
         const pending = addingId === food.id;
 
         return (
@@ -46,13 +45,26 @@ export function FrequentFoodChips({
             }
             onClick={() => onPick(food)}
             className={cn(
-              "shrink-0 rounded-full border border-border bg-card px-3 font-medium text-foreground shadow-sm transition-colors",
-              "hover:bg-muted/80 active:scale-[0.98] disabled:opacity-50",
-              compact ? "min-h-10 py-2 text-sm" : "min-h-12 py-2 text-base",
+              "inline-flex shrink-0 items-center gap-2 rounded-xl border border-border/60 bg-card px-3 font-medium text-foreground shadow-[0_1px_2px_oklch(0.24_0.03_50/4%)] transition-[transform,background-color,border-color] duration-200 ease-[var(--ease-out-soft)]",
+              "hover:border-border hover:bg-muted/50 active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none",
+              compact
+                ? "min-h-9 py-1.5 text-sm"
+                : "min-h-11 py-2 text-[0.9375rem]",
               pending && "opacity-70",
             )}
           >
-            {pending ? "…" : label}
+            {pending ? (
+              "…"
+            ) : (
+              <>
+                <span>{food.name}</span>
+                {portion ? (
+                  <span className="font-num rounded-md bg-muted/80 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    {portion}
+                  </span>
+                ) : null}
+              </>
+            )}
           </button>
         );
       })}

@@ -24,11 +24,14 @@ export function AppHeader({
   titleExpanded?: boolean;
   className?: string;
 }) {
-  const headingClass = "truncate text-2xl font-semibold tracking-tight";
+  const headingClass = "truncate text-2xl font-bold tracking-[-0.025em]";
 
   return (
     <header
-      className={cn("flex w-full items-center gap-2 px-4 py-4", className)}
+      className={cn(
+        "screen-pad-x flex w-full items-center gap-2 py-3.5",
+        className,
+      )}
     >
       {backHref != null || onBack != null ? (
         <AppHeaderBack href={backHref} onBack={onBack} />
@@ -38,14 +41,19 @@ export function AppHeader({
           <h1>
             <button
               type="button"
-              className="-ml-2 flex max-w-full items-center gap-1.5 rounded-xl px-2 py-1 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-[0.98]"
+              className="-ml-2 flex max-w-full items-center gap-1.5 rounded-xl px-2 py-1 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/70 active:scale-[0.98]"
               aria-haspopup="dialog"
               aria-expanded={titleExpanded}
               aria-label={`Выбрать день, ${title}`}
               onClick={onTitleClick}
             >
               <span className={`min-w-0 ${headingClass}`}>{title}</span>
-              <ChevronDown className="size-5 shrink-0 text-muted-foreground" />
+              <ChevronDown
+                className={cn(
+                  "size-4.5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[var(--ease-out-soft)]",
+                  titleExpanded && "rotate-180",
+                )}
+              />
               {mark}
             </button>
           </h1>
@@ -58,7 +66,9 @@ export function AppHeader({
           <h1 className={headingClass}>{title}</h1>
         )}
         {subtitle ? (
-          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+          <p className="mt-0.5 truncate text-sm text-muted-foreground">
+            {subtitle}
+          </p>
         ) : null}
       </div>
       {trailing ? (

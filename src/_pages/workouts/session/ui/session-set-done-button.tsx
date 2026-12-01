@@ -23,10 +23,10 @@ export function SessionSetDoneButton({
     >
       <span
         className={cn(
-          "flex size-6 items-center justify-center rounded-full border-2",
+          "flex size-6 items-center justify-center rounded-full border-2 transition-[transform,background-color,border-color] duration-250 ease-[var(--ease-spring)] active:scale-85",
           done
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-muted-foreground/45",
+            ? "scale-105 border-primary bg-primary text-primary-foreground shadow-2xs"
+            : "border-border bg-card/80 hover:border-primary/50",
         )}
       >
         {done ? <Check className="size-3.5" strokeWidth={3} /> : null}

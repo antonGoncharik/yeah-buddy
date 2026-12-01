@@ -17,9 +17,9 @@ import type {
   HabitBridgeSnapshot,
 } from "@/entities/retention";
 import { ReviewCta } from "@/features/ai";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { useUndoToast } from "@/shared/ui/undo-toast-provider";
 import { WeekProgressShare } from "@/widgets/share";
-import { PlateFill } from "./plate-fill";
 import { SaveDayTemplateButton } from "./save-day-template-button";
 import { TodayDayMeals } from "./today-day-meals";
 import { TodayDayStrip } from "./today-day-strip";
@@ -303,12 +303,12 @@ export function TodayDayView({
       <ReviewCta from="today" onOpen={reviewOffer.open} />
     );
 
-  const foodBlock = (
-    <>
+  const foodBlock = dayHasItems ? (
+    <div className="flex flex-col gap-3">
       {mealsBlock}
       {mealTail}
       {showSaveTemplate ? (
-        <div className="animate-rise">
+        <div className="animate-rise pt-0.5">
           <SaveDayTemplateButton
             isTrainingDay={shownDay.is_training_day}
             busy={busy}
@@ -316,11 +316,13 @@ export function TodayDayView({
           />
         </div>
       ) : null}
-    </>
-  );
-  const scoreBlock = summaryOpen ? (
-    <div className="animate-rise flex flex-col gap-3">{daySummary}</div>
+    </div>
   ) : null;
+  const scoreBlock = (
+    <SmoothCollapse open={summaryOpen}>
+      <div className="pt-0.5">{daySummary}</div>
+    </SmoothCollapse>
+  );
 
   const todayLine =
     date === today && dayHasItems
@@ -338,35 +340,40 @@ export function TodayDayView({
       <TodayExtrasSection>{extraNodes}</TodayExtrasSection>
     );
 
+  const hasNextSession =
+    date === today && gymEnabled && effectiveTraining && !viewOnly;
+  const hasGymAsk = showEmptyStart && date === today && gymEnabled;
+
   return (
-    <div className="flex w-full flex-col gap-3">
-      <TodayDayStrip
-        training={effectiveTraining}
-        gymEnabled={gymEnabled}
-        busy={busy}
-        viewOnly={viewOnly}
-        remainingKcal={shownDay.target_kcal - fact.kcal}
-        remainingProtein={shownDay.target_protein - fact.protein}
-        summaryOpen={summaryOpen}
-        onToggleSummary={() => setSummaryOpen((open) => !open)}
-        onSwitchType={switchType}
-      />
-      {scoreBlock}
-
-      {date === today && gymEnabled && effectiveTraining && !viewOnly ? (
-        <TodayNextSession peek={peek} />
-      ) : null}
-
-      {filledMeals < 4 ? <PlateFill filled={filledMeals} /> : null}
-
-      {showEmptyStart && date === today && gymEnabled ? (
-        <TodayGymAsk
-          date={date}
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-2.5">
+        <TodayDayStrip
+          training={effectiveTraining}
+          gymEnabled={gymEnabled}
           busy={busy}
-          peek={peek}
+          viewOnly={viewOnly}
+          remainingKcal={shownDay.target_kcal - fact.kcal}
+          remainingProtein={shownDay.target_protein - fact.protein}
+          factKcal={fact.kcal}
+          targetKcal={shownDay.target_kcal}
+          factProtein={fact.protein}
+          targetProtein={shownDay.target_protein}
+          filledMeals={filledMeals}
+          summaryOpen={summaryOpen}
+          onToggleSummary={() => setSummaryOpen((open) => !open)}
           onSwitchType={switchType}
         />
-      ) : null}
+        {scoreBlock}
+        {hasNextSession ? <TodayNextSession peek={peek} /> : null}
+        {hasGymAsk ? (
+          <TodayGymAsk
+            date={date}
+            busy={busy}
+            peek={peek}
+            onSwitchType={switchType}
+          />
+        ) : null}
+      </div>
 
       {showEmptyStart ? (
         <div className="animate-rise">
@@ -383,35 +390,37 @@ export function TodayDayView({
 
       {foodBlock}
 
-      <TodayHintSlot
-        dayHasItems={dayHasItems}
-        topNudge={topNudge}
-        habitSnapshot={habitSnapshot}
-        onOpenYesterday={onOpenYesterday}
-        date={date}
-        today={today}
-        viewOnly={viewOnly}
-        energyGoal={energyGoal}
-        energyGoalHint={energyGoalHint}
-        energyGoalBusy={energyGoalBusy}
-        onApplyEnergyGoal={onApplyEnergyGoal}
-        onDismissEnergyGoal={onDismissEnergyGoal}
-      />
+      <div className="flex flex-col gap-3">
+        <TodayHintSlot
+          dayHasItems={dayHasItems}
+          topNudge={topNudge}
+          habitSnapshot={habitSnapshot}
+          onOpenYesterday={onOpenYesterday}
+          date={date}
+          today={today}
+          viewOnly={viewOnly}
+          energyGoal={energyGoal}
+          energyGoalHint={energyGoalHint}
+          energyGoalBusy={energyGoalBusy}
+          onApplyEnergyGoal={onApplyEnergyGoal}
+          onDismissEnergyGoal={onDismissEnergyGoal}
+        />
 
-      {closeTheDay}
+        {closeTheDay}
 
-      {todayLine ? (
-        <p className="text-sm leading-snug text-muted-foreground">
-          {todayLine}
-        </p>
-      ) : null}
+        {todayLine ? (
+          <p className="px-0.5 text-sm leading-snug text-muted-foreground">
+            {todayLine}
+          </p>
+        ) : null}
+      </div>
 
-      <TodayDiaryLinks />
-
-      {todayExtras}
-
-      {!dayHasItems ? weekShare : null}
-      {!dayHasItems ? reviewBlock : null}
+      <div className="flex flex-col gap-3 pt-0.5">
+        <TodayDiaryLinks />
+        {todayExtras}
+        {!dayHasItems ? weekShare : null}
+        {!dayHasItems ? reviewBlock : null}
+      </div>
     </div>
   );
 }

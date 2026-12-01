@@ -23,16 +23,18 @@ export function StatGrid({
         <div
           key={`${item.label}:${item.value}`}
           className={cn(
-            "rounded-2xl bg-muted/50 px-3.5 py-3",
+            "surface-inset flex flex-col justify-between rounded-2xl px-4 py-3.5",
             shown.length % 2 === 1 &&
               index === shown.length - 1 &&
               "col-span-2",
           )}
         >
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
+          <dt className="text-[11px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            {item.label}
+          </dt>
           <dd
             className={cn(
-              "mt-1 font-semibold tracking-tight tabular-nums",
+              "font-num mt-1.5 font-bold leading-tight",
               size === "lg" ? "text-2xl" : "text-xl",
               item.quiet && "text-lg font-medium text-muted-foreground",
             )}
@@ -40,7 +42,7 @@ export function StatGrid({
             {item.value}
           </dd>
           {item.detail ? (
-            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+            <p className="mt-1 text-xs leading-snug text-muted-foreground">
               {item.detail}
             </p>
           ) : null}

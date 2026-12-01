@@ -11,8 +11,8 @@ import { haptic } from "@/shared/lib/telegram";
 
 /** Selected goal tiles use filled primary — not outline / ring. */
 export const GOAL_OPTION_SELECTED_CLASS =
-  "bg-primary text-primary-foreground shadow-sm";
-export const GOAL_OPTION_UNSELECTED_CLASS = "card-surface hover:bg-muted/30";
+  "rounded-[var(--radius-2xl)] bg-primary text-primary-foreground shadow-[0_8px_22px_-8px_color-mix(in_oklch,var(--primary)_45%,transparent)]";
+export const GOAL_OPTION_UNSELECTED_CLASS = "card-surface hover:bg-muted/35";
 
 export function GoalOptionButtons({
   value,
@@ -27,7 +27,7 @@ export function GoalOptionButtons({
   const today = calendarToday();
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       {ONBOARDING_GOAL_OPTIONS.map((option) => {
         const selected = value === option.id;
         const voiced = option.id === "lose" || option.id === "gain";
@@ -38,8 +38,8 @@ export function GoalOptionButtons({
             type="button"
             aria-pressed={selected}
             className={cn(
-              "w-full rounded-2xl text-left transition-[transform,box-shadow,background-color,color] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.97] motion-reduce:transition-none",
-              compact ? "px-4 py-3" : "px-5 py-4",
+              "w-full text-left transition-[transform,box-shadow,background-color,color] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.98] motion-reduce:transition-none",
+              compact ? "px-4 py-3" : "px-4 py-4",
               selected
                 ? GOAL_OPTION_SELECTED_CLASS
                 : GOAL_OPTION_UNSELECTED_CLASS,

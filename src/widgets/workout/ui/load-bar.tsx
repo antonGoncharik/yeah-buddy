@@ -1,7 +1,7 @@
 "use client";
 
 import type { SidePlate } from "@/entities/workout";
-import { PLATE_DRAW } from "@/entities/workout";
+import { PLATE_DRAW, plateColor } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
 
 export function LoadBar({
@@ -28,17 +28,27 @@ export function LoadBar({
       aria-hidden
       viewBox={`${-reach} -11 ${reach * 2} 22`}
       className={cn(
-        "h-10 w-full text-foreground",
+        "h-11 w-full text-foreground",
         over && "animate-dumbbell-wiggle",
       )}
     >
       <rect
         x={-reach + 1.2}
-        y="-0.7"
+        y="-0.75"
         width={reach * 2 - 2.4}
-        height="1.4"
-        rx="0.7"
+        height="1.5"
+        rx="0.75"
         fill="currentColor"
+        fillOpacity="0.45"
+      />
+      <rect
+        x={-sleeve + 0.4}
+        y="-0.55"
+        width={(sleeve - 0.4) * 2}
+        height="1.1"
+        rx="0.55"
+        fill="currentColor"
+        fillOpacity="0.72"
       />
       {drawn.length === 0 ? (
         <>
@@ -82,8 +92,8 @@ function PlateRect({
       y={-plate.size.h / 2}
       width={plate.size.w}
       height={plate.size.h}
-      rx="0.55"
-      fill="currentColor"
+      rx="0.6"
+      fill={plateColor(plate.kg)}
     />
   );
 }

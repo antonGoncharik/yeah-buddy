@@ -93,24 +93,26 @@ export function PlateDraftRow({
     <div className="card-surface flex flex-col gap-3 px-4 py-4">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground">
+          <span className="inline-flex rounded-md bg-muted/80 px-2 py-0.5 text-xs font-medium text-muted-foreground">
             {item.kind === "lump" ? "Быстрая запись" : "Из базы"}
-          </p>
+          </span>
           {item.kind === "lump" && onPatchLump ? (
-            <div className="mt-1 flex flex-col gap-2">
-              <Label className="text-base">Что это</Label>
+            <div className="mt-2 flex flex-col gap-2">
+              <Label className="text-sm">Что это</Label>
               <Input
                 value={item.name}
                 placeholder="Картофель фри, шаурма…"
                 onChange={(event) => onPatchLump({ name: event.target.value })}
-                className="h-12 text-lg"
+                className="h-12 text-base"
               />
             </div>
           ) : (
-            <p className="mt-1 text-lg font-medium">{item.name}</p>
+            <p className="mt-1.5 text-lg font-semibold tracking-tight">
+              {item.name}
+            </p>
           )}
           {item.kind === "food" ? (
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="font-num mt-0.5 text-xs text-muted-foreground">
               На 100 г: Б {formatMacro(item.protein_per_100)} · Ж{" "}
               {formatMacro(item.fat_per_100)} · У{" "}
               {formatMacro(item.carbs_per_100)}
@@ -182,11 +184,12 @@ export function PlateDraftRow({
         </>
       ) : null}
 
-      <div className="flex flex-wrap gap-x-4">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="ghost"
-          className="h-12 min-h-12 self-start px-0 text-base"
+          variant="outline"
+          size="sm"
+          className="rounded-xl text-xs font-medium"
           onClick={onChangeFood}
         >
           {item.kind === "lump" ? "Это из базы" : "Другой продукт"}
@@ -195,7 +198,8 @@ export function PlateDraftRow({
           <Button
             type="button"
             variant="ghost"
-            className="h-12 min-h-12 self-start px-0 text-base"
+            size="sm"
+            className="rounded-xl text-xs font-medium text-muted-foreground"
             onClick={onToLump}
           >
             Не из базы
@@ -204,10 +208,18 @@ export function PlateDraftRow({
       </div>
 
       {item.kind === "food" && totals ? (
-        <p className="text-base tabular-nums">
-          Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} · У{" "}
-          {formatMacro(totals.carbs)} · {formatKcal(totals.kcal)} ккал
-        </p>
+        <div className="surface-inset flex items-baseline justify-between gap-2 px-3 py-2">
+          <span className="font-num text-xs font-medium text-muted-foreground">
+            Б {formatMacro(totals.protein)} · Ж {formatMacro(totals.fat)} · У{" "}
+            {formatMacro(totals.carbs)}
+          </span>
+          <span className="font-num shrink-0 text-sm font-bold">
+            {formatKcal(totals.kcal)}{" "}
+            <span className="font-sans text-xs font-medium text-muted-foreground">
+              ккал
+            </span>
+          </span>
+        </div>
       ) : null}
     </div>
   );

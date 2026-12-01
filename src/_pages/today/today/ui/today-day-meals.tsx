@@ -69,6 +69,9 @@ export function TodayDayMeals({
 }) {
   const [portion, setPortion] = useState<MealItem | null>(null);
   const [lump, setLump] = useState<MealItem | null>(null);
+  const firstEmptyMealId = viewOnly
+    ? null
+    : (visibleMeals.find((meal) => meal.items.length === 0)?.id ?? null);
 
   return (
     <>
@@ -76,6 +79,9 @@ export function TodayDayMeals({
         <MealCard
           key={meal.id}
           mealType={meal.meal_type}
+          defaultFoldedEmpty={
+            !viewOnly && meal.items.length === 0 && meal.id !== firstEmptyMealId
+          }
           items={meal.items.map((item) => ({
             id: item.id,
             name: item.name_snapshot,

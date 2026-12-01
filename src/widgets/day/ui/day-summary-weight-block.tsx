@@ -41,7 +41,7 @@ export function WeightBlock({
     <div
       className={cn(
         showDivider
-          ? "border-t border-border pt-4"
+          ? "border-t border-border/40 pt-3.5"
           : wide
             ? undefined
             : "min-w-0 max-w-[48%] text-right",
@@ -49,12 +49,14 @@ export function WeightBlock({
     >
       <div
         className={cn(
-          wide ? "grid gap-4" : "flex justify-end gap-5",
+          wide ? "grid gap-3" : "flex justify-end gap-5",
           wide && showWaist && "grid-cols-2",
         )}
       >
-        <div className={wide ? undefined : "text-right"}>
-          <p className="text-sm font-medium text-muted-foreground">Вес</p>
+        <div className={wide ? "surface-inset px-3 py-2.5" : "text-right"}>
+          <p className="text-xs font-medium tracking-tight text-muted-foreground">
+            Вес
+          </p>
           <div className="mt-1">
             <BodyWeightField
               value={bodyWeight}
@@ -66,12 +68,14 @@ export function WeightBlock({
             />
           </div>
           {weightGap ? (
-            <p className="mt-1 text-sm text-muted-foreground">{weightGap}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{weightGap}</p>
           ) : null}
         </div>
         {showWaist ? (
-          <div className={wide ? undefined : "text-right"}>
-            <p className="text-sm font-medium text-muted-foreground">Талия</p>
+          <div className={wide ? "surface-inset px-3 py-2.5" : "text-right"}>
+            <p className="text-xs font-medium tracking-tight text-muted-foreground">
+              Талия
+            </p>
             <div className="mt-1">
               <BodyWeightField
                 value={waist}
@@ -87,7 +91,7 @@ export function WeightBlock({
               />
             </div>
             {waistGap ? (
-              <p className="mt-1 text-sm text-muted-foreground">{waistGap}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{waistGap}</p>
             ) : null}
           </div>
         ) : null}

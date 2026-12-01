@@ -9,6 +9,7 @@ import {
   formatIsoDate,
   formatYearMonth,
   monthGrid,
+  readCachedDay,
   shiftYearMonth,
   WEEKDAY_LABELS,
   yearMonthFromIso,
@@ -94,6 +95,10 @@ export function TodayDatePickerSheet({
         {cells.map((cell) => {
           const selected = cell.date === date;
           const isToday = cell.date === today;
+          const cached = cell.disabled ? null : readCachedDay(cell.date);
+          const hasFood = Boolean(
+            cached?.meals.some((meal) => meal.items.length > 0),
+          );
           return (
             <button
               key={cell.date}
@@ -102,16 +107,25 @@ export function TodayDatePickerSheet({
               aria-current={selected ? "date" : undefined}
               aria-label={formatIsoDate(cell.date, "d MMMM")}
               className={cn(
-                "flex h-11 w-full items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-30",
+                "font-num relative flex h-11 w-full flex-col items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-30",
                 cell.inMonth ? "text-foreground" : "text-muted-foreground",
                 selected
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-muted",
-                isToday && !selected ? "ring-1 ring-primary/40" : null,
+                  ? "bg-primary font-bold text-primary-foreground shadow-2xs"
+                  : "hover:bg-muted/75",
+                isToday && !selected ? "ring-1.5 ring-primary/45" : null,
               )}
               onClick={() => pick(cell.date)}
             >
-              {Number(cell.date.slice(8))}
+              <span>{Number(cell.date.slice(8))}</span>
+              {hasFood ? (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mt-0.5 size-1 rounded-full",
+                    selected ? "bg-primary-foreground/85" : "bg-primary",
+                  )}
+                />
+              ) : null}
             </button>
           );
         })}

@@ -16,17 +16,20 @@ export function SessionCompletedPanelHeader({
   extraPlate: boolean;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <h2 className="select-none text-xl font-semibold" {...easyPointer}>
+    <div className="flex items-center justify-between gap-3">
+      <h2
+        className="select-none text-xl font-semibold tracking-tight"
+        {...easyPointer}
+      >
         {sessionDoneHeadline(feel)}
       </h2>
       <button
         type="button"
-        className="mt-1 text-muted-foreground"
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform active:scale-92"
         aria-label="Штанга"
         {...barbellPointer}
       >
-        <Doodle className="h-5 w-auto" viewBox={BARBELL_VIEWBOX}>
+        <Doodle className="h-4.5 w-auto" viewBox={BARBELL_VIEWBOX}>
           <BarbellMark extra={extraPlate} />
         </Doodle>
       </button>

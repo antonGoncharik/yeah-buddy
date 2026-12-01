@@ -19,7 +19,7 @@ export function WorkoutsHubScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader title="Тренировки" subtitle={todayLabel} />
 
-      <div className="flex flex-col gap-5 px-4 pb-4">
+      <div className="screen-pad-x flex flex-col gap-5 pb-4">
         {loading ? <WorkoutsHubSkeleton /> : null}
 
         {!loading && error ? (

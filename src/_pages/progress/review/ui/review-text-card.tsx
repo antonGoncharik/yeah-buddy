@@ -6,6 +6,7 @@ import { formatIsoDate } from "@/entities/day";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { FoldChevron } from "@/shared/ui/fold-chevron";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 
 export function ReviewTextCard({
   review,
@@ -24,8 +25,8 @@ export function ReviewTextCard({
   return (
     <section
       className={cn(
-        "card-surface animate-rise px-5 py-4",
-        muted && "bg-muted/40",
+        "card-surface animate-rise px-4 py-4",
+        muted ? "opacity-88" : "border-primary/20",
       )}
     >
       <button
@@ -39,7 +40,7 @@ export function ReviewTextCard({
       >
         <span className="min-w-0 flex-1">
           {label || rangeLabel ? (
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               {label}
               {label && rangeLabel ? " · " : null}
               {rangeLabel}
@@ -48,7 +49,7 @@ export function ReviewTextCard({
           <h2
             className={cn(
               "font-semibold tracking-tight",
-              muted ? "text-xl" : "text-2xl",
+              muted ? "text-lg" : "text-xl",
               (label || rangeLabel) && "mt-1",
             )}
           >
@@ -57,12 +58,12 @@ export function ReviewTextCard({
         </span>
         <FoldChevron open={open} />
       </button>
-      {open ? (
-        <div className="mt-5 flex flex-col gap-5">
-          <ul className="flex flex-col gap-4">
+      <SmoothCollapse open={open}>
+        <div className="mt-4 flex flex-col gap-4">
+          <ul className="flex flex-col gap-3.5">
             {review.observations.map((item, index) => (
               <li key={item} className="flex gap-3 text-base leading-relaxed">
-                <span className="mt-0.5 w-5 shrink-0 text-sm tabular-nums text-muted-foreground">
+                <span className="font-num mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                   {index + 1}
                 </span>
                 <span>{item}</span>
@@ -70,11 +71,11 @@ export function ReviewTextCard({
             ))}
           </ul>
           {review.watch.length > 0 ? (
-            <div className="flex flex-col gap-3 rounded-2xl bg-muted/50 px-4 py-3.5">
-              <p className="text-sm font-medium text-muted-foreground">
-                Дальше
+            <div className="surface-inset flex flex-col gap-2.5 px-4 py-3.5">
+              <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+                Фокус дальше
               </p>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-2.5">
                 {review.watch.map((item) => (
                   <li key={item} className="text-base leading-relaxed">
                     {item}
@@ -84,7 +85,7 @@ export function ReviewTextCard({
             </div>
           ) : null}
         </div>
-      ) : null}
+      </SmoothCollapse>
     </section>
   );
 }

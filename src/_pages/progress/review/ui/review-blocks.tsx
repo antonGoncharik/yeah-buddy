@@ -17,6 +17,7 @@ import {
 import { haptic } from "@/shared/lib/telegram";
 import { FoldChevron } from "@/shared/ui/fold-chevron";
 import { MeterBar } from "@/shared/ui/meter-bar";
+import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { StatGrid } from "@/shared/ui/stat-grid";
 import { ChartInsight, TrendPlot } from "@/shared/ui/trend-plot";
 
@@ -36,7 +37,7 @@ export function ReviewSection({
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="card-surface animate-rise px-5 py-4">
+    <section className="card-surface animate-rise px-4 py-4">
       <button
         type="button"
         className="flex w-full items-start gap-3 text-left"
@@ -46,11 +47,11 @@ export function ReviewSection({
           setOpen((current) => !current);
         }}
       >
-        <span className="min-w-0 flex-1 pt-1">
+        <span className="min-w-0 flex-1 pt-0.5">
           <span className="flex items-baseline justify-between gap-3">
             <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
             {value ? (
-              <span className="shrink-0 text-base font-semibold tracking-tight tabular-nums">
+              <span className="font-num shrink-0 text-base font-bold">
                 {value}
               </span>
             ) : null}
@@ -66,7 +67,9 @@ export function ReviewSection({
         </span>
         <FoldChevron open={open} />
       </button>
-      {open ? <Stack>{children}</Stack> : null}
+      <SmoothCollapse open={open}>
+        <Stack>{children}</Stack>
+      </SmoothCollapse>
     </section>
   );
 }
@@ -110,7 +113,7 @@ export function MeterLine({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <p className="font-medium">{label}</p>
-        <p className="tabular-nums text-muted-foreground">{value}</p>
+        <p className="font-num text-muted-foreground">{value}</p>
       </div>
       {ratio != null ? <MeterBar ratio={ratio} barClass={barClass} /> : null}
     </div>
@@ -151,11 +154,11 @@ export function ShareBars({ foods }: { foods: FoodShare[] }) {
         <li key={food.name} className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0">{food.name}</span>
-            <span className="shrink-0 tabular-nums text-muted-foreground">
+            <span className="font-num shrink-0 text-muted-foreground">
               {formatG(food.protein)} г
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-2 overflow-hidden rounded-full bg-muted/75">
             <div
               className="h-full rounded-full bg-[var(--macro-protein)]"
               style={{
@@ -249,6 +252,10 @@ export function ReviewSeriesChart({
             : undefined
         }
         endValue={withUnit(last.value)}
+        scrubPoints={points.map((point) => ({
+          value: withUnit(point.value),
+          sub: formatIsoDate(point.date, "d MMM"),
+        }))}
       />
     </div>
   );

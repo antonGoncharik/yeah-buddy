@@ -88,7 +88,7 @@ export function FoodPicker({
 
   const body = (
     <>
-      <div className="animate-rise flex flex-col gap-3 px-4">
+      <div className="screen-pad-x animate-rise flex flex-col gap-3">
         <FoodSearch
           value={query}
           onChange={(value) => {
@@ -137,7 +137,7 @@ export function FoodPicker({
 
       <div
         className={cn(
-          "flex flex-col px-4",
+          "screen-pad-x flex flex-col",
           search ? "gap-2" : "gap-4",
           effectiveHideSticky ? "pb-4" : listClassName,
         )}

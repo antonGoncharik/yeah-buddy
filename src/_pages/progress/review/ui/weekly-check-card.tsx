@@ -132,9 +132,9 @@ export function WeeklyCheckCard({ brief }: { brief: ReviewBrief }) {
   return (
     <div className="flex flex-col gap-3">
       {forecastLine || computed?.hint ? (
-        <section className="flex flex-col gap-2 rounded-2xl border border-border/80 bg-card px-4 py-4">
+        <section className="card-surface flex flex-col gap-2 px-4 py-3.5">
           {forecastLine ? (
-            <p className="text-sm leading-snug">{forecastLine}</p>
+            <p className="text-sm font-medium leading-snug">{forecastLine}</p>
           ) : null}
           {computed?.hint ? (
             <p className="text-sm leading-snug text-muted-foreground">

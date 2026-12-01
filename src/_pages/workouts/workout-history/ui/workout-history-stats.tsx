@@ -26,8 +26,8 @@ export function WorkoutHistoryStats({
   const gap = gymGapDays(from, to, dates);
 
   return (
-    <section className="card-surface animate-rise flex flex-col gap-4 px-5 py-5">
-      <p className="text-sm font-medium text-muted-foreground">
+    <section className="card-surface animate-rise flex flex-col gap-3.5 px-4 py-4">
+      <p className="text-xs font-medium tracking-tight text-muted-foreground">
         За {days} дней
         <span className="font-normal">
           {" "}

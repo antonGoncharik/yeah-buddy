@@ -51,6 +51,11 @@ export function ProgressChart({
           ? formatTonnage
           : formatWeight;
   const marks = phaseMarks(series, shape.dots, width, 16);
+  const values = metricValues(series, metric);
+  const scrubPoints = series.map((point, index) => ({
+    value: `${formatValue(values[index] ?? 0)}${unit ? ` ${unit}` : ""}`,
+    sub: point.label,
+  }));
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,7 +72,8 @@ export function ProgressChart({
         lastLabel={last.label}
         unit={unit}
         formatValue={formatValue}
-        values={metricValues(series, metric)}
+        values={values}
+        scrubPoints={scrubPoints}
         tonnageShape={null}
         tonnageLayout={null}
       />

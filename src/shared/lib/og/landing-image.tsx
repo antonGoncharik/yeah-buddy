@@ -10,12 +10,12 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 export const OG_ALT = `${APP_NAME} — день отдыха и день зала`;
 
-const PAPER = "#F3EEE4";
-const INK = "#2C211C";
-const MUTED = "#6E5B52";
-const CLAY = "#A34B2E";
-const CARD = "#FFF9F3";
-const LINE = "#E7D9CC";
+const PAPER = "#F4ECE3";
+const INK = "#1C1613";
+const MUTED = "#6F6259";
+const CLAY = "#CD4918";
+const CARD = "#FFFDF9";
+const LINE = "#E8DDD1";
 
 const FONT_FILES = [
   ["Manrope-Medium.ttf", 500],
@@ -62,91 +62,89 @@ export async function landingOgImage(): Promise<ImageResponse> {
     <div
       style={{
         display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
         width: "100%",
         height: "100%",
         background: PAPER,
         color: INK,
         fontFamily: "Manrope",
+        padding: "56px 64px",
       }}
     >
-      <div style={{ width: 20, height: "100%", background: CLAY }} />
-      <div
-        style={{
-          display: "flex",
-          flex: 1,
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "68px 76px 64px",
-        }}
-      >
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div
           style={{
             display: "flex",
-            fontSize: 24,
+            background: CLAY,
+            color: CARD,
+            borderRadius: 999,
+            padding: "8px 22px",
+            fontSize: 20,
             fontWeight: 700,
-            letterSpacing: 3,
-            color: CLAY,
+            letterSpacing: 1.5,
           }}
         >
-          TELEGRAM
+          В TELEGRAM
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 92,
+            fontWeight: 700,
+            letterSpacing: -3,
+            lineHeight: 1,
+          }}
+        >
+          {APP_NAME}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 20,
+            maxWidth: 920,
+            fontSize: 32,
+            fontWeight: 500,
+            lineHeight: 1.35,
+            color: MUTED,
+          }}
+        >
+          {OPEN_VIA_BOT_LEAD}
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 18 }}>
+        {OPEN_VIA_BOT_POINTS.map((chip) => (
           <div
+            key={chip.title}
             style={{
               display: "flex",
-              fontSize: 92,
-              fontWeight: 700,
-              letterSpacing: -2,
-              lineHeight: 1,
+              flexDirection: "column",
+              flex: 1,
+              border: `1.5px solid ${LINE}`,
+              borderRadius: 32,
+              background: CARD,
+              padding: "24px 28px",
             }}
           >
-            {APP_NAME}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 22,
-              maxWidth: 860,
-              fontSize: 32,
-              fontWeight: 500,
-              lineHeight: 1.35,
-              color: MUTED,
-            }}
-          >
-            {OPEN_VIA_BOT_LEAD}
-          </div>
-        </div>
-        <div style={{ display: "flex", gap: 18 }}>
-          {OPEN_VIA_BOT_POINTS.map((chip) => (
+            <div style={{ display: "flex", fontSize: 28, fontWeight: 700 }}>
+              {chip.title}
+            </div>
             <div
-              key={chip.title}
               style={{
                 display: "flex",
-                flexDirection: "column",
-                width: 300,
-                border: `1px solid ${LINE}`,
-                borderRadius: 28,
-                background: CARD,
-                padding: "22px 26px",
+                marginTop: 8,
+                fontSize: 20,
+                fontWeight: 500,
+                lineHeight: 1.35,
+                color: MUTED,
               }}
             >
-              <div style={{ display: "flex", fontSize: 30, fontWeight: 700 }}>
-                {chip.title}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  marginTop: 8,
-                  fontSize: 22,
-                  fontWeight: 500,
-                  color: MUTED,
-                }}
-              >
-                {chip.body}
-              </div>
+              {chip.body}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>,
     {

@@ -13,20 +13,27 @@ export function CycleTimeline({ steps }: { steps: CycleTimelineStep[] }) {
       {steps.map((step, index) => (
         <li key={step.key} className="flex items-center gap-1.5">
           {index > 0 ? (
-            <span className="text-muted-foreground" aria-hidden>
+            <span className="text-xs text-muted-foreground/60" aria-hidden>
               →
             </span>
           ) : null}
           <span
             className={cn(
-              "rounded-full px-3 py-1 text-sm",
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
               step.state === "current"
-                ? "bg-primary/12 font-medium text-primary"
+                ? "bg-primary/14 font-semibold text-primary ring-1 ring-inset ring-primary/25"
                 : step.state === "completed"
-                  ? "bg-muted text-muted-foreground"
-                  : "bg-muted/60 text-muted-foreground",
+                  ? "bg-muted/85 text-muted-foreground"
+                  : "bg-muted/45 text-muted-foreground/80",
             )}
           >
+            {step.state === "current" ? (
+              <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+            ) : step.state === "completed" ? (
+              <span aria-hidden className="text-[10px]">
+                ✓
+              </span>
+            ) : null}
             {step.name}
           </span>
         </li>

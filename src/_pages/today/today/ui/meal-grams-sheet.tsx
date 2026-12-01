@@ -94,6 +94,43 @@ export function MealGramsSheet({
     }
   }
 
+  const macroSplit = useMemo(() => {
+    if (!totals) {
+      return { p: 0, f: 0, c: 0 };
+    }
+    const pCal = Math.max(0, totals.protein * 4);
+    const fCal = Math.max(0, totals.fat * 9);
+    const cCal = Math.max(0, totals.carbs * 4);
+    const sum = pCal + fCal + cCal;
+    if (sum <= 0) {
+      return { p: 0, f: 0, c: 0 };
+    }
+    return {
+      p: Math.round((pCal / sum) * 100),
+      f: Math.round((fCal / sum) * 100),
+      c: Math.max(
+        0,
+        100 - Math.round((pCal / sum) * 100) - Math.round((fCal / sum) * 100),
+      ),
+    };
+  }, [totals]);
+
+  function applyScale(factor: number) {
+    const base = grams && grams > 0 ? grams : item.grams;
+    const next = Math.max(1, Math.round(base * factor));
+    haptic("tick");
+    setGramsInput(formatYieldGrams(next));
+    setError(null);
+  }
+
+  function applyDelta(delta: number) {
+    const base = grams ?? item.grams;
+    const next = Math.max(5, Math.round(base + delta));
+    haptic("tick");
+    setGramsInput(formatYieldGrams(next));
+    setError(null);
+  }
+
   return (
     <SheetFrame title={item.name_snapshot} onCancel={onClose}>
       <GramsStepperInput
@@ -104,11 +141,85 @@ export function MealGramsSheet({
         }}
         aria-invalid={error ? true : undefined}
       />
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {totals
-          ? `${formatKcal(totals.kcal)} ккал · Б ${formatMacro(totals.protein)} · Ж ${formatMacro(totals.fat)} · У ${formatMacro(totals.carbs)}`
-          : "Напиши граммы"}
-      </p>
+
+      <div className="grid grid-cols-4 gap-1.5">
+        <button
+          type="button"
+          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          onClick={() => applyScale(0.5)}
+        >
+          ×0.5
+        </button>
+        <button
+          type="button"
+          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          onClick={() => applyDelta(-25)}
+        >
+          −25 г
+        </button>
+        <button
+          type="button"
+          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          onClick={() => applyDelta(25)}
+        >
+          +25 г
+        </button>
+        <button
+          type="button"
+          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          onClick={() => applyScale(1.5)}
+        >
+          ×1.5
+        </button>
+      </div>
+
+      <div className="surface-inset flex flex-col gap-2 px-3.5 py-2.5">
+        {totals ? (
+          <>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-num text-base font-bold">
+                {formatKcal(totals.kcal)}{" "}
+                <span className="font-sans text-xs font-medium text-muted-foreground">
+                  ккал
+                </span>
+              </p>
+              <p className="font-num text-xs font-medium text-muted-foreground">
+                <span className="text-foreground">
+                  Б {formatMacro(totals.protein)}
+                </span>{" "}
+                · Ж {formatMacro(totals.fat)} · У {formatMacro(totals.carbs)}
+              </p>
+            </div>
+            {macroSplit.p + macroSplit.f + macroSplit.c > 0 ? (
+              <div
+                aria-hidden
+                className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-foreground/8"
+              >
+                {macroSplit.p > 0 ? (
+                  <span
+                    className="h-full rounded-full bg-[var(--macro-protein)] transition-[width] duration-200"
+                    style={{ width: `${macroSplit.p}%` }}
+                  />
+                ) : null}
+                {macroSplit.f > 0 ? (
+                  <span
+                    className="h-full rounded-full bg-[var(--macro-fat)] transition-[width] duration-200"
+                    style={{ width: `${macroSplit.f}%` }}
+                  />
+                ) : null}
+                {macroSplit.c > 0 ? (
+                  <span
+                    className="h-full rounded-full bg-[var(--macro-carbs)] transition-[width] duration-200"
+                    style={{ width: `${macroSplit.c}%` }}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Напиши граммы</p>
+        )}
+      </div>
       {item.food_id ? (
         <PortionHistoryChips
           foodId={item.food_id}

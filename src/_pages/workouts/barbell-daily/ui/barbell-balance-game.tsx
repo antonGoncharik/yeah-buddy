@@ -8,6 +8,7 @@ import {
   balanceHitsTarget,
   balancePlayLine,
   balanceWouldDump,
+  plateColor,
   plateLabel,
 } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
@@ -151,7 +152,7 @@ export function BarbellBalanceGame({
             key={card.id}
             type="button"
             variant={selected === card.id ? "secondary" : "outline"}
-            className="h-11 px-1.5 text-base"
+            className="font-num h-11 gap-1.5 px-1.5 text-sm font-semibold"
             disabled={won || tipped}
             aria-pressed={selected === card.id}
             onClick={() => {
@@ -159,6 +160,11 @@ export function BarbellBalanceGame({
               haptic("tick");
             }}
           >
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: plateColor(card.plate) }}
+            />
             {plateLabel(card.plate)}
           </Button>
         ))}

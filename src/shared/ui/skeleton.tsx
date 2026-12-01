@@ -10,7 +10,7 @@ export function TextBone({
   return (
     <span className={cn("relative inline-block max-w-full", className)}>
       <span className="invisible">{text}</span>
-      <span className="absolute inset-x-0 top-[0.12em] bottom-[0.08em] animate-pulse rounded-[0.2em] bg-foreground/25" />
+      <span className="absolute inset-x-0 top-[0.14em] bottom-[0.1em] animate-pulse rounded-[0.25em] bg-foreground/12" />
     </span>
   );
 }
@@ -20,7 +20,7 @@ export function IconBone({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "inline-block shrink-0 animate-pulse rounded-md bg-foreground/25",
+        "inline-block shrink-0 animate-pulse rounded-md bg-foreground/12",
         className,
       )}
     />
@@ -35,19 +35,19 @@ export function NavRowSkeleton({
   hint?: string;
 }) {
   return (
-    <div className="flex w-full items-center gap-3 py-2.5">
+    <div className="flex w-full items-center gap-3 py-3">
       <IconBone className="size-9 rounded-xl" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-lg font-medium">
+        <span className="block truncate text-base font-semibold">
           <TextBone text={title} />
         </span>
         {hint ? (
-          <span className="mt-0.5 block text-sm leading-snug">
+          <span className="mt-0.5 block text-xs leading-snug">
             <TextBone text={hint} />
           </span>
         ) : null}
       </span>
-      <IconBone className="size-5" />
+      <IconBone className="size-4.5" />
     </div>
   );
 }

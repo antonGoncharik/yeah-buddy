@@ -76,22 +76,29 @@ export function WeekDayRow({
       </MarkBadge>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-base font-medium">
+          <span className="text-base font-semibold tracking-tight capitalize">
             {formatIsoDate(slot.date, "EEEEEE, d MMMM")}
           </span>
           {typeLabel ? (
-            <span className="shrink-0 text-sm text-muted-foreground">
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">
               {slot.day?.caught_up
                 ? `${typeLabel} · ${CATCH_UP_MARK}`
                 : typeLabel}
             </span>
           ) : null}
         </span>
-        <span className="truncate text-sm">
+        <span className="truncate text-xs">
           {facts.map((item, index) => (
-            <span key={item.key}>
+            <span
+              key={item.key}
+              className={cn(
+                (item.key === "food" || item.key === "weight") && !item.muted
+                  ? "font-num"
+                  : null,
+              )}
+            >
               {index > 0 ? (
-                <span className="text-muted-foreground"> · </span>
+                <span className="font-sans text-muted-foreground"> · </span>
               ) : null}
               <span className={cn(item.muted && "text-muted-foreground")}>
                 {item.label}
@@ -102,7 +109,7 @@ export function WeekDayRow({
       </span>
       {href ? (
         <ChevronRight
-          className="size-5 shrink-0 text-muted-foreground"
+          className="size-4.5 shrink-0 text-muted-foreground/70 transition-transform duration-200 group-hover:translate-x-0.5"
           aria-hidden
         />
       ) : null}
@@ -116,7 +123,7 @@ export function WeekDayRow({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 py-3 transition-colors hover:bg-muted/40"
+      className="group flex items-center gap-3 py-3 transition-colors active:opacity-80"
     >
       {body}
     </Link>

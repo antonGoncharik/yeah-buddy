@@ -23,7 +23,7 @@ export function OnboardingModeStep({
 
   return (
     <fieldset
-      className="flex min-w-0 flex-col gap-3 border-0 p-0 m-0"
+      className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0"
       aria-label="Что ведём"
       aria-invalid={invalid || undefined}
     >
@@ -32,8 +32,8 @@ export function OnboardingModeStep({
         variant={gymEnabled === false ? "default" : "outline"}
         aria-pressed={gymEnabled === false}
         className={cn(
-          "h-auto min-h-16 w-full flex-col items-stretch gap-1.5 px-5 py-4 text-left whitespace-normal",
-          unselected && "border-border",
+          "h-auto min-h-16 w-full flex-col items-stretch gap-1.5 rounded-[var(--radius-2xl)] px-4 py-4 text-left whitespace-normal",
+          gymEnabled !== false && "card-surface hover:bg-muted/35",
           invalid && unselected && "border-destructive/50",
         )}
         onClick={() => {
@@ -41,10 +41,19 @@ export function OnboardingModeStep({
           onPick(false);
         }}
       >
-        <span className="flex items-center gap-2 text-lg font-medium">
-          <Doodle className="size-5 shrink-0" viewBox="-12 -12 24 24">
-            <CookieMark />
-          </Doodle>
+        <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <span
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-xl",
+              gymEnabled === false
+                ? "bg-primary-foreground/16 text-primary-foreground"
+                : "bg-primary/10 text-primary",
+            )}
+          >
+            <Doodle className="size-5 shrink-0" viewBox="-12 -12 24 24">
+              <CookieMark />
+            </Doodle>
+          </span>
           Только питание
         </span>
         <span
@@ -62,8 +71,8 @@ export function OnboardingModeStep({
         variant={gymEnabled === true ? "default" : "outline"}
         aria-pressed={gymEnabled === true}
         className={cn(
-          "h-auto min-h-16 w-full flex-col items-stretch gap-1.5 px-5 py-4 text-left whitespace-normal",
-          unselected && "border-border",
+          "h-auto min-h-16 w-full flex-col items-stretch gap-1.5 rounded-[var(--radius-2xl)] px-4 py-4 text-left whitespace-normal",
+          gymEnabled !== true && "card-surface hover:bg-muted/35",
           invalid && unselected && "border-destructive/50",
         )}
         onClick={() => {
@@ -71,10 +80,19 @@ export function OnboardingModeStep({
           onPick(true);
         }}
       >
-        <span className="flex items-center gap-2 text-lg font-medium">
-          <Doodle className="size-5 shrink-0" viewBox={DUMBBELL_VIEWBOX}>
-            <DumbbellMark />
-          </Doodle>
+        <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <span
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-xl",
+              gymEnabled === true
+                ? "bg-primary-foreground/16 text-primary-foreground"
+                : "bg-primary/10 text-primary",
+            )}
+          >
+            <Doodle className="size-5 shrink-0" viewBox={DUMBBELL_VIEWBOX}>
+              <DumbbellMark />
+            </Doodle>
+          </span>
           Питание и тренировки
         </span>
         <span

@@ -66,15 +66,17 @@ export function PlateScreen({
         />
       ) : null}
 
-      <div className="flex flex-col gap-4 px-4 pb-40">
+      <div className="screen-pad-x flex flex-col gap-4 pb-40">
         <OfflineCaptureHint />
         {plate.previewUrl ? (
-          // biome-ignore lint/performance/noImgElement: local object URL, not a remote asset
-          <img
-            src={plate.previewUrl}
-            alt="Фото тарелки"
-            className="max-h-80 w-full rounded-2xl bg-muted object-contain"
-          />
+          <div className="card-surface overflow-hidden p-1.5">
+            {/* biome-ignore lint/performance/noImgElement: local object URL, not a remote asset */}
+            <img
+              src={plate.previewUrl}
+              alt="Фото тарелки"
+              className="max-h-80 w-full rounded-[1.125rem] bg-muted/50 object-contain"
+            />
+          </div>
         ) : null}
 
         <PlateStatusCopy

@@ -22,7 +22,7 @@ export function PublicBarbellScreen({ openUrl }: { openUrl: string | null }) {
     <div className="animate-rise flex w-full flex-col items-center gap-6">
       <a
         href="/"
-        className="self-start text-sm font-medium text-muted-foreground"
+        className="inline-flex self-start rounded-full bg-muted/70 px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         {BARBELL_PAGE_BACK}
       </a>
@@ -31,17 +31,19 @@ export function PublicBarbellScreen({ openUrl }: { openUrl: string | null }) {
         <MarkBadge className="size-14 rounded-2xl">
           <BarbellDoodle />
         </MarkBadge>
-        <p className="text-sm font-medium text-muted-foreground">{APP_NAME}</p>
-        <h1 className="text-3xl font-semibold tracking-tight">{card.name}</h1>
+        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          {APP_NAME}
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight">{card.name}</h1>
         <p className="text-base leading-relaxed text-muted-foreground">
           {BARBELL_PUBLIC_LEAD}
         </p>
       </header>
 
-      <ul className="card-surface w-full divide-y divide-border/70 px-5 py-1 text-left">
+      <ul className="card-surface w-full divide-y divide-border/35 px-4 py-1 text-left">
         {BARBELL_PUBLIC_POINTS.map((point) => (
           <li key={point.title} className="py-3">
-            <span className="block text-lg font-medium">{point.title}</span>
+            <span className="block text-base font-semibold">{point.title}</span>
             <span className="mt-0.5 block text-sm text-muted-foreground">
               {point.body}
             </span>
@@ -52,7 +54,10 @@ export function PublicBarbellScreen({ openUrl }: { openUrl: string | null }) {
       {openUrl ? (
         <a
           href={openUrl}
-          className={cn(buttonVariants(), "h-14 w-full text-lg")}
+          className={cn(
+            buttonVariants(),
+            "h-14 w-full rounded-2xl text-lg font-semibold",
+          )}
         >
           {BARBELL_PLAY_CTA}
         </a>

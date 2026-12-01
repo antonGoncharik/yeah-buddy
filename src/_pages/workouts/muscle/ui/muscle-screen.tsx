@@ -81,13 +81,25 @@ export function MuscleScreen() {
         backHref="/workouts"
       />
 
-      <div className="flex flex-col gap-4 px-4 pb-4">
-        <Segmented
-          value={horizon}
-          options={HORIZONS}
-          onChange={setHorizon}
-          disabled={loading}
-        />
+      <div className="screen-pad-x flex flex-col gap-5 pb-4">
+        <div className="flex flex-col gap-2">
+          <Segmented
+            value={horizon}
+            options={HORIZONS}
+            onChange={setHorizon}
+            disabled={loading}
+          />
+          {!loading && snapshot && snapshot.completed_sessions > 0 ? (
+            <Segmented
+              value={displayMode}
+              options={[
+                { id: "volume", label: "Подходы" },
+                { id: "recovery", label: "Восстановление" },
+              ]}
+              onChange={setDisplayMode}
+            />
+          ) : null}
+        </div>
 
         {loading ? <ScreenLoading /> : null}
 
@@ -110,15 +122,6 @@ export function MuscleScreen() {
 
         {!loading && snapshot && snapshot.completed_sessions > 0 ? (
           <>
-            <Segmented
-              value={displayMode}
-              options={[
-                { id: "volume", label: "Подходы" },
-                { id: "recovery", label: "Восстановление" },
-              ]}
-              onChange={setDisplayMode}
-            />
-
             {snapshot.insights.length > 0 ? (
               <ul className="card-surface flex flex-col gap-2 px-4 py-3 text-sm leading-snug">
                 {snapshot.insights.map((line) => (
