@@ -82,6 +82,7 @@ export interface WorkoutSettings {
   max_increase_percent: number;
   formulas: WorkoutFormulas;
   skip_template_ids: string[];
+  training_weekdays: number[];
   updated_at: string;
 }
 

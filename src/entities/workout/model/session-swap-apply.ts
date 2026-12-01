@@ -1,7 +1,13 @@
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
+import { exerciseNameKey } from "./dedupe-exercises";
 import { listTracksByExercise } from "./exercise-tracks";
-import { listExercisesForMuscle } from "./exercises";
+import {
+  ensureNamedExercise,
+  getExercise,
+  listExercises,
+  listExercisesForMuscle,
+} from "./exercises";
 import { loadExerciseMuscleMeta } from "./muscle-load";
 import { resolveExerciseMuscleWeights } from "./muscle-resolve";
 import { MUSCLE_LABELS } from "./muscle-taxonomy";
@@ -13,25 +19,25 @@ import {
   type PlanContext,
 } from "./session-plan";
 import {
+  inferSwapEquipment,
   primaryMuscle,
   rankSwapOptions,
+  starterCandidatesForMuscle,
   swapMode,
   swapPlanLine,
 } from "./session-swap";
+import type { SessionSwapOption } from "./session-swap-options";
 import { loadSessionDetail } from "./session-work-load";
 import { getSession } from "./sessions";
 import { type PlannedSetRow, plannedSetsForSlot } from "./slot-plan";
+import { STARTER_EXERCISES, type StarterExercise } from "./starter-exercises";
 import { getTemplate } from "./templates";
 import { trackCurrentWeight } from "./track-line";
 import type { ExerciseWithMax, WorkoutKind } from "./types/core";
 import type { MuscleId } from "./types/muscles";
 import type { SessionDetail } from "./types/session";
 
-export interface SessionSwapOption {
-  exerciseId: string;
-  name: string;
-  line: string | null;
-}
+const STARTER_SWAP_PREFIX = "starter:";
 
 export async function listSessionSwaps(
   userId: string,
@@ -52,10 +58,24 @@ export async function listSessionSwaps(
     ready.detail,
     ready.target.exercise_id,
   );
+  const userOptions = await previewSwaps(userId, ready.session, ranked.options);
+  const starterOptions: SessionSwapOption[] = ranked.starters.map(
+    (starter) => ({
+      exerciseId: `${STARTER_SWAP_PREFIX}${starter.name}`,
+      name: starter.name,
+      line:
+        starter.workout_type === "static"
+          ? "3 подхода · удержание"
+          : "3×8–10 · по самочувствию",
+      equipment: inferSwapEquipment(starter.name, starter.formula_preset),
+      fromCatalog: true,
+    }),
+  );
+
   return {
     muscle: ranked.muscle,
     muscleId: ranked.muscleId,
-    options: await previewSwaps(userId, ready.session, ranked.options),
+    options: [...userOptions, ...starterOptions],
   };
 }
 
@@ -83,7 +103,31 @@ export async function swapSessionExercise(
     ready.detail,
     ready.target.exercise_id,
   );
-  const next = ranked.options.find((item) => item.id === nextExerciseId);
+
+  let next: ExerciseWithMax | null = null;
+  if (nextExerciseId.startsWith(STARTER_SWAP_PREFIX)) {
+    const starterName = nextExerciseId.slice(STARTER_SWAP_PREFIX.length);
+    const starter =
+      ranked.starters.find((item) => item.name === starterName) ??
+      STARTER_EXERCISES.find((item) => item.name === starterName) ??
+      null;
+    if (!starter) {
+      throw new Error("Это упражнение на другую мышцу.");
+    }
+    const created = await ensureNamedExercise(userId, {
+      name: starter.name,
+      short_name: starter.short_name,
+      category: starter.category,
+      workout_type: starter.workout_type,
+      unit: starter.workout_type === "static" ? "seconds" : "reps",
+      weight_step: starter.weight_step,
+      formula_preset: starter.formula_preset,
+    });
+    next = await getExercise(userId, created.id);
+  } else {
+    next = ranked.options.find((item) => item.id === nextExerciseId) ?? null;
+  }
+
   if (!next) {
     throw new Error("Это упражнение на другую мышцу.");
   }
@@ -104,6 +148,7 @@ export async function swapSessionExercise(
       null,
       sortOrder,
       ctx,
+      ready.target.superset_group ?? null,
     )) ||
     (await insertSessionExercise(
       userId,
@@ -112,6 +157,7 @@ export async function swapSessionExercise(
       adHocFeelPlan(kind),
       sortOrder,
       ctx,
+      ready.target.superset_group ?? null,
     ));
   if (!inserted) {
     throw new Error("Не получилось заменить упражнение.");
@@ -280,24 +326,44 @@ async function rankedSwaps(
       muscle: null,
       muscleId: null,
       options: [] as ExerciseWithMax[],
+      starters: [] as StarterExercise[],
     };
   }
-  const catalog = await listExercisesForMuscle(userId, muscleId);
+  const [muscleExercises, allUserExercises] = await Promise.all([
+    listExercisesForMuscle(userId, muscleId),
+    listExercises(userId, "all"),
+  ]);
   const current = detail.exercises.find(
     (item) => item.exercise_id === exerciseId,
   );
+  const userRanked = rankSwapOptions({
+    currentId: exerciseId,
+    currentType: current?.exercise.workout_type ?? session.workout_type,
+    takenIds: detail.exercises.map((item) => item.exercise_id),
+    options: muscleExercises.map((exercise) => ({
+      ...exercise,
+      workoutType: exercise.workout_type,
+    })),
+    limit: 8,
+  });
+
+  const takenNameKeys = new Set<string>(
+    allUserExercises.map((item) => exerciseNameKey(item.name)),
+  );
+  for (const row of detail.exercises) {
+    takenNameKeys.add(exerciseNameKey(row.exercise.name));
+  }
+  const starters = starterCandidatesForMuscle({
+    muscleId,
+    takenNameKeys,
+    limit: Math.max(4, 10 - userRanked.length),
+  });
+
   return {
     muscle: MUSCLE_LABELS[muscleId],
     muscleId,
-    options: rankSwapOptions({
-      currentId: exerciseId,
-      currentType: current?.exercise.workout_type ?? session.workout_type,
-      takenIds: detail.exercises.map((item) => item.exercise_id),
-      options: catalog.map((exercise) => ({
-        ...exercise,
-        workoutType: exercise.workout_type,
-      })),
-    }),
+    options: userRanked,
+    starters,
   };
 }
 
@@ -331,6 +397,8 @@ async function previewSwaps(
     exerciseId: exercise.id,
     name: exercise.short_name || exercise.name,
     line: swapPlanLine(previewSets(session.workout_type, exercise, ctx) ?? []),
+    equipment: inferSwapEquipment(exercise.name, exercise.formula_preset),
+    fromCatalog: false,
   }));
 }
 

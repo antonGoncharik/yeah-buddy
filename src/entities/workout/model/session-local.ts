@@ -142,6 +142,9 @@ export function sessionDetailFromTemplate({
       continue;
     }
 
+    const slotEntry = template.slots.find(
+      (item) => item.exercise_id === exercise.id,
+    );
     const sessionExerciseId = tempId("sex");
     const usesTrack = track != null && slotNeedsTrack(plan, phaseKey);
     planned.push({
@@ -155,6 +158,7 @@ export function sessionDetailFromTemplate({
       note: plan?.note ?? null,
       track_id: usesTrack && track ? track.id : null,
       track_step: usesTrack && track ? track.position : null,
+      superset_group: slotEntry?.superset_group ?? null,
       created_at: now,
       exercise,
       previous: null,

@@ -74,6 +74,14 @@ export const slotPlanSchema = z.object({
 export const templateSlotSchema = z.object({
   exercise_id: z.string().uuid(),
   plan: slotPlanSchema.nullable().default(null),
+  superset_group: z
+    .number()
+    .int()
+    .min(1)
+    .max(26)
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 export const trackStepsSchema = z.array(weight).min(1).max(MAX_TRACK_STEPS);
@@ -109,7 +117,8 @@ export function parseTemplateSlot(value: unknown): TemplateSlot | null {
     return null;
   }
   return {
-    ...parsed.data,
+    exercise_id: parsed.data.exercise_id,
     plan: parsed.data.plan ? collapseOrmPlan(parsed.data.plan) : null,
+    superset_group: parsed.data.superset_group ?? null,
   };
 }

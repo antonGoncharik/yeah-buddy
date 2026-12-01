@@ -15,6 +15,8 @@ import {
   normalizeSlotPlan,
   parseTemplateDetail,
   readWorkoutSettingsPayload,
+  sanitizeTemplateSlotSupersets,
+  toggleTemplateSlotSuperset,
 } from "@/entities/workout";
 import { isRecord, patchJson, postJson } from "@/shared/api";
 import {
@@ -22,10 +24,12 @@ import {
   LOAD_FAILED,
   WORKOUT_NOT_FOUND,
 } from "@/shared/lib/core";
+import { haptic } from "@/shared/lib/telegram";
 
 export interface TemplateFormSlot {
   exercise: ExerciseWithMax;
   plan: SlotPlan | null;
+  superset_group: number | null;
 }
 
 export function useTemplateForm({ templateId }: { templateId?: string }) {
@@ -90,7 +94,7 @@ export function useTemplateForm({ templateId }: { templateId?: string }) {
         setName(template.name);
         setKind(template.kind);
         setIsActive(template.is_active);
-        setSlots(template.slots);
+        setSlots(sanitizeTemplateSlotSupersets(template.slots));
       } catch {
         if (!cancelled) {
           setError(LOAD_FAILED);
@@ -111,19 +115,28 @@ export function useTemplateForm({ templateId }: { templateId?: string }) {
 
   function toggleExercise(id: string) {
     setSlots((current) =>
-      current.some((slot) => slot.exercise_id === id)
-        ? current.filter((slot) => slot.exercise_id !== id)
-        : [...current, { exercise_id: id, plan: null }],
+      sanitizeTemplateSlotSupersets(
+        current.some((slot) => slot.exercise_id === id)
+          ? current.filter((slot) => slot.exercise_id !== id)
+          : [...current, { exercise_id: id, plan: null, superset_group: null }],
+      ),
     );
   }
 
   function reorder(exerciseIds: string[]) {
     setSlots((current) =>
-      exerciseIds.flatMap((id) => {
-        const slot = current.find((item) => item.exercise_id === id);
-        return slot ? [slot] : [];
-      }),
+      sanitizeTemplateSlotSupersets(
+        exerciseIds.flatMap((id) => {
+          const slot = current.find((item) => item.exercise_id === id);
+          return slot ? [slot] : [];
+        }),
+      ),
     );
+  }
+
+  function toggleSuperset(exerciseId: string) {
+    haptic("tap");
+    setSlots((current) => toggleTemplateSlotSuperset(current, exerciseId));
   }
 
   function setSlotPlan(exerciseId: string, plan: SlotPlan | null) {
@@ -146,13 +159,15 @@ export function useTemplateForm({ templateId }: { templateId?: string }) {
     setError(null);
 
     try {
+      const cleanedSlots = sanitizeTemplateSlotSupersets(slots);
       const payload = {
         name: trimmed,
         kind,
         is_active: isActive,
-        slots: slots.map((slot) => ({
+        slots: cleanedSlots.map((slot) => ({
           exercise_id: slot.exercise_id,
           plan: normalizeSlotPlan(slot.plan),
+          superset_group: slot.superset_group ?? null,
         })),
       };
       if (templateId) {
@@ -171,7 +186,15 @@ export function useTemplateForm({ templateId }: { templateId?: string }) {
 
   const selected = slots.flatMap<TemplateFormSlot>((slot) => {
     const exercise = catalog.find((item) => item.id === slot.exercise_id);
-    return exercise ? [{ exercise, plan: slot.plan }] : [];
+    return exercise
+      ? [
+          {
+            exercise,
+            plan: slot.plan,
+            superset_group: slot.superset_group ?? null,
+          },
+        ]
+      : [];
   });
   const selectedIds = new Set(slots.map((slot) => slot.exercise_id));
   const available = catalog.filter((exercise) => !selectedIds.has(exercise.id));
@@ -191,6 +214,7 @@ export function useTemplateForm({ templateId }: { templateId?: string }) {
     cycle,
     toggleExercise,
     reorder,
+    toggleSuperset,
     setSlotPlan,
     onSubmit,
   };

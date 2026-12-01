@@ -1,7 +1,97 @@
+import { exerciseNameKey } from "./dedupe-exercises";
+import { resolveExerciseMuscleWeights } from "./muscle-resolve";
 import { MUSCLE_IDS } from "./muscle-taxonomy";
 import { formatSeconds, formatWeight } from "./numbers";
 import type { PlannedSetRow } from "./slot-plan";
+import { starterSourceExerciseId } from "./starter-catalog-map";
+import { STARTER_EXERCISES, type StarterExercise } from "./starter-exercises";
+import type { FormulaPreset } from "./types/core";
 import type { MuscleId } from "./types/muscles";
+
+export type SwapEquipmentKind =
+  | "dumbbell"
+  | "machine"
+  | "barbell"
+  | "bodyweight";
+
+export const SWAP_EQUIPMENT_LABELS: Record<SwapEquipmentKind, string> = {
+  dumbbell: "Гантели",
+  machine: "Тренажёр / блок",
+  barbell: "Штанга",
+  bodyweight: "Свой вес",
+};
+
+export function inferSwapEquipment(
+  name: string,
+  preset: FormulaPreset = "none",
+): SwapEquipmentKind {
+  if (/гантел|молотк|концентрир/i.test(name)) {
+    return "dumbbell";
+  }
+  if (/тренаж|блок|кроссовер|гак|сгибание ног|разгибание ног/i.test(name)) {
+    return "machine";
+  }
+  if (
+    /отжиман|подтягиван|брусь|планк|лодочк|без веса|ягодичный мост/i.test(name)
+  ) {
+    return "bodyweight";
+  }
+  if (
+    preset === "barbell" ||
+    /штан|присед|станов|румын|гудмонинг|скотт|французск/i.test(name)
+  ) {
+    return "barbell";
+  }
+  return preset === "cable" ? "machine" : "dumbbell";
+}
+
+export function starterCandidatesForMuscle(input: {
+  muscleId: MuscleId;
+  takenNameKeys: ReadonlySet<string>;
+  limit?: number;
+}): StarterExercise[] {
+  const limit = input.limit ?? 8;
+  const matched: StarterExercise[] = [];
+
+  for (const starter of STARTER_EXERCISES) {
+    if (input.takenNameKeys.has(exerciseNameKey(starter.name))) {
+      continue;
+    }
+    const sourceId = starterSourceExerciseId(starter.name);
+    const weights = resolveExerciseMuscleWeights({
+      exercise_id: starter.name,
+      name: starter.name,
+      source_exercise_id: sourceId,
+      body_part: null,
+      name_en: null,
+      name_ru: starter.name,
+      equipment: null,
+      target: null,
+      secondary_muscles: [],
+    });
+    if ((weights[input.muscleId] ?? 0) >= 0.5) {
+      matched.push(starter);
+    }
+  }
+
+  // Prefer non-barbell stations first when swapping a busy rack!
+  return matched
+    .sort((left, right) => {
+      const eqLeft = inferSwapEquipment(left.name, left.formula_preset);
+      const eqRight = inferSwapEquipment(right.name, right.formula_preset);
+      const rank = (eq: SwapEquipmentKind) =>
+        eq === "dumbbell"
+          ? 0
+          : eq === "machine"
+            ? 1
+            : eq === "bodyweight"
+              ? 2
+              : 3;
+      const diff = rank(eqLeft) - rank(eqRight);
+      return diff !== 0 ? diff : left.name.localeCompare(right.name, "ru");
+    })
+    .slice(0, limit);
+}
 
 const PRIMARY_MIN = 0.25;
 

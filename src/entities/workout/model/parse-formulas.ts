@@ -100,6 +100,21 @@ export function parseSkipTemplateIds(row: Record<string, unknown>): string[] {
   return parseSkipTemplateIdsFromFormulas(row.formulas);
 }
 
+export function parseTrainingWeekdays(row: Record<string, unknown>): number[] {
+  const raw = row.training_weekdays;
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const unique = new Set<number>();
+  for (const item of raw) {
+    const num = typeof item === "number" ? item : Number(item);
+    if (Number.isInteger(num) && num >= 1 && num <= 7) {
+      unique.add(num);
+    }
+  }
+  return [...unique].sort((a, b) => a - b);
+}
+
 function parseSkipTemplateIdsFromFormulas(value: unknown): string[] {
   if (!isRecord(value)) {
     return [];

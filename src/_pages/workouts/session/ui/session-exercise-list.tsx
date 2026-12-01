@@ -2,7 +2,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import type { SessionDetail, SetDraft, WorkoutSet } from "@/entities/workout";
-import { testSetId } from "@/entities/workout";
+import { supersetBadges, testSetId } from "@/entities/workout";
 import { haptic } from "@/shared/lib/telegram";
 import { SortableList } from "@/shared/ui/sortable-list";
 import { SessionExerciseListEmpty } from "./session-exercise-list-empty";
@@ -71,6 +71,7 @@ export function SessionExerciseList({
           row.sets.some((set) => set.set_type === "work" && !set.is_completed),
         )?.id ?? null)
       : null;
+  const badges = supersetBadges(detail.exercises, pairs ?? {});
 
   return (
     <section className="card-surface animate-rise">
@@ -172,6 +173,7 @@ export function SessionExerciseList({
                   : null
               }
               paired={Boolean(partner)}
+              supersetBadge={badges[item.id] ?? null}
               pairName={
                 partner
                   ? partner.exercise.short_name || partner.exercise.name

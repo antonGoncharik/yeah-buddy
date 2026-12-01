@@ -78,7 +78,7 @@ export function useSessionSwapSheet({
     setPendingId(exerciseId);
     const ok = await onSwap(sessionExerciseId, exerciseId);
     setPendingId(null);
-    if (ok && templateId) {
+    if (ok && templateId && !exerciseId.startsWith("starter:")) {
       onOfferTemplate?.({ fromExerciseId: from, exerciseId, name });
     }
     if (ok) {

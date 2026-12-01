@@ -1,3 +1,4 @@
+import type { ProjectedScheduleDay } from "../schedule";
 import type {
   Exercise,
   SessionFeel,
@@ -63,6 +64,10 @@ export interface TodayWorkoutState {
   phase_id: string | null;
   completed_sessions: number;
   last_completed_before: string | null;
+  training_weekdays: number[];
+  schedule_days: ProjectedScheduleDay[];
+  scheduled_training: boolean;
+  schedule_managed: boolean;
 }
 
 export interface SessionExercise {
@@ -77,6 +82,7 @@ export interface SessionExercise {
   note: string | null;
   track_id: string | null;
   track_step: number | null;
+  superset_group?: number | null;
   created_at: string;
 }
 

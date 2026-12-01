@@ -4,10 +4,13 @@ import type { ReactNode } from "react";
 import type { WorkoutSet } from "@/entities/workout";
 import {
   formatVisibleSetLine,
+  parseDecimal,
+  platesPerSide,
   type SetDraft,
   visibleSetRirLabel,
 } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
+import { BarSleevePreview } from "./bar-sleeve-preview";
 import { SessionSetDoneButton } from "./session-set-done-button";
 
 export function SessionSetButtons({
@@ -16,6 +19,7 @@ export function SessionSetButtons({
   showActual,
   disabled,
   tone,
+  showBarbellPlates = false,
   openIds = [],
   testSetId = null,
   onPick,
@@ -27,6 +31,7 @@ export function SessionSetButtons({
   showActual: boolean;
   disabled: boolean;
   tone: "warmup" | "work";
+  showBarbellPlates?: boolean;
   /** Sets whose editor is open; drawn as selected. */
   openIds?: string[];
   testSetId?: string | null;
@@ -50,6 +55,16 @@ export function SessionSetButtons({
       {sets.map((set, index) => {
         const open = openIds.includes(set.id);
         const completed = set.is_completed && !open;
+        const draftWeight = drafts?.[set.id]?.weight;
+        const effectiveKg =
+          (draftWeight ? parseDecimal(draftWeight) : null) ??
+          (showActual && set.actual_weight != null
+            ? set.actual_weight
+            : set.planned_weight);
+        const sidePlates =
+          showBarbellPlates && effectiveKg != null && effectiveKg > 20
+            ? platesPerSide(effectiveKg)
+            : null;
         const line = open ? (
           <>
             <span className="font-num w-5 shrink-0 text-xs font-semibold text-primary">
@@ -58,6 +73,12 @@ export function SessionSetButtons({
             <span className="font-num min-w-0 text-xl font-bold text-primary">
               {labels[index]}
             </span>
+            {sidePlates && sidePlates.length > 0 ? (
+              <BarSleevePreview
+                plates={sidePlates}
+                className="ml-auto h-5 w-auto shrink-0 text-foreground"
+              />
+            ) : null}
             {set.id === testSetId ? (
               <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 тест
@@ -81,11 +102,19 @@ export function SessionSetButtons({
                   ? completed
                     ? "min-w-0 text-lg font-semibold text-muted-foreground"
                     : "min-w-0 text-xl font-bold text-foreground"
-                  : "text-base text-muted-foreground",
+                  : completed
+                    ? "text-base text-muted-foreground/65 line-through"
+                    : "text-base font-medium text-foreground/85",
               )}
             >
               {labels[index]}
             </span>
+            {sidePlates && sidePlates.length > 0 ? (
+              <BarSleevePreview
+                plates={sidePlates}
+                className="ml-auto h-5 w-auto shrink-0 text-foreground/80"
+              />
+            ) : null}
             {set.id === testSetId ? (
               <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 тест

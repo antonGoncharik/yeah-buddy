@@ -18,6 +18,7 @@ export function TemplateExercisePicker({
   cycle,
   onReorder,
   onToggle,
+  onToggleSuperset,
   onPlanChange,
 }: {
   kind: WorkoutKind;
@@ -26,6 +27,7 @@ export function TemplateExercisePicker({
   cycle: CyclePhaseDef[];
   onReorder: (next: TemplateFormSlot[]) => void;
   onToggle: (id: string) => void;
+  onToggleSuperset: (exerciseId: string) => void;
   onPlanChange: (exerciseId: string, plan: SlotPlan | null) => void;
 }) {
   const { query, setQuery, openId, setOpenId, needle, ordered, showSearch } =
@@ -41,6 +43,7 @@ export function TemplateExercisePicker({
         onOpenIdChange={setOpenId}
         onReorder={onReorder}
         onToggle={onToggle}
+        onToggleSuperset={onToggleSuperset}
         onPlanChange={onPlanChange}
       />
       <TemplateExercisePickerAddSection

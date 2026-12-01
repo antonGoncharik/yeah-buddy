@@ -66,6 +66,9 @@ export async function ensureSessionPlan(
 
   for (let index = 0; index < template.exercises.length; index += 1) {
     const exercise = template.exercises[index];
+    const slotEntry = template.slots.find(
+      (item) => item.exercise_id === exercise.id,
+    );
     await insertSessionExercise(
       userId,
       session,
@@ -73,6 +76,7 @@ export async function ensureSessionPlan(
       slotFor(template.slots, exercise.id),
       (index + 1) * 10,
       ctx,
+      slotEntry?.superset_group ?? null,
     );
   }
 
@@ -133,6 +137,7 @@ export async function insertSessionExercise(
   plan: SlotPlan | null,
   sortOrder: number,
   ctx: PlanContext,
+  supersetGroup: number | null = null,
 ): Promise<boolean> {
   const track = ctx.trackByExercise.get(exercise.id) ?? null;
   const maxWeight = ctx.maxByExercise.get(exercise.id) ?? null;
@@ -166,6 +171,8 @@ export async function insertSessionExercise(
       note: plan?.note ?? null,
       track_id: usesTrack && track ? track.id : null,
       track_step: usesTrack && track ? track.position : null,
+      superset_group:
+        supersetGroup != null && supersetGroup > 0 ? supersetGroup : null,
     })
     .select("*")
     .single();

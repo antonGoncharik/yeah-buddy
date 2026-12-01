@@ -2,6 +2,7 @@ export { DEFAULT_TIMEZONE, localClock, resolveTimeZone } from "./clock";
 export {
   calendarDateInTimeZone,
   calendarToday,
+  FUTURE_DAY_LOOKAHEAD,
   inclusiveDayCount,
   isIsoDate,
   longestDateGap,

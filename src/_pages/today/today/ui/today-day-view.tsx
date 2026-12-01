@@ -158,7 +158,7 @@ export function TodayDayView({
   const [summaryOpen, setSummaryOpen] = useState(false);
   const reviewOffer = useReviewOffer(reviewReady);
   const peek = useTodayWorkoutPeek(
-    gymEnabled && date === today && !viewOnly,
+    gymEnabled && date >= today && !viewOnly,
     date,
   );
   useEffect(() => {
@@ -341,8 +341,12 @@ export function TodayDayView({
     );
 
   const hasNextSession =
-    date === today && gymEnabled && effectiveTraining && !viewOnly;
-  const hasGymAsk = showEmptyStart && date === today && gymEnabled;
+    date >= today && gymEnabled && effectiveTraining && !viewOnly;
+  const hasGymAsk =
+    showEmptyStart &&
+    date === today &&
+    gymEnabled &&
+    peek?.scheduleManaged !== true;
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -364,7 +368,9 @@ export function TodayDayView({
           onSwitchType={switchType}
         />
         {scoreBlock}
-        {hasNextSession ? <TodayNextSession peek={peek} /> : null}
+        {hasNextSession ? (
+          <TodayNextSession peek={peek} date={date} isFuture={date > today} />
+        ) : null}
         {hasGymAsk ? (
           <TodayGymAsk
             date={date}

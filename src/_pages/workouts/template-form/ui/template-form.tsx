@@ -32,6 +32,7 @@ export function TemplateForm({ templateId }: { templateId?: string }) {
     cycle,
     toggleExercise,
     reorder,
+    toggleSuperset,
     setSlotPlan,
     onSubmit,
   } = useTemplateForm({ templateId });
@@ -77,6 +78,7 @@ export function TemplateForm({ templateId }: { templateId?: string }) {
             cycle={cycle}
             onReorder={(next) => reorder(next.map((slot) => slot.exercise.id))}
             onToggle={toggleExercise}
+            onToggleSuperset={toggleSuperset}
             onPlanChange={setSlotPlan}
           />
 

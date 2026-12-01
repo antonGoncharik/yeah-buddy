@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import type { SessionDetail } from "@/entities/workout";
 import {
+  hasStoredSessionPairs,
+  pairsFromSupersetGroups,
   pruneSessionPairs,
   readSessionPairs,
   writeSessionPairs,
@@ -28,8 +30,14 @@ export function useSessionExercisePairs(
     }
     const ids = new Set(exercises.map((item) => item.id));
     setPairs((current) => {
-      const pruned = pruneSessionPairs(current, ids);
-      if (JSON.stringify(pruned) === JSON.stringify(current)) {
+      const base = hasStoredSessionPairs(sessionId)
+        ? current
+        : pairsFromSupersetGroups(exercises);
+      const pruned = pruneSessionPairs(base, ids);
+      if (
+        hasStoredSessionPairs(sessionId) &&
+        JSON.stringify(pruned) === JSON.stringify(current)
+      ) {
         return current;
       }
       writeSessionPairs(sessionId, pruned);

@@ -26,7 +26,7 @@ export const DAY_HISTORY_SELECT = `
 
 export async function listDayHistory(
   userId: string,
-  options: { before?: string; limit: number },
+  options: { before?: string; maxDate?: string; limit: number },
 ): Promise<{ items: DayHistoryRow[]; next_before: string | null }> {
   const limit = Math.min(Math.max(options.limit, 1), 120);
   const supabase = createSupabaseServerClient();
@@ -37,6 +37,9 @@ export async function listDayHistory(
     .order("date", { ascending: false })
     .limit(limit + 1);
 
+  if (options.maxDate && isIsoDate(options.maxDate)) {
+    query = query.lte("date", options.maxDate);
+  }
   if (options.before && isIsoDate(options.before)) {
     query = query.lt("date", options.before);
   }

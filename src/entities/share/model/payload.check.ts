@@ -245,6 +245,7 @@ const workouts = buildWorkoutsPayload(
     max_increase_percent: 5,
     formulas: DEFAULT_WORKOUT_FORMULAS,
     skip_template_ids: [],
+    training_weekdays: [],
     updated_at: "2026-01-01",
   },
   [
@@ -310,6 +311,7 @@ function buildWorkoutsPayloadFail(): string {
         max_increase_percent: 5,
         formulas: DEFAULT_WORKOUT_FORMULAS,
         skip_template_ids: [],
+        training_weekdays: [],
         updated_at: "2026-01-01",
       },
       [],

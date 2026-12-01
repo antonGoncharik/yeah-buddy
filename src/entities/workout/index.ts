@@ -302,7 +302,6 @@ export {
   viewedProgress,
   weeklyTonnage,
 } from "./model/progress-control";
-
 export type { ProgressSummaryFilter } from "./model/progress-rank";
 export {
   exercisesForProgressSummary,
@@ -348,6 +347,23 @@ export {
   writeStoredRestState,
 } from "./model/rest-timer";
 export { notifyRestTimerDone } from "./model/rest-timer-done";
+export type {
+  ProjectedScheduleDay,
+  ScheduleDaySource,
+  WorkoutScheduleOverride,
+  WorkoutScheduleState,
+} from "./model/schedule";
+export {
+  buildDateRange,
+  formatWeekdaysSummary,
+  isoWeekdayFromDate,
+  normalizeTrainingWeekdays,
+  projectWorkoutSchedule,
+  readScheduleDays,
+  readTrainingWeekdays,
+  WEEKDAY_SHORT_LABELS,
+  WORKOUT_RHYTHM_PRESETS,
+} from "./model/schedule";
 export { acquireScreenWakeLock } from "./model/screen-wake-lock";
 export {
   sessionFailAction,
@@ -379,7 +395,6 @@ export {
   workAbovePlan,
 } from "./model/session-format";
 export { peekWorkoutFormulas, prefetchGymCache } from "./model/session-local";
-
 export {
   buildMissingMaxEntries,
   formatMissingMaxEstimateLine,
@@ -389,28 +404,33 @@ export {
   sessionMuscleCells,
   sessionMuscleFigureSex,
 } from "./model/session-muscle-cells";
-
 export {
   forgetPair,
+  hasStoredSessionPairs,
+  pairsFromSupersetGroups,
   pairWith,
   pruneSessionPairs,
   readSessionPairs,
+  sanitizeTemplateSlotSupersets,
+  shouldStartRestAfterSet,
+  supersetBadges,
+  toggleTemplateSlotSuperset,
   writeSessionPairs,
 } from "./model/session-pairs";
 export { readSessionDetail } from "./model/session-payload";
 export type { PlanContext } from "./model/session-plan";
-
 export { workoutTemplateSessionLine } from "./model/session-preview";
 export { raiseMaxConfirmMessage } from "./model/session-raise";
-
 export type { PatchSetInput } from "./model/session-schema";
-export { addSessionExerciseSchema } from "./model/session-schema";
+export {
+  addSessionExerciseSchema,
+  swapSessionExerciseSchema,
+} from "./model/session-schema";
 export {
   sessionScreenContentPadding,
   sessionScreenSubtitle,
   sessionScreenTitle,
 } from "./model/session-screen-view";
-
 export type { SetDraft } from "./model/session-set-drafts";
 export {
   completeSetOverrides,
@@ -430,15 +450,14 @@ export {
   toggleSessionSet,
 } from "./model/session-set-interaction";
 export { canShortenSession, readShortResult } from "./model/session-short";
-
 export {
   isEmptyTemplateError,
   queueCreateSession,
 } from "./model/session-start";
-
+export type { SwapEquipmentKind } from "./model/session-swap";
+export { SWAP_EQUIPMENT_LABELS } from "./model/session-swap";
 export type { SessionSwapOption } from "./model/session-swap-options";
 export { readSessionSwapOptions } from "./model/session-swap-options";
-
 export {
   sessionDateUrl,
   sessionDetailCacheUrls,
@@ -446,12 +465,10 @@ export {
   sessionExerciseUrl,
   sessionSetUrl,
 } from "./model/session-urls";
-
 export { sessionsToCsv } from "./model/sessions-csv";
 export { setCountWord } from "./model/set-count-word";
 export type { ParsedSetUtterance } from "./model/set-utterance";
 export { parseSetUtterance } from "./model/set-utterance";
-
 export type { PlannedSetRow } from "./model/slot-plan";
 export {
   defaultSlotGroup,
@@ -483,7 +500,6 @@ export {
   soreMuscles,
   soreUntil,
 } from "./model/sore";
-
 export { readStoredSoreMarks, writeStoredSoreMarks } from "./model/sore-marks";
 export { soreSpotLabel } from "./model/sore-spot-label";
 export { linkStarterExercisesToCatalog } from "./model/starter-catalog-link";
@@ -493,7 +509,6 @@ export {
   activeWorkoutTemplates,
   inactiveWorkoutTemplates,
 } from "./model/template-list";
-
 export {
   maxShownForPhase,
   plannedTestMax,
@@ -562,3 +577,5 @@ export {
   PROGRESS_SESSION_WEIGHT_HINT,
 } from "./model/user-copy";
 export { plannedWarmupWeight } from "./model/warmup-from-work";
+export type { QuickWarmupStep } from "./model/warmup-ramp";
+export { buildQuickWarmupRamp, inferWarmupPreset } from "./model/warmup-ramp";

@@ -30,8 +30,10 @@ export {
   calendarToday,
   isCatchUpWindowDate,
   isDayWritable,
+  isFuturePlanDayDate,
   isIsoDate,
   isWritableDayDate,
+  latestWritableDayDate,
   nextIsoDate,
   nutritionHistoryHref,
   previousIsoDate,
@@ -40,6 +42,7 @@ export {
   todayHistoryDayHref,
   todayHomeHref,
   visibleTodayDate,
+  WRITABLE_DAY_LOOKAHEAD,
   withDateQuery,
   writeStateFromDay,
 } from "./model/dates";

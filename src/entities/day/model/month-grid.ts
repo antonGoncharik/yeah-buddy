@@ -1,4 +1,8 @@
-import { isWritableDayDate, shiftIsoDate } from "./dates";
+import {
+  isWritableDayDate,
+  latestWritableDayDate,
+  shiftIsoDate,
+} from "./dates";
 
 export const WEEKDAY_LABELS = [
   "пн",
@@ -45,23 +49,32 @@ export function shiftYearMonth(yearMonth: string, months: number): string {
     .slice(0, 7);
 }
 
-export function clampYearMonth(yearMonth: string, today: string): string {
-  const todayMonth = yearMonthFromIso(today);
-  return yearMonth > todayMonth ? todayMonth : yearMonth;
+export function clampYearMonth(
+  yearMonth: string,
+  today: string,
+  maxDate = latestWritableDayDate(today),
+): string {
+  const maxMonth = yearMonthFromIso(maxDate);
+  return yearMonth > maxMonth ? maxMonth : yearMonth;
 }
 
 export function canShiftYearMonthForward(
   yearMonth: string,
   today: string,
+  maxDate = latestWritableDayDate(today),
 ): boolean {
-  return shiftYearMonth(yearMonth, 1) <= yearMonthFromIso(today);
+  return shiftYearMonth(yearMonth, 1) <= yearMonthFromIso(maxDate);
 }
 
 export function monthGridStart(yearMonth: string): string {
   return shiftIsoDate(`${yearMonth}-01`, -mondayOffset(yearMonth));
 }
 
-export function monthGrid(yearMonth: string, today: string): MonthGridCell[] {
+export function monthGrid(
+  yearMonth: string,
+  today: string,
+  maxDate = latestWritableDayDate(today),
+): MonthGridCell[] {
   const start = monthGridStart(yearMonth);
   const [year, month] = yearMonth.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -71,7 +84,7 @@ export function monthGrid(yearMonth: string, today: string): MonthGridCell[] {
     return {
       date,
       inMonth: date.startsWith(yearMonth),
-      disabled: date > today,
+      disabled: date > maxDate,
       writable: isWritableDayDate(date, today),
     };
   });

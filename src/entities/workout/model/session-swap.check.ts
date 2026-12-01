@@ -1,6 +1,8 @@
 import {
+  inferSwapEquipment,
   primaryMuscle,
   rankSwapOptions,
+  starterCandidatesForMuscle,
   swapMode,
   swapPlanLine,
 } from "./session-swap";
@@ -126,3 +128,25 @@ assertEqual(
   "blocked",
   "every work set logged leaves nothing to swap",
 );
+
+assertEqual(
+  inferSwapEquipment("Жим гантелей лёжа", "barbell"),
+  "dumbbell",
+  "dumbbell bench classified as dumbbell",
+);
+assertEqual(
+  inferSwapEquipment("Жим от груди в тренажёре", "none"),
+  "machine",
+  "chest press machine classified as machine",
+);
+
+const chestStarters = starterCandidatesForMuscle({
+  muscleId: "chest",
+  takenNameKeys: new Set(["жим лежа"]),
+});
+if (chestStarters.length === 0) {
+  throw new Error(
+    "chest starter swaps should offer alternatives when user only has bench press",
+  );
+}
+console.log("session swap ok");

@@ -1,5 +1,6 @@
 "use client";
 
+import { Link2, Unlink2 } from "lucide-react";
 import type { SessionExerciseDetail } from "@/entities/workout";
 import { SLOT_INTENSITY_LABELS } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
@@ -11,6 +12,9 @@ export function SessionExerciseRowHeader({
   diaryCompact,
   disabled,
   templateId,
+  supersetBadge = null,
+  paired = false,
+  onPair,
   onSwap,
   onOfferTemplate,
   onRemove,
@@ -19,6 +23,9 @@ export function SessionExerciseRowHeader({
   diaryCompact: boolean;
   disabled: boolean;
   templateId: string | null;
+  supersetBadge?: string | null;
+  paired?: boolean;
+  onPair?: () => void;
   onSwap?: (sessionExerciseId: string, exerciseId: string) => Promise<boolean>;
   onOfferTemplate?: (offer: {
     fromExerciseId: string;
@@ -29,6 +36,11 @@ export function SessionExerciseRowHeader({
 }) {
   return (
     <div className="flex w-full items-center gap-2">
+      {supersetBadge ? (
+        <span className="shrink-0 rounded-md bg-primary/14 px-1.5 py-0.5 font-num text-xs font-bold text-primary tabular-nums">
+          {supersetBadge}
+        </span>
+      ) : null}
       <h3
         className={cn(
           "min-w-0 flex-1 font-semibold tracking-tight",
@@ -48,6 +60,26 @@ export function SessionExerciseRowHeader({
         >
           {SLOT_INTENSITY_LABELS[item.intensity].toLowerCase()}
         </span>
+      ) : null}
+      {onPair ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onPair}
+          aria-label={paired ? "Разъединить суперсет" : "Сцепить в суперсет"}
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-50",
+            paired
+              ? "bg-primary/12 text-primary hover:bg-primary/18"
+              : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+          )}
+        >
+          {paired ? (
+            <Unlink2 className="size-4" aria-hidden />
+          ) : (
+            <Link2 className="size-4" aria-hidden />
+          )}
+        </button>
       ) : null}
       {onSwap ? (
         <SessionSwapSheet

@@ -1,5 +1,5 @@
 export function pickNextTemplate<T extends { id: string }>(
-  templates: T[],
+  templates: readonly T[],
   skipTemplateIds: readonly string[],
   lastId: string | null,
 ): T | null {
@@ -24,7 +24,7 @@ export function pickNextTemplate<T extends { id: string }>(
 }
 
 export function templateAfter<T extends { id: string }>(
-  templates: T[],
+  templates: readonly T[],
   lastId: string | null,
 ): T | null {
   if (templates.length === 0) {

@@ -77,7 +77,19 @@ const catchUp = cells.find((cell) => cell.date === "2026-09-10");
 assertEqual(catchUp?.writable, true, "catch-up window day is writable");
 
 const future = cells.find((cell) => cell.date === "2026-09-14");
-assertEqual(future?.disabled, true, "tomorrow is disabled");
-assertEqual(future?.writable, false, "tomorrow is not writable");
+assertEqual(future?.disabled, false, "tomorrow is enabled for meal prep");
+assertEqual(future?.writable, true, "tomorrow is writable for meal prep");
+
+const beyondLookahead = cells.find((cell) => cell.date === "2026-09-21");
+assertEqual(
+  beyondLookahead?.disabled,
+  true,
+  "beyond 7-day lookahead is disabled",
+);
+assertEqual(
+  beyondLookahead?.writable,
+  false,
+  "beyond 7-day lookahead is not writable",
+);
 
 console.log("month grid ok");

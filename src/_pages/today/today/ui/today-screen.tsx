@@ -5,6 +5,7 @@ import { ru } from "date-fns/locale";
 import { useState } from "react";
 import {
   isTempId,
+  latestWritableDayDate,
   nutritionHistoryHref,
   useDiaryDensity,
 } from "@/entities/day";
@@ -104,9 +105,10 @@ export function TodayScreen({
   const titleDate = format(new Date(`${date}T00:00:00`), "d MMMM", {
     locale: ru,
   });
-  const canGoForward = date < today;
+  const canGoForward = date < latestWritableDayDate(today);
+  const isFuturePlan = date > today;
   const openingToday =
-    isToday && !viewOnly && !shownDay && !loadError && !actionError;
+    date >= today && !viewOnly && !shownDay && !loadError && !actionError;
   const showLoading = loading || !contentReady || openingToday;
 
   return (
@@ -124,9 +126,11 @@ export function TodayScreen({
             subtitle={
               viewOnly
                 ? "Только просмотр"
-                : catchUp
-                  ? CATCH_UP_TITLE
-                  : undefined
+                : isFuturePlan
+                  ? "План заранее"
+                  : catchUp
+                    ? CATCH_UP_TITLE
+                    : undefined
             }
             backHref={
               fromHistory ? nutritionHistoryHref(fromSettings) : undefined
@@ -169,6 +173,7 @@ export function TodayScreen({
         <TodayDatePickerSheet
           date={date}
           today={today}
+          gymEnabled={gymEnabled}
           onSelect={(next) => {
             setPickerOpen(false);
             if (next !== date) {

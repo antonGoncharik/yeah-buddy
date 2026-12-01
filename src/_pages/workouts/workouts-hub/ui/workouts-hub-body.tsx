@@ -11,6 +11,7 @@ import { WorkoutsHubEmpty } from "./workouts-hub-empty";
 import { WorkoutsHubNavSections } from "./workouts-hub-nav-sections";
 import { WorkoutsHubQueueCta } from "./workouts-hub-queue-cta";
 import { WorkoutsHubRecent } from "./workouts-hub-recent";
+import { WorkoutsHubScheduleBar } from "./workouts-hub-schedule-bar";
 import { WorkoutsHubSessionCard } from "./workouts-hub-session-card";
 
 export function WorkoutsHubBody({
@@ -36,6 +37,9 @@ export function WorkoutsHubBody({
     phaseCircle,
     canUnskip,
     canBackfillYesterday,
+    trainingWeekdays,
+    scheduleDays,
+    refreshSessions,
     creating,
     skipping,
     sessionAction,
@@ -50,6 +54,17 @@ export function WorkoutsHubBody({
   return (
     <>
       <PauseReturnCard />
+
+      {activeTemplates.length > 0 ? (
+        <WorkoutsHubScheduleBar
+          today={date}
+          trainingWeekdays={trainingWeekdays}
+          scheduleDays={scheduleDays}
+          activeTemplates={activeTemplates}
+          hasActiveSession={session != null}
+          onUpdated={refreshSessions}
+        />
+      ) : null}
 
       <WorkoutsHubEmpty
         exercisesCount={exercises.length}

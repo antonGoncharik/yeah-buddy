@@ -2,6 +2,9 @@ import { localClock } from "./clock";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Meal-prep and day planning lookahead window in calendar days. */
+export const FUTURE_DAY_LOOKAHEAD = 7;
+
 export function isIsoDate(value: string): boolean {
   if (!DATE_PATTERN.test(value)) {
     return false;
@@ -22,13 +25,17 @@ export function resolveStartDate(
   value: string | undefined,
   today: string,
 ): string {
-  if (value && isIsoDate(value) && value <= today) {
+  if (
+    value &&
+    isIsoDate(value) &&
+    value <= shiftIsoDate(today, FUTURE_DAY_LOOKAHEAD)
+  ) {
     return value;
   }
   return today;
 }
 
-/** Keep the day the user picked; only take a new route date, and never a future day. */
+/** Keep the day the user picked; only take a new route date within the lookahead window. */
 export function visibleTodayDate({
   current,
   today,

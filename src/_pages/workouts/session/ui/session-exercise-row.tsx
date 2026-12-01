@@ -39,6 +39,7 @@ export function SessionExerciseRow({
   onDropSet,
   testSetId = null,
   paired = false,
+  supersetBadge = null,
   pairName = null,
   onPair,
   track = null,
@@ -72,6 +73,7 @@ export function SessionExerciseRow({
   onDropSet?: (setId: string) => void;
   testSetId?: string | null;
   paired?: boolean;
+  supersetBadge?: string | null;
   pairName?: string | null;
   onPair?: () => void;
   priorPeak?: number | null;
@@ -124,7 +126,10 @@ export function SessionExerciseRow({
     return (
       <button
         type="button"
-        className="flex w-full items-center gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/35 last:border-b-0"
+        className={cn(
+          "flex w-full items-center gap-2.5 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/35 last:border-b-0",
+          pairName && "border-l-2 border-l-primary/45",
+        )}
         disabled={disabled || openId == null}
         onClick={() => {
           if (openId) {
@@ -132,6 +137,11 @@ export function SessionExerciseRow({
           }
         }}
       >
+        {supersetBadge ? (
+          <span className="shrink-0 rounded-md bg-primary/14 px-1.5 py-0.5 font-num text-[11px] font-bold text-primary tabular-nums">
+            {supersetBadge}
+          </span>
+        ) : null}
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-[0.9375rem] font-medium",
@@ -185,6 +195,9 @@ export function SessionExerciseRow({
           diaryCompact={diaryCompact}
           disabled={disabled}
           templateId={templateId}
+          supersetBadge={supersetBadge}
+          paired={paired}
+          onPair={onPair}
           onSwap={onSwap}
           onOfferTemplate={onOfferTemplate}
           onRemove={onRemove}
@@ -218,7 +231,7 @@ export function SessionExerciseRow({
                 disabled={disabled}
                 onClick={onPair}
               >
-                {paired ? "Убрать пару" : "В пару"}
+                {paired ? "Разъединить суперсет" : "В суперсет"}
               </button>
             ) : null}
           </div>

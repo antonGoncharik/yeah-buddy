@@ -185,7 +185,7 @@ export function useTodayScreen({
     if (!data.contentReady || data.loadError || viewOnly || shownDay) {
       return;
     }
-    if (date !== data.today) {
+    if (date < data.today) {
       return;
     }
     if (openedTodayRef.current === date) {
@@ -199,7 +199,10 @@ export function useTodayScreen({
     const session = parseWorkoutSession(
       isRecord(data.workoutState) ? data.workoutState.session : null,
     );
-    void createDay(session ? "training" : "rest");
+    const scheduledTraining =
+      isRecord(data.workoutState) &&
+      data.workoutState.scheduled_training === true;
+    void createDay(session || scheduledTraining ? "training" : "rest");
   }, [
     createDay,
     data.contentReady,

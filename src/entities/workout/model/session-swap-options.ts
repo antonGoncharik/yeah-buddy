@@ -1,10 +1,20 @@
+import type { SwapEquipmentKind } from "./session-swap";
 import type { MuscleId } from "./types/muscles";
 
 export type SessionSwapOption = {
   exerciseId: string;
   name: string;
   line: string | null;
+  equipment: SwapEquipmentKind;
+  fromCatalog: boolean;
 };
+
+const VALID_EQ = new Set<SwapEquipmentKind>([
+  "dumbbell",
+  "machine",
+  "barbell",
+  "bodyweight",
+]);
 
 export function readSessionSwapOptions(data: unknown): {
   muscle: string | null;
@@ -34,7 +44,22 @@ export function readSessionSwapOptions(data: unknown): {
     }
     const line =
       "line" in item && typeof item.line === "string" ? item.line : null;
-    return [{ exerciseId: item.exerciseId, name: item.name, line }];
+    const equipment =
+      "equipment" in item &&
+      typeof item.equipment === "string" &&
+      VALID_EQ.has(item.equipment as SwapEquipmentKind)
+        ? (item.equipment as SwapEquipmentKind)
+        : "dumbbell";
+    const fromCatalog = "fromCatalog" in item && item.fromCatalog === true;
+    return [
+      {
+        exerciseId: item.exerciseId,
+        name: item.name,
+        line,
+        equipment,
+        fromCatalog,
+      },
+    ];
   });
   return { muscle, muscleId, options };
 }

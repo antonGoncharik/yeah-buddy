@@ -1,6 +1,10 @@
 import { isRecord } from "@/shared/api";
 import { toNumber } from "./numbers";
-import { parseFormulas, parseSkipTemplateIds } from "./parse-formulas";
+import {
+  parseFormulas,
+  parseSkipTemplateIds,
+  parseTrainingWeekdays,
+} from "./parse-formulas";
 import type { WorkoutSettings } from "./types/core";
 
 export { formulasSchema } from "./formulas-schema";
@@ -14,6 +18,7 @@ export function mapWorkoutSettings(
     max_increase_percent: toNumber(row.max_increase_percent),
     formulas: parseFormulas(row.formulas),
     skip_template_ids: parseSkipTemplateIds(row),
+    training_weekdays: parseTrainingWeekdays(row),
     updated_at: String(row.updated_at),
   };
 }

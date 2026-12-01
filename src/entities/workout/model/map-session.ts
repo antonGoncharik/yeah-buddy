@@ -43,6 +43,7 @@ export function mapSessionExercise(
 ): SessionExercise {
   const maxWeight = toNullableNumber(row.max_weight);
   const trackStep = toNullableNumber(row.track_step);
+  const supersetGroup = toNullableNumber(row.superset_group);
   return {
     id: String(row.id),
     user_id: String(row.user_id),
@@ -54,6 +55,8 @@ export function mapSessionExercise(
     note: toNullableString(row.note),
     track_id: toNullableString(row.track_id),
     track_step: trackStep != null && trackStep >= 0 ? trackStep : null,
+    superset_group:
+      supersetGroup != null && supersetGroup > 0 ? supersetGroup : null,
     created_at: String(row.created_at),
   };
 }

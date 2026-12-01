@@ -45,6 +45,7 @@ export interface SlotPlan {
 export interface TemplateSlot {
   exercise_id: string;
   plan: SlotPlan | null;
+  superset_group?: number | null;
 }
 
 /** Working kilograms on the exercise; one current weight. */

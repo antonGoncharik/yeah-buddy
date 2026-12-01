@@ -1,4 +1,4 @@
-import { addSessionExerciseSchema } from "@/entities/workout";
+import { swapSessionExerciseSchema } from "@/entities/workout";
 import {
   listSessionSwaps,
   swapSessionExercise,
@@ -37,7 +37,7 @@ export const GET = sessionRoute(
 export const POST = sessionRoute(
   async (session, request, context: RouteContext) => {
     const { id, exerciseId } = await context.params;
-    const parsed = await parseJsonSchema(request, addSessionExerciseSchema);
+    const parsed = await parseJsonSchema(request, swapSessionExerciseSchema);
     if (!parsed.ok) {
       return parsed.response;
     }
@@ -61,6 +61,7 @@ export const POST = sessionRoute(
           400,
         ),
         whenMessage("Нельзя заменить упражнение с отмеченными подходами.", 400),
+        whenMessage("Все рабочие подходы уже отмечены.", 400),
         whenMessage("Это упражнение на другую мышцу.", 400),
         whenMessage("Не получилось заменить упражнение.", 400),
       ]);

@@ -1,4 +1,9 @@
-import { calendarToday, isIsoDate, shiftIsoDate } from "@/shared/lib/calendar";
+import {
+  calendarToday,
+  FUTURE_DAY_LOOKAHEAD,
+  isIsoDate,
+  shiftIsoDate,
+} from "@/shared/lib/calendar";
 import {
   DAY_EXISTS_REPLACE,
   MEAL_EXISTS_REPLACE,
@@ -75,6 +80,9 @@ export function isPastDayDate(date: string, today = calendarToday()): boolean {
 /** Today plus this many previous calendar days stay fully editable. */
 export const WRITABLE_DAY_LOOKBACK = 2;
 
+/** Future days open for advance meal prep. */
+export const WRITABLE_DAY_LOOKAHEAD = FUTURE_DAY_LOOKAHEAD;
+
 /** Empty days this far back can still be filled, marked as catch-up. */
 export const CATCH_UP_DAY_LOOKBACK = 7;
 
@@ -87,6 +95,10 @@ export function earliestWritableDayDate(today: string): string {
   return shiftIsoDate(today, -WRITABLE_DAY_LOOKBACK);
 }
 
+export function latestWritableDayDate(today: string): string {
+  return shiftIsoDate(today, WRITABLE_DAY_LOOKAHEAD);
+}
+
 export function earliestCatchUpDayDate(today: string): string {
   return shiftIsoDate(today, -CATCH_UP_DAY_LOOKBACK);
 }
@@ -95,9 +107,21 @@ function isDateOnOrBefore(date: string, today: string): boolean {
   return isIsoDate(date) && isIsoDate(today) && date <= today;
 }
 
+export function isFuturePlanDayDate(date: string, today: string): boolean {
+  return (
+    isIsoDate(date) &&
+    isIsoDate(today) &&
+    date > today &&
+    date <= latestWritableDayDate(today)
+  );
+}
+
 export function isHonestWritableDayDate(date: string, today: string): boolean {
   return (
-    isDateOnOrBefore(date, today) && date >= earliestWritableDayDate(today)
+    isIsoDate(date) &&
+    isIsoDate(today) &&
+    date >= earliestWritableDayDate(today) &&
+    date <= latestWritableDayDate(today)
   );
 }
 
@@ -109,9 +133,14 @@ export function isCatchUpWindowDate(date: string, today: string): boolean {
   );
 }
 
-/** Date sits in the honest window or the catch-up lookback. */
+/** Date sits in the honest window (including future lookahead) or the catch-up lookback. */
 export function isWritableDayDate(date: string, today: string): boolean {
-  return isDateOnOrBefore(date, today) && date >= earliestCatchUpDayDate(today);
+  return (
+    isIsoDate(date) &&
+    isIsoDate(today) &&
+    date >= earliestCatchUpDayDate(today) &&
+    date <= latestWritableDayDate(today)
+  );
 }
 
 export function writeStateFromDay(
@@ -177,7 +206,12 @@ export function todayHomeHref(
   date: string | null | undefined,
   today = calendarToday(),
 ): string {
-  if (!date || !isIsoDate(date) || date >= today) {
+  if (
+    !date ||
+    !isIsoDate(date) ||
+    date === today ||
+    date > latestWritableDayDate(today)
+  ) {
     return "/today";
   }
 
@@ -189,7 +223,12 @@ export function withDateQuery(
   date: string | null | undefined,
   today = calendarToday(),
 ): string {
-  if (!date || !isIsoDate(date) || date >= today) {
+  if (
+    !date ||
+    !isIsoDate(date) ||
+    date === today ||
+    date > latestWritableDayDate(today)
+  ) {
     return path;
   }
 

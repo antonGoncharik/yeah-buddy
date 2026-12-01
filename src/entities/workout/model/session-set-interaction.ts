@@ -1,6 +1,6 @@
 import { haptic } from "@/shared/lib/telegram";
 import { workSetsNeedRest } from "./rest-timer";
-import { nextFocusSetId } from "./session-pairs";
+import { nextFocusSetId, shouldStartRestAfterSet } from "./session-pairs";
 import {
   loggedSetPatch,
   plannedLogPatch,
@@ -56,18 +56,28 @@ export async function toggleSessionSet({
     try {
       const ok = await markSet(set.id, { is_completed: true, ...patch });
       if (ok && set.set_type === "work") {
+        const partnerId = pairs[sessionExerciseId] ?? null;
         const nextId = nextFocusSetId(
           exercises,
           sessionExerciseId,
           set.id,
-          pairs[sessionExerciseId] ?? null,
+          partnerId,
         );
         if (nextId) {
           focusSet(nextId);
         }
-        const restExerciseId =
-          exerciseIdForSet(exercises, nextId) ?? exerciseId;
-        startRest(restExerciseId);
+        if (
+          shouldStartRestAfterSet(
+            exercises,
+            sessionExerciseId,
+            set.id,
+            partnerId,
+          )
+        ) {
+          const restExerciseId =
+            exerciseIdForSet(exercises, nextId) ?? exerciseId;
+          startRest(restExerciseId);
+        }
       }
     } finally {
       marking.current.delete(set.id);

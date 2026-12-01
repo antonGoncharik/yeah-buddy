@@ -67,8 +67,13 @@ assertEqual(
 );
 assertEqual(
   resolveStartDate("2026-09-13", "2026-09-12"),
+  "2026-09-13",
+  "tomorrow within meal-prep lookahead stays",
+);
+assertEqual(
+  resolveStartDate("2026-09-25", "2026-09-12"),
   "2026-09-12",
-  "future date clamps to today",
+  "far future date clamps to today",
 );
 assertEqual(
   resolveStartDate(undefined, "2026-09-12"),
@@ -111,8 +116,17 @@ assertEqual(
     today: "2026-09-12",
     routeChanged: false,
   }),
+  "2026-09-13",
+  "tomorrow stays selected within lookahead",
+);
+assertEqual(
+  visibleTodayDate({
+    current: "2026-09-25",
+    today: "2026-09-12",
+    routeChanged: false,
+  }),
   "2026-09-12",
-  "calendar today clamps a future current date",
+  "calendar today clamps a date beyond lookahead",
 );
 assertEqual(
   shiftIsoDate("2026-09-12", -13),
@@ -226,7 +240,31 @@ assertEqual(
   false,
   "eight days back locked",
 );
-assertEqual(isWritableDayDate("2026-09-12", today), false, "future locked");
+assertEqual(
+  isWritableDayDate("2026-09-12", today),
+  true,
+  "tomorrow meal-prep is writable",
+);
+assertEqual(
+  isWritableDayDate("2026-09-18", today),
+  true,
+  "seven days ahead meal-prep is writable",
+);
+assertEqual(
+  isWritableDayDate("2026-09-19", today),
+  false,
+  "beyond seven days ahead locked",
+);
+assertEqual(
+  todayHomeHref("2026-09-12", today),
+  "/today?date=2026-09-12",
+  "tomorrow keeps date query",
+);
+assertEqual(
+  withDateQuery("/food/new", "2026-09-12", today),
+  "/food/new?date=2026-09-12",
+  "tomorrow keeps date on path",
+);
 assertEqual(
   isDayWritable("2026-09-08", today, null),
   true,

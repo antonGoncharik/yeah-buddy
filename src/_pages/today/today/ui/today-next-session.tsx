@@ -7,19 +7,36 @@ import type { HubSessionState } from "@/entities/workout";
 import { DumbbellDoodle } from "@/shared/ui/doodles";
 import { MarkBadge } from "@/shared/ui/mark-badge";
 
-export function TodayNextSession({ peek }: { peek: HubSessionState | null }) {
+export function TodayNextSession({
+  peek,
+  date,
+  isFuture = false,
+}: {
+  peek: HubSessionState | null;
+  date?: string;
+  isFuture?: boolean;
+}) {
+  const scheduledForDate = date
+    ? peek?.scheduleDays.find((day) => day.date === date && day.isTraining)
+    : peek?.scheduleDays.find((day) => day.isTraining && day.templateName);
   const template = peek?.nextTemplate;
-  if (!template) {
+  const title = isFuture
+    ? (scheduledForDate?.templateName ?? template?.name ?? null)
+    : (template?.name ?? null);
+  if (!title) {
     return null;
   }
 
-  const count = template.exercises.length;
+  const count = template?.exercises.length ?? 0;
   const countLabel =
-    count === 1
-      ? "1 упражнение"
-      : count >= 2 && count <= 4
-        ? `${count} упражнения`
-        : `${count} упражнений`;
+    count === 0
+      ? null
+      : count === 1
+        ? "1 упражнение"
+        : count >= 2 && count <= 4
+          ? `${count} упражнения`
+          : `${count} упражнений`;
+  const lead = isFuture ? "По плану в зале" : "Сегодня в зале";
 
   return (
     <Link
@@ -31,10 +48,10 @@ export function TodayNextSession({ peek }: { peek: HubSessionState | null }) {
       </MarkBadge>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-semibold tracking-tight">
-          {template.name}
+          {title}
         </span>
         <span className="block truncate text-xs font-medium text-muted-foreground">
-          Сегодня в зале · {countLabel}
+          {countLabel ? `${lead} · ${countLabel}` : lead}
         </span>
       </span>
       <ChevronRight

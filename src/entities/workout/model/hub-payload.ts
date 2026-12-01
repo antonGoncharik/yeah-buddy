@@ -12,6 +12,11 @@ import {
 } from "./map-rows";
 import { toNumber } from "./numbers";
 import { parseSkipTemplateIds } from "./parse-formulas";
+import {
+  type ProjectedScheduleDay,
+  readScheduleDays,
+  readTrainingWeekdays,
+} from "./schedule";
 import { parseTemplateSlot } from "./slot-plan-schema";
 import type { ExerciseWithMax } from "./types/core";
 import type {
@@ -154,6 +159,10 @@ export type HubSessionState = {
   queueLastTemplateId: string | null;
   skipTemplateIds: string[];
   canBackfillYesterday: boolean;
+  trainingWeekdays: number[];
+  scheduleDays: ProjectedScheduleDay[];
+  scheduledTraining: boolean;
+  scheduleManaged: boolean;
 };
 
 export const EMPTY_HUB_SESSION: HubSessionState = {
@@ -168,6 +177,10 @@ export const EMPTY_HUB_SESSION: HubSessionState = {
   queueLastTemplateId: null,
   skipTemplateIds: [],
   canBackfillYesterday: false,
+  trainingWeekdays: [],
+  scheduleDays: [],
+  scheduledTraining: false,
+  scheduleManaged: false,
 };
 
 export function readHubSessionState(data: unknown): HubSessionState {
@@ -183,6 +196,10 @@ export function readHubSessionState(data: unknown): HubSessionState {
     queueLastTemplateId: readQueueLastTemplateId(data),
     skipTemplateIds: readSkipTemplateIds(data),
     canBackfillYesterday: readCanBackfillYesterday(data),
+    trainingWeekdays: readTrainingWeekdays(data),
+    scheduleDays: readScheduleDays(data),
+    scheduledTraining: isRecord(data) && data.scheduled_training === true,
+    scheduleManaged: isRecord(data) && data.schedule_managed === true,
   };
 }
 

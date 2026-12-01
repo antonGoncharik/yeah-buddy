@@ -21,6 +21,7 @@ export { mapWorkoutSettings } from "./map-settings";
 export const workoutSettingsPatchSchema = z.object({
   max_increase_percent: z.number().finite().min(0).max(10).optional(),
   formulas: formulasSchema.optional(),
+  training_weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(),
 });
 
 export type WorkoutSettingsPatch = z.infer<typeof workoutSettingsPatchSchema>;
@@ -77,6 +78,10 @@ export async function saveWorkoutSettings(
 ): Promise<WorkoutSettings> {
   const current = await ensureWorkoutSettings(userId);
   const supabase = createSupabaseServerClient();
+  const normalizedWeekdays =
+    patch.training_weekdays != null
+      ? [...new Set(patch.training_weekdays)].sort((a, b) => a - b)
+      : current.training_weekdays;
   const saved = await supabase
     .from("workout_settings")
     .update({
@@ -85,6 +90,7 @@ export async function saveWorkoutSettings(
       formulas: patch.formulas
         ? fillFormulas(patch.formulas)
         : current.formulas,
+      training_weekdays: normalizedWeekdays,
     })
     .eq("user_id", userId)
     .select("*")

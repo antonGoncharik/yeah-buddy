@@ -41,6 +41,14 @@ export {
 } from "./model/macros";
 export { getMuscleSnapshot, parseMuscleHorizonDays } from "./model/muscle-load";
 export { getStrengthProgress } from "./model/progress";
+export {
+  deleteScheduleOverride,
+  listScheduleOverridesInRange,
+  loadProjectedScheduleRange,
+  postponeScheduledWorkout,
+  resolveScheduledDayPlan,
+  upsertScheduleOverride,
+} from "./model/schedule-store";
 export { loadWorkBySession } from "./model/session-log-load";
 export { sessionMaxesSchema, setSessionMaxes } from "./model/session-maxes";
 export { templateNamesById } from "./model/session-names";

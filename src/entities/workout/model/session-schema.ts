@@ -34,6 +34,10 @@ export const addSessionExerciseSchema = z.object({
   exerciseId: z.string().uuid(),
 });
 
+export const swapSessionExerciseSchema = z.object({
+  exerciseId: z.string().min(1).max(200),
+});
+
 export type PatchSetInput = z.infer<typeof patchSetSchema>;
 export type CompleteSessionInput = z.infer<typeof completeSessionSchema>;
 export type ReorderSessionExercisesInput = z.infer<

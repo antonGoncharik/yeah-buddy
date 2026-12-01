@@ -34,6 +34,10 @@ export async function replaceTemplateExercises(
       exercise_id: slot.exercise_id,
       sort_order: (index + 1) * 10,
       plan: normalizeSlotPlan(slot.plan),
+      superset_group:
+        slot.superset_group != null && slot.superset_group > 0
+          ? slot.superset_group
+          : null,
     })),
   );
 
@@ -111,10 +115,13 @@ export async function listTemplateExerciseMap(
     }
 
     const current = map.get(templateId) ?? { exercises: [], slots: [] };
+    const supersetRaw = Number(row.superset_group);
     current.exercises.push(exercise);
     current.slots.push({
       exercise_id: exercise.id,
       plan: parseSlotPlan(row.plan),
+      superset_group:
+        Number.isInteger(supersetRaw) && supersetRaw > 0 ? supersetRaw : null,
     });
     map.set(templateId, current);
   }

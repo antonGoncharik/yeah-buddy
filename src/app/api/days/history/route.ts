@@ -1,4 +1,7 @@
-import { listDayHistory } from "@/entities/day/index.server";
+import {
+  getUserCalendarToday,
+  listDayHistory,
+} from "@/entities/day/index.server";
 
 import { failRoute, jsonOk, readHistoryQuery } from "@/shared/api";
 import { sessionRoute } from "@/shared/api/index.server";
@@ -10,8 +13,10 @@ export const GET = sessionRoute(async (session, request) => {
   }
 
   try {
+    const today = await getUserCalendarToday(session.userId);
     const page = await listDayHistory(session.userId, {
       before: query.before,
+      maxDate: today,
       limit: query.limit,
     });
     return jsonOk(page);

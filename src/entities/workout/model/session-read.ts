@@ -1,9 +1,15 @@
 import { previousIsoDate } from "@/entities/day/@x/workout";
+import { shiftIsoDate, weekStartMonday } from "@/shared/lib/calendar";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 import { getCurrentMacroState } from "./macros";
 import { mapWorkoutSession } from "./map-rows";
 import { getLastTemplateId, pickNextTemplate, templateAfter } from "./rotation";
+import { buildDateRange, projectWorkoutSchedule } from "./schedule";
+import {
+  listScheduleOverridesInRange,
+  listSessionsStatusInRange,
+} from "./schedule-store";
 import {
   countCompletedSessions,
   getLastCompletedDateBefore,
@@ -74,6 +80,8 @@ export async function getTodayWorkoutState(
   userId: string,
   date: string,
 ): Promise<TodayWorkoutState> {
+  const scheduleStart = weekStartMonday(date);
+  const scheduleEnd = shiftIsoDate(scheduleStart, 27);
   // Everything that does not depend on another answer goes out at once:
   // the hub used to wait on a dozen sequential round-trips.
   const [
@@ -86,6 +94,8 @@ export async function getTodayWorkoutState(
     recent,
     completed_sessions,
     last_completed_before,
+    scheduleOverrides,
+    scheduleSessions,
   ] = await Promise.all([
     ensureWorkoutSettings(userId),
     listSessionsOnDate(userId, date),
@@ -99,6 +109,8 @@ export async function getTodayWorkoutState(
     }).then((page) => page.items),
     countCompletedSessions(userId),
     getLastCompletedDateBefore(userId, date),
+    listScheduleOverridesInRange(userId, scheduleStart, scheduleEnd),
+    listSessionsStatusInRange(userId, scheduleStart, scheduleEnd),
   ]);
 
   const gym = onDate[0] ?? null;
@@ -107,11 +119,30 @@ export async function getTodayWorkoutState(
     userId,
     macro.phase?.id ?? null,
   );
-  const nextTemplate = pickNextTemplate(
-    active,
-    settings.skip_template_ids,
-    lastTemplateId,
+  const allTemplateNames = new Map(
+    templates.map((template) => [template.id, template.name]),
   );
+  const scheduleDays = projectWorkoutSchedule({
+    dates: buildDateRange(scheduleStart, scheduleEnd),
+    today: date,
+    trainingWeekdays: settings.training_weekdays,
+    overrides: scheduleOverrides,
+    sessions: scheduleSessions,
+    activeTemplates: active,
+    allTemplateNames,
+    skipTemplateIds: settings.skip_template_ids,
+    lastCompletedTemplateId: lastTemplateId,
+  });
+  const todaySchedule = scheduleDays.find((item) => item.date === date) ?? null;
+  const pinnedTodayTemplate =
+    todaySchedule?.pinnedTemplateId != null
+      ? (templates.find(
+          (template) => template.id === todaySchedule.pinnedTemplateId,
+        ) ?? null)
+      : null;
+  const nextTemplate =
+    pinnedTodayTemplate ??
+    pickNextTemplate(active, settings.skip_template_ids, lastTemplateId);
   const followingTemplate =
     nextTemplate && active.length > 1
       ? templateAfter(active, nextTemplate.id)
@@ -119,6 +150,11 @@ export async function getTodayWorkoutState(
   const sessionTemplate = gym?.template_id
     ? (templates.find((template) => template.id === gym.template_id) ?? null)
     : null;
+  const hasExplicitTodayRule =
+    todaySchedule?.source === "override_training" ||
+    todaySchedule?.source === "override_rest" ||
+    todaySchedule?.source === "session_completed" ||
+    todaySchedule?.source === "session_planned";
 
   return {
     session: gym,
@@ -138,6 +174,11 @@ export async function getTodayWorkoutState(
     phase_id: macro.phase?.id ?? null,
     completed_sessions,
     last_completed_before,
+    training_weekdays: settings.training_weekdays,
+    schedule_days: scheduleDays,
+    scheduled_training: todaySchedule?.isTraining === true,
+    schedule_managed:
+      settings.training_weekdays.length > 0 || hasExplicitTodayRule,
   };
 }
 

@@ -89,7 +89,8 @@ export const GET = sessionRoute(async (session, request) => {
       today,
       timeZone,
     );
-    const streakStart = shiftIsoDate(date, 1 - PROTEIN_STREAK_WINDOW);
+    const statsAnchor = date > today ? today : date;
+    const streakStart = shiftIsoDate(statsAnchor, 1 - PROTEIN_STREAK_WINDOW);
     const weekStart = shiftIsoDate(today, -6);
     const viewingToday = date === today;
     const gymEnabled = gymFeaturesEnabled(settings);
@@ -114,18 +115,18 @@ export const GET = sessionRoute(async (session, request) => {
     ] = await Promise.all([
       getDayByDate(session.userId, date),
       yesterdayCopyHint(session.userId, date),
-      getLastBodyWeight(session.userId, date),
-      getLastWaist(session.userId, date),
+      getLastBodyWeight(session.userId, statsAnchor),
+      getLastWaist(session.userId, statsAnchor),
       listCopyDays(session.userId, date),
       listNamedMealHints(session.userId),
       getActiveMealTemplate(session.userId, "rest"),
       getActiveMealTemplate(session.userId, "training"),
       listBodyWeightsInRange(
         session.userId,
-        shiftIsoDate(date, 1 - STEADY_WEIGHT_DAYS),
-        date,
+        shiftIsoDate(statsAnchor, 1 - STEADY_WEIGHT_DAYS),
+        statsAnchor,
       ),
-      listDaysInRange(session.userId, streakStart, date),
+      listDaysInRange(session.userId, streakStart, statsAnchor),
       viewingToday
         ? countCompletedSessions(session.userId, {
             start: streakStart,

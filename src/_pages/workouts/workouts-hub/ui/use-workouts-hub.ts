@@ -59,6 +59,8 @@ export function useWorkoutsHub() {
     phaseCircle,
     canUnskip,
     canBackfillYesterday,
+    trainingWeekdays,
+    scheduleDays,
   } = hub;
 
   const { createOnDate, unskipLast, skipNext } = useHubSessionActions({
@@ -95,6 +97,9 @@ export function useWorkoutsHub() {
     phaseCircle,
     canUnskip,
     canBackfillYesterday,
+    trainingWeekdays,
+    scheduleDays,
+    refreshSessions,
     creating,
     skipping,
     sessionAction: hubSessionActionLabel(session),

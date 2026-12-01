@@ -1,19 +1,26 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   canShiftYearMonthForward,
   clampYearMonth,
   formatIsoDate,
   formatYearMonth,
+  latestWritableDayDate,
   monthGrid,
+  nextIsoDate,
   readCachedDay,
   shiftYearMonth,
   WEEKDAY_LABELS,
   yearMonthFromIso,
 } from "@/entities/day";
+import {
+  type ProjectedScheduleDay,
+  readScheduleDays,
+} from "@/entities/workout";
+import { cachedGet } from "@/shared/api";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -22,23 +29,48 @@ import { SheetFrame } from "@/shared/ui/sheet-frame";
 export function TodayDatePickerSheet({
   date,
   today,
+  gymEnabled = false,
   onSelect,
   onCancel,
 }: {
   date: string;
   today: string;
+  gymEnabled?: boolean;
   onSelect: (next: string) => void;
   onCancel: () => void;
 }) {
+  const maxSelectableDate = latestWritableDayDate(today);
   const [month, setMonth] = useState(() =>
-    clampYearMonth(yearMonthFromIso(date), today),
+    clampYearMonth(yearMonthFromIso(date), today, maxSelectableDate),
   );
-  const canNext = canShiftYearMonthForward(month, today);
-  const cells = monthGrid(month, today);
+  const canNext = canShiftYearMonthForward(month, today, maxSelectableDate);
+  const cells = monthGrid(month, today, maxSelectableDate);
+  const [scheduleByDate, setScheduleByDate] = useState<
+    Record<string, ProjectedScheduleDay>
+  >({});
+
+  const firstCell = cells[0]?.date;
+  const lastCell = cells.at(-1)?.date;
+
+  useEffect(() => {
+    if (!gymEnabled || !firstCell || !lastCell) {
+      return;
+    }
+    const url = `/api/workout-schedule?start=${encodeURIComponent(firstCell)}&end=${encodeURIComponent(lastCell)}`;
+    void cachedGet(url, (payload) => {
+      const days = readScheduleDays(payload);
+      const map: Record<string, ProjectedScheduleDay> = {};
+      for (const item of days) {
+        map[item.date] = item;
+      }
+      setScheduleByDate(map);
+      return true;
+    }).catch(() => null);
+  }, [firstCell, gymEnabled, lastCell]);
 
   function goMonth(delta: number) {
     const next = shiftYearMonth(month, delta);
-    if (delta > 0 && next > yearMonthFromIso(today)) {
+    if (delta > 0 && next > yearMonthFromIso(maxSelectableDate)) {
       return;
     }
     haptic("tick");
@@ -46,12 +78,14 @@ export function TodayDatePickerSheet({
   }
 
   function pick(next: string) {
-    if (next > today) {
+    if (next > maxSelectableDate) {
       return;
     }
     haptic("tap");
     onSelect(next);
   }
+
+  const tomorrow = nextIsoDate(today);
 
   return (
     <SheetFrame label="Календарь" onCancel={onCancel}>
@@ -83,7 +117,7 @@ export function TodayDatePickerSheet({
         </button>
       </div>
 
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-y-0.5">
         {WEEKDAY_LABELS.map((label) => (
           <span
             key={label}
@@ -95,10 +129,14 @@ export function TodayDatePickerSheet({
         {cells.map((cell) => {
           const selected = cell.date === date;
           const isToday = cell.date === today;
+          const isFuture = cell.date > today;
           const cached = cell.disabled ? null : readCachedDay(cell.date);
           const hasFood = Boolean(
             cached?.meals.some((meal) => meal.items.length > 0),
           );
+          const gymPlan = scheduleByDate[cell.date];
+          const hasGym = gymPlan?.isTraining === true;
+
           return (
             <button
               key={cell.date}
@@ -107,8 +145,9 @@ export function TodayDatePickerSheet({
               aria-current={selected ? "date" : undefined}
               aria-label={formatIsoDate(cell.date, "d MMMM")}
               className={cn(
-                "font-num relative flex h-11 w-full flex-col items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-30",
+                "font-num relative flex h-11 w-full flex-col items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-25",
                 cell.inMonth ? "text-foreground" : "text-muted-foreground",
+                isFuture && !selected ? "text-foreground/80" : null,
                 selected
                   ? "bg-primary font-bold text-primary-foreground shadow-2xs"
                   : "hover:bg-muted/75",
@@ -117,51 +156,72 @@ export function TodayDatePickerSheet({
               onClick={() => pick(cell.date)}
             >
               <span>{Number(cell.date.slice(8))}</span>
-              {hasFood ? (
-                <span
-                  aria-hidden
-                  className={cn(
-                    "mt-0.5 size-1 rounded-full",
-                    selected ? "bg-primary-foreground/85" : "bg-primary",
-                  )}
-                />
-              ) : null}
+              <span className="mt-0.5 flex h-2 items-center gap-1" aria-hidden>
+                {hasFood ? (
+                  <span
+                    className={cn(
+                      "size-1 rounded-full",
+                      selected ? "bg-primary-foreground/90" : "bg-primary",
+                    )}
+                  />
+                ) : null}
+                {hasGym ? (
+                  <Dumbbell
+                    className={cn(
+                      "size-2.5",
+                      selected
+                        ? "text-primary-foreground/90"
+                        : "text-primary/80",
+                    )}
+                  />
+                ) : null}
+              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-1 grid grid-cols-2 gap-2">
+      <p className="px-1 text-center text-xs text-muted-foreground">
+        Доступно планирование рациона до 7 дней вперёд
+      </p>
+
+      <div className="mt-0.5 grid grid-cols-2 gap-2">
+        {date !== today ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 text-sm"
+            onClick={() => pick(today)}
+          >
+            Сегодня
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 text-sm"
+            onClick={() => pick(tomorrow)}
+          >
+            На завтра
+          </Button>
+        )}
         <Link
           href="/today/week"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-12 text-base",
-          )}
+          className={cn(buttonVariants({ variant: "outline" }), "h-11 text-sm")}
         >
           Неделя
         </Link>
-        <Link
-          href="/today/history"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-12 text-base",
-          )}
-        >
-          История еды
-        </Link>
       </div>
 
-      {date === today ? null : (
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-1 h-12 w-full text-base"
-          onClick={() => pick(today)}
-        >
-          Сегодня
-        </Button>
-      )}
+      <Link
+        href="/today/history"
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "h-11 w-full text-sm",
+        )}
+      >
+        История еды
+      </Link>
     </SheetFrame>
   );
 }
