@@ -6,8 +6,17 @@ import { useEffect, useState } from "react";
 import { loadTelegramWebApp } from "@/shared/lib/telegram";
 import { TelegramBackButton } from "@/shared/ui/telegram-back-button";
 
+const backControlClass =
+  "flex size-11 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95";
+
 /** One back control: Telegram chrome when available, in-app chevron otherwise. */
-export function AppHeaderBack({ href }: { href: string }) {
+export function AppHeaderBack({
+  href,
+  onBack,
+}: {
+  href?: string;
+  onBack?: () => void;
+}) {
   const [telegramBack, setTelegramBack] = useState(false);
 
   useEffect(() => {
@@ -23,18 +32,30 @@ export function AppHeaderBack({ href }: { href: string }) {
     };
   }, []);
 
+  let control = null;
+  if (!telegramBack && onBack != null) {
+    control = (
+      <button
+        type="button"
+        className={backControlClass}
+        aria-label="Назад"
+        onClick={onBack}
+      >
+        <ChevronLeft className="size-6" />
+      </button>
+    );
+  } else if (!telegramBack && href != null) {
+    control = (
+      <Link href={href} className={backControlClass} aria-label="Назад">
+        <ChevronLeft className="size-6" />
+      </Link>
+    );
+  }
+
   return (
     <>
-      <TelegramBackButton href={href} />
-      {telegramBack ? null : (
-        <Link
-          href={href}
-          className="flex size-11 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95"
-          aria-label="Назад"
-        >
-          <ChevronLeft className="size-6" />
-        </Link>
-      )}
+      <TelegramBackButton href={href} onBack={onBack} />
+      {control}
     </>
   );
 }

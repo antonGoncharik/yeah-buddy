@@ -7,6 +7,7 @@ export function AppHeader({
   title,
   subtitle,
   backHref,
+  onBack,
   mark,
   trailing,
   onTitleClick,
@@ -16,6 +17,7 @@ export function AppHeader({
   title: string;
   subtitle?: string;
   backHref?: string;
+  onBack?: () => void;
   mark?: ReactNode;
   trailing?: ReactNode;
   onTitleClick?: () => void;
@@ -28,7 +30,9 @@ export function AppHeader({
     <header
       className={cn("flex w-full items-center gap-2 px-4 py-4", className)}
     >
-      {backHref ? <AppHeaderBack href={backHref} /> : null}
+      {backHref != null || onBack != null ? (
+        <AppHeaderBack href={backHref} onBack={onBack} />
+      ) : null}
       <div className="min-w-0 flex-1">
         {onTitleClick ? (
           <h1>

@@ -35,9 +35,17 @@ import {
 import { SettingsPauseSection } from "./settings-pause-section";
 import { SettingsRemindersSection } from "./settings-reminders-section";
 import { SettingsSyncFailures } from "./settings-sync-failures";
+import {
+  type SettingsPanel,
+  useSettingsPanelHistory,
+} from "./use-settings-panel-history";
 import { useSettingsScreen } from "./use-settings-screen";
 
-type SettingsPanel = "goals" | "food" | "gym" | "people" | "look" | "data";
+const PANEL_HEADER_CLASS = [
+  "sticky top-0 z-30 -mt-[var(--app-safe-top)]",
+  "border-b border-border/60 bg-background/95 backdrop-blur-md",
+  "pt-[calc(var(--app-safe-top)+1rem)]",
+].join(" ");
 
 const PANEL_TITLES: Record<SettingsPanel, string> = {
   goals: "Цели",
@@ -50,7 +58,7 @@ const PANEL_TITLES: Record<SettingsPanel, string> = {
 
 export function SettingsScreen() {
   const { theme, setTheme } = useTheme();
-  const [panel, setPanel] = useState<SettingsPanel | null>(null);
+  const { panel, openPanel, closePanel } = useSettingsPanelHistory();
   const {
     form,
     bodyWeight,
@@ -96,7 +104,11 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <AppHeader title={panel ? PANEL_TITLES[panel] : "Настройки"} />
+      <AppHeader
+        title={panel ? PANEL_TITLES[panel] : "Настройки"}
+        onBack={panel ? closePanel : undefined}
+        className={panel ? PANEL_HEADER_CLASS : undefined}
+      />
 
       <div
         className={cn(
@@ -104,16 +116,6 @@ export function SettingsScreen() {
           panel === "goals" && "pb-[var(--app-field-scroll-pad)]",
         )}
       >
-        {panel ? (
-          <button
-            type="button"
-            className="self-start text-base font-medium text-muted-foreground"
-            onClick={() => setPanel(null)}
-          >
-            Назад
-          </button>
-        ) : null}
-
         {!loading && error && !form ? (
           <ScreenError message={error} onRetry={() => void load()} />
         ) : null}
@@ -126,7 +128,7 @@ export function SettingsScreen() {
               <button
                 type="button"
                 className="card-surface animate-rise px-5 py-4 text-left"
-                onClick={() => setPanel("goals")}
+                onClick={() => openPanel("goals")}
               >
                 {goalLines.map((line) => (
                   <span key={line} className="block text-base font-medium">
@@ -141,31 +143,31 @@ export function SettingsScreen() {
                   title="Еда"
                   hint="Шаблон и свои продукты"
                   icon={<MealDayDoodle />}
-                  onClick={() => setPanel("food")}
+                  onClick={() => openPanel("food")}
                 />
                 <NavRow
                   title="Зал"
                   hint="Вкладка тренировок"
                   icon={<DumbbellDoodle />}
-                  onClick={() => setPanel("gym")}
+                  onClick={() => openPanel("gym")}
                 />
                 <NavRow
                   title="Люди"
                   hint="Тренер, пара, паки"
                   icon={<FriendsDoodle />}
-                  onClick={() => setPanel("people")}
+                  onClick={() => openPanel("people")}
                 />
                 <NavRow
                   title="Вид и бот"
                   hint="Тема и напоминания"
                   icon={<BookDoodle />}
-                  onClick={() => setPanel("look")}
+                  onClick={() => openPanel("look")}
                 />
                 <NavRow
                   title="Данные"
                   hint="Пауза, экспорт, удаление"
                   icon={<ChartDoodle />}
-                  onClick={() => setPanel("data")}
+                  onClick={() => openPanel("data")}
                 />
               </div>
             ) : null}

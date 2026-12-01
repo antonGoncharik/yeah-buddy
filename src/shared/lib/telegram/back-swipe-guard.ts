@@ -1,3 +1,8 @@
+import {
+  readSettingsPanelHistory,
+  writeSettingsPanelHistory,
+} from "@/shared/lib/navigation/settings-panel-history";
+
 export const TAB_ROOT_PATHS = ["/today", "/workouts", "/settings"] as const;
 
 export type TabRootPath = (typeof TAB_ROOT_PATHS)[number];
@@ -39,12 +44,29 @@ export function bindTelegramBackSwipeGuard(
   let state: BackSwipeGuardState = { exitArmed: false };
   let armTimer = 0;
   let pathRef = getPath();
+  let leftState: unknown = window.history.state;
 
   const disarm = () => {
     state = { exitArmed: false };
     window.clearTimeout(armTimer);
     armTimer = 0;
   };
+
+  const remember = () => {
+    leftState = window.history.state;
+  };
+  const nativePush = window.history.pushState;
+  const nativeReplace = window.history.replaceState;
+  const wrappedPush: History["pushState"] = (data, unused, url) => {
+    nativePush.call(window.history, data, unused, url);
+    remember();
+  };
+  const wrappedReplace: History["replaceState"] = (data, unused, url) => {
+    nativeReplace.call(window.history, data, unused, url);
+    remember();
+  };
+  window.history.pushState = wrappedPush;
+  window.history.replaceState = wrappedReplace;
 
   const ensureAnchor = () => {
     const path = getPath();
@@ -66,6 +88,27 @@ export function bindTelegramBackSwipeGuard(
     const fromPath = pathRef;
     const toPath = getPath();
     pathRef = toPath;
+
+    const left = leftState;
+    leftState = window.history.state;
+    if (readSettingsPanelHistory(left) != null) {
+      disarm();
+      // The panel entry sits above the tab anchor. Put the anchor back if this
+      // pop landed on the webview start, or Telegram finishes the activity
+      // and the swipe opens the chat.
+      if (isExactTabRoot(toPath)) {
+        const landed = window.history.state as Record<string, unknown> | null;
+        if (landed == null || landed.ybExitAnchor !== true) {
+          try {
+            const anchor = writeSettingsPanelHistory(landed, null);
+            window.history.pushState({ ...anchor, ybExitAnchor: true }, "");
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return;
+    }
 
     const { decision, next } = decideBackPop(state, fromPath, toPath);
     state = next;
@@ -96,6 +139,12 @@ export function bindTelegramBackSwipeGuard(
 
   return () => {
     window.removeEventListener("popstate", onPop);
+    if (window.history.pushState === wrappedPush) {
+      window.history.pushState = nativePush;
+    }
+    if (window.history.replaceState === wrappedReplace) {
+      window.history.replaceState = nativeReplace;
+    }
     disarm();
   };
 }

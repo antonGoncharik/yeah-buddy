@@ -473,6 +473,10 @@ html.dark[data-day="deload"] {
     @apply bg-background text-foreground;
     overflow-x: clip;
   }
+  html.settings-panel-open,
+  html.settings-panel-open body {
+    overscroll-behavior-x: none;
+  }
   .field-control:-webkit-autofill,
   .field-control:-webkit-autofill:hover,
   .field-control:-webkit-autofill:focus {
