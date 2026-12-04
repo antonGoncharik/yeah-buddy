@@ -1,6 +1,6 @@
 import { getUserCalendarToday } from "@/entities/day/index.server";
 
-import { listPortionChips } from "@/entities/food/index.server";
+import { listFoodPortionSummary } from "@/entities/food/index.server";
 
 import { failRoute, jsonError, jsonOk } from "@/shared/api";
 import { sessionRoute } from "@/shared/api/index.server";
@@ -14,11 +14,11 @@ export const GET = sessionRoute(
     const { id } = await context.params;
     try {
       const today = await getUserCalendarToday(session.userId);
-      const chips = await listPortionChips(session.userId, id, today);
-      if (!chips) {
+      const summary = await listFoodPortionSummary(session.userId, id, today);
+      if (!summary) {
         return jsonError("Продукт не найден.", 404);
       }
-      return jsonOk({ chips });
+      return jsonOk(summary);
     } catch (error) {
       return failRoute(error);
     }

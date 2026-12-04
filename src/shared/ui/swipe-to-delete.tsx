@@ -9,6 +9,7 @@ const REVEAL_WIDTH = 68;
 const SNAP_THRESHOLD = 38;
 const COMMIT_THRESHOLD = 132;
 const RIGHT_COMMIT_THRESHOLD = 76;
+const FLICK_VELOCITY = 0.55;
 
 const openRowListeners = new Set<(openedId: string) => void>();
 
@@ -42,6 +43,10 @@ export function SwipeToDeleteRow({
     startX: number;
     startY: number;
     baseX: number;
+    lastX: number;
+    lastTime: number;
+    currentX: number;
+    velocityX: number;
     locked: "x" | "y" | null;
     crossedLeft: boolean;
     crossedRight: boolean;
@@ -68,10 +73,15 @@ export function SwipeToDeleteRow({
     if (!touch || touch.clientX < 20) {
       return;
     }
+    const now = performance.now();
     gestureRef.current = {
       startX: touch.clientX,
       startY: touch.clientY,
       baseX: offsetX,
+      lastX: touch.clientX,
+      lastTime: now,
+      currentX: offsetX,
+      velocityX: 0,
       locked: null,
       crossedLeft: false,
       crossedRight: false,
@@ -102,6 +112,14 @@ export function SwipeToDeleteRow({
       return;
     }
 
+    event.stopPropagation();
+
+    const now = performance.now();
+    const dt = Math.max(1, now - state.lastTime);
+    state.velocityX = (touch.clientX - state.lastX) / dt;
+    state.lastX = touch.clientX;
+    state.lastTime = now;
+
     const raw = state.baseX + dx;
     let clamped: number;
     if (raw > 0) {
@@ -117,6 +135,8 @@ export function SwipeToDeleteRow({
           : raw
         : raw * 0.15;
     }
+
+    state.currentX = clamped;
 
     const pastLeft = Boolean(onDelete) && clamped <= -COMMIT_THRESHOLD;
     if (pastLeft && !state.crossedLeft) {
@@ -147,21 +167,31 @@ export function SwipeToDeleteRow({
     }
     setDragging(false);
 
-    if (onSwipeRight && offsetX >= RIGHT_COMMIT_THRESHOLD) {
+    const finalX = state.currentX;
+
+    if (
+      onSwipeRight &&
+      (finalX >= RIGHT_COMMIT_THRESHOLD ||
+        (finalX > 36 && state.velocityX >= FLICK_VELOCITY))
+    ) {
       setOffsetX(0);
       haptic("tap");
       onSwipeRight();
       return;
     }
 
-    if (onDelete && offsetX <= -COMMIT_THRESHOLD) {
+    if (onDelete && finalX <= -COMMIT_THRESHOLD) {
       setOffsetX(0);
       haptic("tap");
       onDelete();
       return;
     }
 
-    if (onDelete && offsetX <= -SNAP_THRESHOLD) {
+    if (
+      onDelete &&
+      (finalX <= -SNAP_THRESHOLD ||
+        (finalX < -20 && state.velocityX <= -FLICK_VELOCITY))
+    ) {
       if (state.baseX === 0) {
         haptic("tick");
       }

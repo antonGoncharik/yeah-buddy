@@ -135,6 +135,7 @@ export function PlateDraftRow({
             />
           </div>
           <GramChips
+            currentGrams={grams > 0 ? grams : null}
             onPick={(value) => onGramsChange(formatYieldGrams(value))}
             defaultPortionG={null}
             defaultPortionLabel={null}
@@ -177,6 +178,8 @@ export function PlateDraftRow({
           ) : null}
 
           <GramChips
+            foodId={item.foodId}
+            currentGrams={grams > 0 ? grams : null}
             onPick={(value) => onGramsChange(formatYieldGrams(value))}
             defaultPortionG={chip.grams ?? null}
             defaultPortionLabel={chip.label ?? null}

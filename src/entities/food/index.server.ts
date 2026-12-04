@@ -37,7 +37,11 @@ export {
   NamedMealNotFoundError,
   saveNamedMealFromMeal,
 } from "./model/named-meal/store";
-export { listPortionChips } from "./model/portion-log";
+export {
+  listFoodPortionSummary,
+  listPortionChips,
+  listUserFrequentGrams,
+} from "./model/portion-log";
 export { ensureInitialData } from "./model/seed";
 export {
   createFood,

@@ -60,7 +60,20 @@ export function MealLumpSheet({
   }
 
   return (
-    <SheetFrame title="Только калории" onCancel={onClose}>
+    <SheetFrame
+      title="Только калории"
+      onCancel={onClose}
+      footer={
+        <Button
+          type="button"
+          className="h-11 w-full text-base"
+          disabled={saving}
+          onClick={() => void onSave()}
+        >
+          {saving ? "Сохраняю…" : "Записать"}
+        </Button>
+      }
+    >
       <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs text-muted-foreground">Название</span>
@@ -81,37 +94,31 @@ export function MealLumpSheet({
       {error ? (
         <p className="text-xs leading-snug text-destructive">{error}</p>
       ) : null}
-      <MealMoveButtons
-        meals={meals}
-        currentMealId={item.meal_id}
-        itemId={item.id}
-        disabled={saving}
-        onMove={(mealId) => {
-          void (async () => {
-            setSaving(true);
-            setError(null);
-            try {
-              await moveMealItemToMeal({ date, item, mealId });
-              haptic("commit");
-              onClose();
-            } catch (caught) {
-              setError(
-                caught instanceof Error ? caught.message : "Не перенеслось.",
-              );
-            } finally {
-              setSaving(false);
-            }
-          })();
-        }}
-      />
-      <Button
-        type="button"
-        className="h-10 w-full text-base"
-        disabled={saving}
-        onClick={() => void onSave()}
-      >
-        {saving ? "Сохраняю…" : "Записать"}
-      </Button>
+      <div data-keyboard-hide>
+        <MealMoveButtons
+          meals={meals}
+          currentMealId={item.meal_id}
+          itemId={item.id}
+          disabled={saving}
+          onMove={(mealId) => {
+            void (async () => {
+              setSaving(true);
+              setError(null);
+              try {
+                await moveMealItemToMeal({ date, item, mealId });
+                haptic("commit");
+                onClose();
+              } catch (caught) {
+                setError(
+                  caught instanceof Error ? caught.message : "Не перенеслось.",
+                );
+              } finally {
+                setSaving(false);
+              }
+            })();
+          }}
+        />
+      </div>
     </SheetFrame>
   );
 }

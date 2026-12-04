@@ -155,16 +155,23 @@ export function MealGramsSheet({
         </Button>
       }
     >
-      <GramsStepperInput
-        size="sm"
-        inputClassName="text-xl font-bold"
-        value={gramsInput}
-        onChange={(value) => {
-          setGramsInput(value);
-          setError(null);
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void onSave();
         }}
-        aria-invalid={error ? true : undefined}
-      />
+      >
+        <GramsStepperInput
+          size="sm"
+          inputClassName="text-xl font-bold"
+          value={gramsInput}
+          onChange={(value) => {
+            setGramsInput(value);
+            setError(null);
+          }}
+          aria-invalid={error ? true : undefined}
+        />
+      </form>
 
       <div className="grid grid-cols-4 gap-1.5">
         <button
@@ -251,7 +258,12 @@ export function MealGramsSheet({
           onPick={(value) => void saveGrams(value)}
         />
       ) : null}
-      <GramChips compact onPick={(value) => void saveGrams(value)} />
+      <GramChips
+        compact
+        foodId={item.food_id}
+        currentGrams={grams}
+        onPick={(value) => void saveGrams(value)}
+      />
       {error ? (
         <p className="text-xs leading-snug text-destructive">{error}</p>
       ) : null}

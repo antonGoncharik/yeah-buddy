@@ -36,6 +36,11 @@ export {
   readStarterOnly,
 } from "./model/foods";
 export { frequentQuickAddFoods } from "./model/frequent-foods";
+export type { QuickGramOption } from "./model/frequent-grams";
+export {
+  buildQuickGramButtons,
+  rankFrequentGrams,
+} from "./model/frequent-grams";
 export type { FoodListFilterTab } from "./model/list-filters";
 export { FOOD_LIST_FILTER_TABS } from "./model/list-filters";
 export { parseFoodList } from "./model/map";

@@ -19,7 +19,7 @@ export function PromptSheet({
   const trimmed = value.trim();
 
   return (
-    <SheetFrame title={options.message} onCancel={onCancel}>
+    <SheetFrame title={options.message} autoFocusField onCancel={onCancel}>
       <Input
         autoFocus
         value={value}

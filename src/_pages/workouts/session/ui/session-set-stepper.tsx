@@ -68,6 +68,14 @@ export function SessionSetStepper({
           enterKeyHint={enterKeyHint}
           value={value}
           disabled={disabled}
+          onFocus={(event) => {
+            const target = event.currentTarget;
+            requestAnimationFrame(() => {
+              if (document.activeElement === target) {
+                target.select();
+              }
+            });
+          }}
           onChange={(event) =>
             onChange(
               inputMode === "numeric"

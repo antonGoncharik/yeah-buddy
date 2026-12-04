@@ -47,6 +47,14 @@ export function GramsStepperInput({
         value={value}
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
+        onFocus={(event) => {
+          const target = event.currentTarget;
+          requestAnimationFrame(() => {
+            if (document.activeElement === target) {
+              target.select();
+            }
+          });
+        }}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleNumericEnter}
         className={cn(

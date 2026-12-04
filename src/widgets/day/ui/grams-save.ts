@@ -24,7 +24,14 @@ import {
 import type { DayType, Food, MealItem } from "@/entities/nutrition";
 import { isMealType } from "@/entities/nutrition";
 import { queueMutate } from "@/entities/sync";
-import { patchJson, postJson } from "@/shared/api";
+import { forgetJson, patchJson, postJson } from "@/shared/api";
+
+function invalidateFrequentGrams(foodId?: string | null): void {
+  forgetJson("/api/foods/frequent-grams");
+  if (foodId) {
+    forgetJson(`/api/foods/${foodId}/portions`);
+  }
+}
 
 export async function moveMealItemToMeal({
   date,
@@ -74,6 +81,7 @@ export async function saveMealItemGrams({
   const current = readCachedDay(date);
   if (!current) {
     await patchJson(`/api/meal-items/${item.id}`, { grams });
+    invalidateFrequentGrams(item.food_id);
     return;
   }
 
@@ -88,6 +96,7 @@ export async function saveMealItemGrams({
         cacheUrls: [daysUrl(date)],
         clientIds: isTempId(item.id) ? [item.id] : undefined,
       });
+      invalidateFrequentGrams(item.food_id);
       const saved = readMealItemPayload(data);
       const latest = readCachedDay(date);
       if (saved && latest) {
@@ -120,6 +129,7 @@ export async function addMealItemGrams({
   const current = readCachedDay(date);
   if (!current) {
     await postJson(`/api/meals/${mealId}/items`, { foodId: food.id, grams });
+    invalidateFrequentGrams(food.id);
     return;
   }
 
@@ -135,6 +145,7 @@ export async function addMealItemGrams({
         cacheUrls: [daysUrl(date)],
         clientIds: [temp.id],
       });
+      invalidateFrequentGrams(food.id);
       const saved = readMealItemPayload(data);
       const latest = readCachedDay(date);
       if (saved && latest) {

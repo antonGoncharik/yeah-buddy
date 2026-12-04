@@ -10,6 +10,7 @@ export {
   isDayType,
   isMealType,
   isMealVisible,
+  QUICK_GRAMS,
   reconcileKcalWithMacros,
   roundMacros,
   sumMealItems,

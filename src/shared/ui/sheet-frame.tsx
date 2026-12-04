@@ -15,6 +15,7 @@ export function SheetFrame({
   label,
   headerAction,
   footer,
+  autoFocusField = false,
   onCancel,
   children,
 }: {
@@ -22,6 +23,7 @@ export function SheetFrame({
   label?: string;
   headerAction?: React.ReactNode;
   footer?: React.ReactNode;
+  autoFocusField?: boolean;
   onCancel: () => void;
   children: React.ReactNode;
 }) {
@@ -42,6 +44,7 @@ export function SheetFrame({
     startX: number;
     lastY: number;
     lastTime: number;
+    currentY: number;
     velocityY: number;
     ticked: boolean;
     engaged: boolean;
@@ -51,7 +54,9 @@ export function SheetFrame({
   useEffect(() => {
     const panel = panelRef.current;
     const field = panel?.querySelector<HTMLElement>(
-      "input:not([disabled]), textarea:not([disabled])",
+      autoFocusField
+        ? "input:not([disabled]), textarea:not([disabled])"
+        : "input[autofocus]:not([disabled]), textarea[autofocus]:not([disabled])",
     );
     if (field) {
       if (document.activeElement !== field) {
@@ -105,7 +110,7 @@ export function SheetFrame({
         window.clearTimeout(dismissTimerRef.current);
       }
     };
-  }, []);
+  }, [autoFocusField]);
 
   function triggerDismiss() {
     if (dismissing) {
@@ -146,12 +151,16 @@ export function SheetFrame({
       startX: event.clientX,
       lastY: event.clientY,
       lastTime: now,
+      currentY: 0,
       velocityY: 0,
       ticked: false,
       engaged: !fromBody,
       fromBody,
     };
     if (!fromBody) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
       setDragging(true);
     }
   }
@@ -176,6 +185,9 @@ export function SheetFrame({
       }
       state.engaged = true;
       state.startY = event.clientY;
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
       setDragging(true);
       return;
     }
@@ -187,6 +199,7 @@ export function SheetFrame({
     state.lastTime = now;
 
     const damped = raw < 0 ? raw * 0.16 : raw;
+    state.currentY = damped;
     if (damped >= DISMISS_DISTANCE && !state.ticked) {
       state.ticked = true;
       haptic("tick");
@@ -208,8 +221,8 @@ export function SheetFrame({
     setDragging(false);
 
     const shouldDismiss =
-      dragY >= DISMISS_DISTANCE ||
-      (dragY > 24 && state.velocityY >= DISMISS_VELOCITY);
+      state.currentY >= DISMISS_DISTANCE ||
+      (state.currentY > 24 && state.velocityY >= DISMISS_VELOCITY);
     if (shouldDismiss) {
       triggerDismiss();
       return;

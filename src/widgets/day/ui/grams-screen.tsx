@@ -216,6 +216,8 @@ export function GramsScreen({
 
       {readOnly ? null : (
         <GramChips
+          foodId={foodId}
+          currentGrams={grams.nativeGrams > 0 ? grams.nativeGrams : null}
           onPick={(value) => void grams.saveGrams(value)}
           defaultPortionG={grams.chip.grams ?? null}
           defaultPortionLabel={grams.chip.label ?? null}
