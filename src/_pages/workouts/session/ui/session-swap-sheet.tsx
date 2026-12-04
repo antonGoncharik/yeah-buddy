@@ -13,6 +13,9 @@ export function SessionSwapSheet({
   fromExerciseId,
   templateId,
   disabled,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   onSwap,
   onOfferTemplate,
 }: {
@@ -21,6 +24,9 @@ export function SessionSwapSheet({
   fromExerciseId: string;
   templateId: string | null;
   disabled: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   onSwap: (sessionExerciseId: string, exerciseId: string) => Promise<boolean>;
   onOfferTemplate?: (offer: {
     fromExerciseId: string;
@@ -28,7 +34,13 @@ export function SessionSwapSheet({
     name: string;
   }) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean) => {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
   const sheet = useSessionSwapSheet({
     open,
     sessionId,
@@ -42,20 +54,22 @@ export function SessionSwapSheet({
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-touch"
-        className="shrink-0"
-        disabled={disabled}
-        aria-label="Чем заменить"
-        onClick={() => {
-          haptic("tap");
-          setOpen(true);
-        }}
-      >
-        <ArrowLeftRight className="size-4" aria-hidden />
-      </Button>
+      {!hideTrigger ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-touch"
+          className="shrink-0"
+          disabled={disabled}
+          aria-label="Чем заменить"
+          onClick={() => {
+            haptic("tap");
+            setOpen(true);
+          }}
+        >
+          <ArrowLeftRight className="size-4" aria-hidden />
+        </Button>
+      ) : null}
       {open ? (
         <SessionSwapSheetContent
           muscle={sheet.muscle}

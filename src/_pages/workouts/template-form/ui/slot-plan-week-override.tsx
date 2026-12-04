@@ -73,7 +73,7 @@ export function WeekOverride({
 
       {open ? (
         <div className="flex flex-col gap-3">
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+          <div className="scroll-fade-x -mx-1 flex gap-1.5 px-1 pr-6 pb-0.5">
             {cycle.map((item) => (
               <Chip
                 key={item.key}

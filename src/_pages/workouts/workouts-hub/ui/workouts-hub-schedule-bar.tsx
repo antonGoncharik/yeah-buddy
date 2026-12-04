@@ -136,13 +136,7 @@ export function WorkoutsHubScheduleBar({
                       <Check className="size-2.5 stroke-[2.8]" />
                     </span>
                   ) : scheduled || plannedSession ? (
-                    info?.templateName ? (
-                      <span className="max-w-full truncate text-[9px] font-semibold leading-none text-primary">
-                        {info.templateName}
-                      </span>
-                    ) : (
-                      <Dumbbell className="size-3 text-primary" />
-                    )
+                    <Dumbbell className="size-3.5 text-primary" aria-hidden />
                   ) : (
                     <span className="size-1 rounded-full bg-border" />
                   )}

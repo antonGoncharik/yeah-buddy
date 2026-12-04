@@ -2,14 +2,15 @@
 
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   isTempId,
   latestWritableDayDate,
   nutritionHistoryHref,
   useDiaryDensity,
 } from "@/entities/day";
-import { CATCH_UP_TITLE, cn } from "@/shared/lib/core";
+import { formatKcal } from "@/entities/nutrition";
+import { CATCH_UP_TITLE, cn, useHorizontalSwipe } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { AppHeader } from "@/shared/ui/app-header";
 import { useDayMood } from "@/shared/ui/day-mood";
@@ -102,6 +103,7 @@ export function TodayScreen({
   const { density } = useDiaryDensity();
   const compact = density === "compact";
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [scrolledPastStrip, setScrolledPastStrip] = useState(false);
   const titleDate = format(new Date(`${date}T00:00:00`), "d MMMM", {
     locale: ru,
   });
@@ -111,6 +113,40 @@ export function TodayScreen({
     date >= today && !viewOnly && !shownDay && !loadError && !actionError;
   const showLoading = loading || !contentReady || openingToday;
 
+  useEffect(() => {
+    function onScroll() {
+      setScrolledPastStrip(window.scrollY > 110);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const headerSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      if (canGoForward) {
+        haptic("tick");
+        goBy(1);
+      }
+    },
+    onSwipeRight: () => {
+      haptic("tick");
+      goBy(-1);
+    },
+  });
+
+  const remainingKcal = shownDay ? shownDay.target_kcal - fact.kcal : null;
+  const remainingProtein = shownDay
+    ? shownDay.target_protein - fact.protein
+    : null;
+  const showStickyBudget =
+    scrolledPastStrip &&
+    contentReady &&
+    shownDay != null &&
+    !viewOnly &&
+    remainingKcal != null &&
+    remainingProtein != null;
+
   return (
     <div
       className={cn(
@@ -118,7 +154,7 @@ export function TodayScreen({
         compact ? "gap-2" : "gap-3.5",
       )}
     >
-      <div className="today-chrome">
+      <div className="today-chrome" {...headerSwipe}>
         <div className="today-chrome-head">
           <AppHeader
             className="px-0 pt-1.5 pb-2.5"
@@ -154,6 +190,32 @@ export function TodayScreen({
             }
           />
         </div>
+        {showStickyBudget ? (
+          <div className="animate-fade flex items-center justify-between gap-2 rounded-xl bg-primary/[0.08] px-2.5 py-1 text-xs">
+            <span
+              className={cn(
+                "font-num font-semibold",
+                remainingKcal < 0 ? "text-destructive" : "text-foreground",
+              )}
+            >
+              {remainingKcal < 0
+                ? `сверх ${formatKcal(Math.round(-remainingKcal))} ккал`
+                : `осталось ${formatKcal(Math.round(remainingKcal))} ккал`}
+            </span>
+            <span
+              className={cn(
+                "font-num font-medium",
+                remainingProtein <= 0
+                  ? "font-semibold text-primary"
+                  : "text-muted-foreground",
+              )}
+            >
+              {remainingProtein <= 0
+                ? "белок ✓"
+                : `Б ${Math.max(0, Math.round(remainingProtein))} г`}
+            </span>
+          </div>
+        ) : null}
         {contentReady && shownDay ? (
           <TodayDayHeader
             date={date}

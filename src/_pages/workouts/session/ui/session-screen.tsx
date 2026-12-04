@@ -8,6 +8,7 @@ import {
 } from "@/entities/workout";
 import { AppHeader } from "@/shared/ui/app-header";
 import { Button } from "@/shared/ui/button";
+import { useConfirm } from "@/shared/ui/confirm-provider";
 import { ScreenLoading } from "@/shared/ui/screen-status";
 import { SessionScreenBody } from "./session-screen-body";
 import { SessionScreenStickyFooter } from "./session-screen-sticky-footer";
@@ -41,6 +42,7 @@ export function SessionScreen() {
     name: string;
   } | null>(null);
 
+  const confirm = useConfirm();
   const closing = useRef(false);
   const rest = useRestTimer(session?.id ?? null, session?.status === "planned");
   const canRest = session?.status === "planned" && !busy;
@@ -66,11 +68,55 @@ export function SessionScreen() {
           0,
         )
       : 0;
+  const allWorkDone = workSetsTotal > 0 && workSetsDone >= workSetsTotal;
+  const showFooterComplete =
+    session?.status !== "planned" || workSetsTotal === 0 || allWorkDone;
+
+  async function handleFinishClick() {
+    if (busy || closing.current || !detail) {
+      return;
+    }
+    if (session?.status === "planned") {
+      const ok = await confirm({
+        message: "Закрыть тренировку?",
+        confirmLabel: "Готово",
+        cancelLabel: "Ещё правлю",
+      });
+      if (!ok) {
+        return;
+      }
+    }
+    closing.current = true;
+    try {
+      rest.stop();
+      await complete();
+    } finally {
+      closing.current = false;
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-col gap-1">
-        <AppHeader title={title} subtitle={subtitle} backHref="/workouts" />
+        <AppHeader
+          title={title}
+          subtitle={subtitle}
+          backHref="/workouts"
+          trailing={
+            showStickyComplete && detail && !showFooterComplete ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="h-9 rounded-xl px-3 text-xs font-semibold"
+                disabled={busy || detail.exercises.length === 0}
+                onClick={() => void handleFinishClick()}
+              >
+                {busy ? "…" : "Готово"}
+              </Button>
+            ) : null
+          }
+        />
         {workSetsTotal > 0 ? (
           <div className="screen-pad-x flex items-center gap-2.5 pb-1">
             <div
@@ -131,21 +177,12 @@ export function SessionScreen() {
           loadTarget={loadTarget}
           restRound={rest.round}
           canRest={canRest}
+          showCompleteButton={showFooterComplete}
           focusExerciseId={focusExerciseId}
           lastRestSeconds={
             focusExerciseId ? rest.lastSeconds(focusExerciseId) : 0
           }
-          onComplete={async () => {
-            if (busy || closing.current) {
-              return;
-            }
-            closing.current = true;
-            try {
-              await complete();
-            } finally {
-              closing.current = false;
-            }
-          }}
+          onComplete={handleFinishClick}
           onRestAdd={rest.add}
           onRestSubtract={rest.subtract}
           onRestStop={rest.stop}

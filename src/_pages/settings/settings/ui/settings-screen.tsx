@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatKcal, formatMacro } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
@@ -88,6 +88,17 @@ export function SettingsScreen() {
     setQuietHours,
   } = useSettingsScreen();
   const [now, setNow] = useState<Date | null>(null);
+  const prevPanelRef = useRef<SettingsPanel | null>(panel);
+  const panelAnimClass =
+    panel !== prevPanelRef.current
+      ? panel != null
+        ? "animate-panel-in"
+        : "animate-panel-back"
+      : undefined;
+
+  useEffect(() => {
+    prevPanelRef.current = panel;
+  }, [panel]);
 
   useEffect(() => {
     setNow(new Date());
@@ -114,8 +125,10 @@ export function SettingsScreen() {
       />
 
       <div
+        key={panel ?? "root"}
         className={cn(
           "screen-pad-x flex flex-col gap-5 pb-4",
+          panelAnimClass,
           panel === "goals" && "pb-[var(--app-field-scroll-pad)]",
         )}
       >

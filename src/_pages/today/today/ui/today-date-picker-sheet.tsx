@@ -21,7 +21,7 @@ import {
   readScheduleDays,
 } from "@/entities/workout";
 import { cachedGet } from "@/shared/api";
-import { cn } from "@/shared/lib/core";
+import { cn, useHorizontalSwipe } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
@@ -86,6 +86,14 @@ export function TodayDatePickerSheet({
   }
 
   const tomorrow = nextIsoDate(today);
+  const calendarSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      if (canNext) {
+        goMonth(1);
+      }
+    },
+    onSwipeRight: () => goMonth(-1),
+  });
 
   return (
     <SheetFrame label="Календарь" onCancel={onCancel}>
@@ -117,7 +125,7 @@ export function TodayDatePickerSheet({
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-y-0.5">
+      <div className="grid grid-cols-7 gap-y-0.5" {...calendarSwipe}>
         {WEEKDAY_LABELS.map((label) => (
           <span
             key={label}

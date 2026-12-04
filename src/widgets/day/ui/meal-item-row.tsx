@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Mic, Plus } from "lucide-react";
+import { Camera, Mic, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { lumpHref } from "@/entities/day";
@@ -56,6 +56,9 @@ export function MealItemRow({
     <SwipeToDeleteRow
       onDelete={onDelete}
       deleteLabel={`Удалить ${item.name}`}
+      onSwipeRight={onEditGrams}
+      swipeRightLabel={item.lump ? "Править" : "Граммы"}
+      swipeRightIcon={<Scale className="size-3.5" aria-hidden />}
       className="-mx-1 px-1"
     >
       <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 py-0.5">

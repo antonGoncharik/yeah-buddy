@@ -1,25 +1,41 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 
 const REVEAL_WIDTH = 68;
 const SNAP_THRESHOLD = 38;
 const COMMIT_THRESHOLD = 132;
+const RIGHT_COMMIT_THRESHOLD = 76;
+
+const openRowListeners = new Set<(openedId: string) => void>();
+
+function notifyRowOpened(openedId: string) {
+  for (const listener of openRowListeners) {
+    listener(openedId);
+  }
+}
 
 export function SwipeToDeleteRow({
   children,
   onDelete,
   deleteLabel = "Удалить",
+  onSwipeRight,
+  swipeRightLabel,
+  swipeRightIcon,
   className,
 }: {
   children: ReactNode;
   onDelete?: () => void;
   deleteLabel?: string;
+  onSwipeRight?: () => void;
+  swipeRightLabel?: string;
+  swipeRightIcon?: ReactNode;
   className?: string;
 }) {
+  const rowId = useId();
   const [offsetX, setOffsetX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const gestureRef = useRef<{
@@ -27,16 +43,29 @@ export function SwipeToDeleteRow({
     startY: number;
     baseX: number;
     locked: "x" | "y" | null;
-    crossedCommit: boolean;
+    crossedLeft: boolean;
+    crossedRight: boolean;
   } | null>(null);
 
-  if (!onDelete) {
+  useEffect(() => {
+    const listener = (openedId: string) => {
+      if (openedId !== rowId) {
+        setOffsetX(0);
+      }
+    };
+    openRowListeners.add(listener);
+    return () => {
+      openRowListeners.delete(listener);
+    };
+  }, [rowId]);
+
+  if (!onDelete && !onSwipeRight) {
     return <div className={className}>{children}</div>;
   }
 
   function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
     const touch = event.touches[0];
-    if (!touch) {
+    if (!touch || touch.clientX < 20) {
       return;
     }
     gestureRef.current = {
@@ -44,7 +73,8 @@ export function SwipeToDeleteRow({
       startY: touch.clientY,
       baseX: offsetX,
       locked: null,
-      crossedCommit: false,
+      crossedLeft: false,
+      crossedRight: false,
     };
   }
 
@@ -64,6 +94,7 @@ export function SwipeToDeleteRow({
       state.locked = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
       if (state.locked === "x") {
         setDragging(true);
+        notifyRowOpened(rowId);
       }
     }
 
@@ -72,19 +103,36 @@ export function SwipeToDeleteRow({
     }
 
     const raw = state.baseX + dx;
-    const clamped =
-      raw > 0
-        ? raw * 0.15
-        : raw < -COMMIT_THRESHOLD
+    let clamped: number;
+    if (raw > 0) {
+      clamped = onSwipeRight
+        ? raw > RIGHT_COMMIT_THRESHOLD
+          ? RIGHT_COMMIT_THRESHOLD + (raw - RIGHT_COMMIT_THRESHOLD) * 0.28
+          : raw
+        : raw * 0.15;
+    } else {
+      clamped = onDelete
+        ? raw < -COMMIT_THRESHOLD
           ? -COMMIT_THRESHOLD + (raw + COMMIT_THRESHOLD) * 0.35
-          : raw;
+          : raw
+        : raw * 0.15;
+    }
 
-    const pastCommit = clamped <= -COMMIT_THRESHOLD;
-    if (pastCommit && !state.crossedCommit) {
-      state.crossedCommit = true;
+    const pastLeft = Boolean(onDelete) && clamped <= -COMMIT_THRESHOLD;
+    if (pastLeft && !state.crossedLeft) {
+      state.crossedLeft = true;
       haptic("tick");
-    } else if (!pastCommit && state.crossedCommit) {
-      state.crossedCommit = false;
+    } else if (!pastLeft && state.crossedLeft) {
+      state.crossedLeft = false;
+    }
+
+    const pastRight =
+      Boolean(onSwipeRight) && clamped >= RIGHT_COMMIT_THRESHOLD;
+    if (pastRight && !state.crossedRight) {
+      state.crossedRight = true;
+      haptic("tick");
+    } else if (!pastRight && state.crossedRight) {
+      state.crossedRight = false;
     }
 
     setOffsetX(clamped);
@@ -99,14 +147,21 @@ export function SwipeToDeleteRow({
     }
     setDragging(false);
 
-    if (offsetX <= -COMMIT_THRESHOLD) {
+    if (onSwipeRight && offsetX >= RIGHT_COMMIT_THRESHOLD) {
       setOffsetX(0);
       haptic("tap");
-      onDelete?.();
+      onSwipeRight();
       return;
     }
 
-    if (offsetX <= -SNAP_THRESHOLD) {
+    if (onDelete && offsetX <= -COMMIT_THRESHOLD) {
+      setOffsetX(0);
+      haptic("tap");
+      onDelete();
+      return;
+    }
+
+    if (onDelete && offsetX <= -SNAP_THRESHOLD) {
       if (state.baseX === 0) {
         haptic("tick");
       }
@@ -117,42 +172,72 @@ export function SwipeToDeleteRow({
     setOffsetX(0);
   }
 
-  const revealed = offsetX < -4;
-  const armed = offsetX <= -COMMIT_THRESHOLD;
+  const revealedLeft = Boolean(onDelete) && offsetX < -4;
+  const armedLeft = Boolean(onDelete) && offsetX <= -COMMIT_THRESHOLD;
+  const revealedRight = Boolean(onSwipeRight) && offsetX > 4;
+  const armedRight = Boolean(onSwipeRight) && offsetX >= RIGHT_COMMIT_THRESHOLD;
 
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      <div
-        aria-hidden={!revealed || undefined}
-        className={cn(
-          "absolute inset-y-1 right-0 flex items-center justify-end rounded-xl transition-opacity duration-150",
-          revealed ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-        style={{ width: `${Math.max(REVEAL_WIDTH, Math.abs(offsetX))}px` }}
-      >
-        <button
-          type="button"
-          tabIndex={revealed ? 0 : -1}
-          aria-label={deleteLabel}
+      {onSwipeRight ? (
+        <div
+          aria-hidden={!revealedRight || undefined}
           className={cn(
-            "flex h-full w-full items-center justify-end rounded-xl px-4 text-white transition-colors",
-            armed ? "bg-destructive" : "bg-destructive/90 hover:bg-destructive",
+            "pointer-events-none absolute inset-y-1 left-0 flex items-center justify-start rounded-xl px-3.5 transition-opacity duration-150",
+            revealedRight ? "opacity-100" : "opacity-0",
+            armedRight
+              ? "bg-primary text-primary-foreground"
+              : "bg-primary/14 text-primary",
           )}
-          onClick={() => {
-            setOffsetX(0);
-            haptic("tap");
-            onDelete();
-          }}
+          style={{ width: `${Math.max(REVEAL_WIDTH, Math.abs(offsetX))}px` }}
         >
-          <Trash2
+          <span
             className={cn(
-              "size-4 transition-transform duration-150",
-              armed && "scale-115",
+              "inline-flex items-center gap-1.5 text-xs font-semibold transition-transform duration-150",
+              armedRight && "scale-105",
             )}
-            aria-hidden
-          />
-        </button>
-      </div>
+          >
+            {swipeRightIcon}
+            {swipeRightLabel ? <span>{swipeRightLabel}</span> : null}
+          </span>
+        </div>
+      ) : null}
+
+      {onDelete ? (
+        <div
+          aria-hidden={!revealedLeft || undefined}
+          className={cn(
+            "absolute inset-y-1 right-0 flex items-center justify-end rounded-xl transition-opacity duration-150",
+            revealedLeft ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+          style={{ width: `${Math.max(REVEAL_WIDTH, Math.abs(offsetX))}px` }}
+        >
+          <button
+            type="button"
+            tabIndex={revealedLeft ? 0 : -1}
+            aria-label={deleteLabel}
+            className={cn(
+              "flex h-full w-full items-center justify-end rounded-xl px-4 text-white transition-colors",
+              armedLeft
+                ? "bg-destructive"
+                : "bg-destructive/90 hover:bg-destructive",
+            )}
+            onClick={() => {
+              setOffsetX(0);
+              haptic("tap");
+              onDelete();
+            }}
+          >
+            <Trash2
+              className={cn(
+                "size-4 transition-transform duration-150",
+                armedLeft && "scale-115",
+              )}
+              aria-hidden
+            />
+          </button>
+        </div>
+      ) : null}
 
       <div
         onTouchStart={handleTouchStart}
@@ -167,7 +252,7 @@ export function SwipeToDeleteRow({
           }
         }}
         className={cn(
-          "relative bg-card",
+          "relative touch-pan-y bg-card",
           !dragging &&
             "transition-transform duration-250 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
         )}
@@ -178,16 +263,18 @@ export function SwipeToDeleteRow({
         }
       >
         {children}
-        <button
-          type="button"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-1/2 focus:right-1 focus:z-10 focus:-translate-y-1/2 focus:rounded-lg focus:bg-destructive focus:px-2.5 focus:py-1 focus:text-xs focus:font-semibold focus:text-white"
-          onClick={() => {
-            haptic("tap");
-            onDelete();
-          }}
-        >
-          {deleteLabel}
-        </button>
+        {onDelete ? (
+          <button
+            type="button"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-1/2 focus:right-1 focus:z-10 focus:-translate-y-1/2 focus:rounded-lg focus:bg-destructive focus:px-2.5 focus:py-1 focus:text-xs focus:font-semibold focus:text-white"
+            onClick={() => {
+              haptic("tap");
+              onDelete();
+            }}
+          >
+            {deleteLabel}
+          </button>
+        ) : null}
       </div>
     </div>
   );

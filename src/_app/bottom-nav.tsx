@@ -60,6 +60,8 @@ export function BottomNav() {
   }, [pathname]);
 
   const items = BASE_ITEMS.filter((item) => !item.gymOnly || gymEnabled);
+  const activeIndex = items.findIndex((item) => item.href === activeHref);
+  const count = items.length;
 
   function onTabClick(href: string, event: MouseEvent<HTMLAnchorElement>) {
     haptic("tap");
@@ -67,6 +69,9 @@ export function BottomNav() {
       return;
     }
     event.preventDefault();
+    if (typeof window !== "undefined" && window.scrollY > 24) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     setWiggleHref(null);
     requestAnimationFrame(() => setWiggleHref(href));
   }
@@ -80,24 +85,34 @@ export function BottomNav() {
       <ul
         className={cn(
           "pointer-events-auto relative mx-auto grid h-15 w-full max-w-[22.5rem] items-center gap-1 rounded-full border border-border/65 bg-card/82 p-1.5 shadow-[0_12px_32px_-8px_oklch(0.18_0.03_45/22%),0_2px_6px_oklch(0.2_0.03_45/8%),inset_0_1px_0_oklch(1_0_0/58%)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/12 dark:bg-card/78 dark:shadow-[0_14px_36px_-6px_oklch(0_0_0/55%),inset_0_1px_0_oklch(1_0_0/10%)]",
-          items.length === 2 ? "grid-cols-2 max-w-[16.5rem]" : "grid-cols-3",
+          count === 2 ? "grid-cols-2 max-w-[16.5rem]" : "grid-cols-3",
         )}
       >
+        {activeIndex >= 0 ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-primary/14 ring-1 ring-inset ring-primary/18 transition-transform duration-300 ease-[var(--ease-spring)] motion-reduce:transition-none"
+            style={{
+              width: `calc((100% - 0.75rem - ${(count - 1) * 0.25}rem) / ${count})`,
+              transform: `translateX(calc(${activeIndex} * (100% + 0.25rem)))`,
+            }}
+          />
+        ) : null}
         {items.map((item) => {
           const active = item.href === activeHref;
           const Icon = item.icon;
           const workouts = item.href === "/workouts";
 
           return (
-            <li key={item.href} className="h-full">
+            <li key={item.href} className="relative z-[1] h-full">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onClick={(event) => onTabClick(item.href, event)}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full px-2 text-center text-[11px] leading-tight tracking-[-0.01em] transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.96] motion-reduce:transition-none",
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full px-2 text-center text-[11px] leading-tight tracking-[-0.01em] transition-[color,transform] duration-250 ease-[var(--ease-out-soft)] active:scale-[0.96] motion-reduce:transition-none",
                   active
-                    ? "bg-primary/14 font-semibold text-primary ring-1 ring-inset ring-primary/18"
+                    ? "font-semibold text-primary"
                     : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >

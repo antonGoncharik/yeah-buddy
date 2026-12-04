@@ -212,29 +212,15 @@ export function SessionExerciseRow({
           pairName={pairName}
           targetLine={display.targetLine}
         />
-        {display.focused && (display.canLogPlan || onPair) ? (
-          <div className="flex flex-wrap gap-2">
-            {display.canLogPlan && onLogPlan ? (
-              <button
-                type="button"
-                className="min-h-14 w-full rounded-2xl bg-primary px-4 text-lg font-semibold text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50"
-                disabled={disabled}
-                onClick={onLogPlan}
-              >
-                Сделал как в плане
-              </button>
-            ) : null}
-            {onPair ? (
-              <button
-                type="button"
-                className="min-h-11 rounded-lg px-3 text-base font-medium text-muted-foreground disabled:opacity-50"
-                disabled={disabled}
-                onClick={onPair}
-              >
-                {paired ? "Разъединить суперсет" : "В суперсет"}
-              </button>
-            ) : null}
-          </div>
+        {display.focused && display.canLogPlan && onLogPlan ? (
+          <button
+            type="button"
+            className="min-h-12 w-full rounded-2xl bg-primary px-4 text-base font-semibold text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50"
+            disabled={disabled}
+            onClick={onLogPlan}
+          >
+            Сделал как в плане
+          </button>
         ) : null}
         <SessionExerciseSetSections
           item={item}

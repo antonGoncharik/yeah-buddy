@@ -597,6 +597,33 @@ html[data-keyboard="open"] .app-sticky-actions [data-keyboard-secondary] {
   pointer-events: none;
 }
 
+html[data-keyboard="open"] [data-keyboard-hide] {
+  display: none;
+}
+
+@utility scroll-fade-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    90deg,
+    black 0%,
+    black calc(100% - 1.5rem),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    black 0%,
+    black calc(100% - 1.5rem),
+    transparent 100%
+  );
+}
+
+.scroll-fade-x::-webkit-scrollbar {
+  display: none;
+}
+
 [data-sheet-panel] {
   border-radius: 1.5rem 1.5rem 0 0;
   padding-bottom: max(1rem, calc(var(--app-safe-bottom) + 0.5rem));
@@ -799,6 +826,36 @@ select.field-control.h-16 {
   }
 }
 
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes panel-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@utility animate-panel-in {
+  animation: panel-in 0.22s var(--ease-out-soft) backwards;
+}
+
+@utility animate-panel-back {
+  animation: panel-back 0.22s var(--ease-out-soft) backwards;
+}
+
 @utility animate-rise {
   /* `backwards` keeps the delayed start pose. `both` would leave a
      transform containing block and break position:fixed drag overlays. */
@@ -985,6 +1042,8 @@ select.field-control.h-16 {
 
   .animate-rise,
   .animate-fade,
+  .animate-panel-in,
+  .animate-panel-back,
   .animate-loader-beat,
   .animate-draw-line,
   .animate-chart-halo,

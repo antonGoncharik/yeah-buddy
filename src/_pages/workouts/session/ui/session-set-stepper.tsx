@@ -2,6 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import { useRepeatPress } from "@/shared/lib/core";
 import {
   handleNumericEnter,
   sanitizeDecimalDraft,
@@ -12,21 +13,22 @@ import { Input } from "@/shared/ui/input";
 function StepButton({
   label,
   disabled,
-  onClick,
+  onStep,
   children,
 }: {
   label: string;
   disabled: boolean;
-  onClick: () => void;
+  onStep: () => void;
   children: ReactNode;
 }) {
+  const repeat = useRepeatPress(onStep, disabled);
   return (
     <button
       type="button"
       aria-label={label}
       disabled={disabled}
-      className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border/75 bg-card shadow-2xs transition-[transform,background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/70 active:scale-95 disabled:opacity-50"
-      onClick={onClick}
+      className="flex size-12 shrink-0 select-none items-center justify-center rounded-xl border border-border/75 bg-card shadow-2xs transition-[transform,background-color] duration-150 ease-[var(--ease-out-soft)] hover:bg-muted/70 active:scale-95 disabled:opacity-50"
+      {...repeat}
     >
       {children}
     </button>
@@ -57,7 +59,7 @@ export function SessionSetStepper({
         <StepButton
           label={`Меньше, ${label}`}
           disabled={disabled}
-          onClick={() => onStep(-1)}
+          onStep={() => onStep(-1)}
         >
           <Minus className="size-5" />
         </StepButton>
@@ -80,7 +82,7 @@ export function SessionSetStepper({
         <StepButton
           label={`Больше, ${label}`}
           disabled={disabled}
-          onClick={() => onStep(1)}
+          onStep={() => onStep(1)}
         >
           <Plus className="size-5" />
         </StepButton>

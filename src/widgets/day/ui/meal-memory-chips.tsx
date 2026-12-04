@@ -113,7 +113,7 @@ function ChipGroup({
       <p className="text-xs font-medium tracking-tight text-muted-foreground">
         {title}
       </p>
-      <div className="flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="scroll-fade-x flex gap-2 pb-0.5 pr-6">
         {chips.map((chip) => {
           const pending = addingId === chip.id;
           return (

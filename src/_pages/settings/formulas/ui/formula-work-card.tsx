@@ -52,7 +52,7 @@ export function FormulaWorkCard({
       </div>
 
       {kind === "dynamic" ? (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        <div className="scroll-fade-x -mx-1 flex gap-2 px-1 pr-6 pb-1">
           {FORMULA_SYSTEMS.map((system) => {
             const active = system.id === activeSystem?.id;
             return (

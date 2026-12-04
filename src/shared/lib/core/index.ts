@@ -245,4 +245,6 @@ export {
   THEME_COOKIE,
 } from "./theme";
 export { useFirstLoad } from "./use-first-load";
+export { useHorizontalSwipe } from "./use-horizontal-swipe";
+export { useRepeatPress } from "./use-repeat-press";
 export { cn } from "./utils";

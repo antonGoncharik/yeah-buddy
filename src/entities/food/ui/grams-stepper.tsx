@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@/shared/lib/core";
+import { cn, useRepeatPress } from "@/shared/lib/core";
 import { handleNumericEnter } from "@/shared/lib/form";
 import { haptic } from "@/shared/lib/telegram";
 import { Input } from "@/shared/ui/input";
@@ -37,7 +37,7 @@ export function GramsStepperInput({
         label="Меньше"
         large={large}
         small={small}
-        onClick={() => step(-1)}
+        onStep={() => step(-1)}
       >
         <Minus className={large ? "size-5" : small ? "size-3.5" : "size-4"} />
       </GramStep>
@@ -59,7 +59,7 @@ export function GramsStepperInput({
         label="Больше"
         large={large}
         small={small}
-        onClick={() => step(1)}
+        onStep={() => step(1)}
       >
         <Plus className={large ? "size-5" : small ? "size-3.5" : "size-4"} />
       </GramStep>
@@ -71,24 +71,25 @@ function GramStep({
   label,
   large,
   small,
-  onClick,
+  onStep,
   children,
 }: {
   label: string;
   large: boolean;
   small: boolean;
-  onClick: () => void;
+  onStep: () => void;
   children: ReactNode;
 }) {
+  const repeat = useRepeatPress(onStep);
   return (
     <button
       type="button"
       aria-label={label}
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl bg-muted/60",
+        "flex shrink-0 select-none items-center justify-center rounded-xl bg-muted/60 transition-[transform,background-color] duration-150 hover:bg-muted active:scale-95",
         large ? "size-14" : small ? "size-10" : "size-12",
       )}
-      onClick={onClick}
+      {...repeat}
     >
       {children}
     </button>

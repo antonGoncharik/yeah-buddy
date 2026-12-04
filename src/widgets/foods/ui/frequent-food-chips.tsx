@@ -26,12 +26,7 @@ export function FrequentFoodChips({
   }
 
   return (
-    <div
-      className={cn(
-        "flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        className,
-      )}
-    >
+    <div className={cn("scroll-fade-x flex gap-2 pb-0.5 pr-6", className)}>
       {foods.map((food) => {
         const portion = quickAddPortionLabel(food);
         const pending = addingId === food.id;
