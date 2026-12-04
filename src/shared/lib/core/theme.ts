@@ -1,8 +1,12 @@
 export const THEME_COOKIE = "yeah-buddy-theme";
+export const PALETTE_COOKIE = "yeah-buddy-palette";
+export const BACKDROP_COOKIE = "yeah-buddy-backdrop";
 export const LIGHT_THEME_COLOR = "#f4efe8";
 export const DARK_THEME_COLOR = "#120d0a";
 
 export type Theme = "light" | "dark";
+export type Palette = "warm" | "graphite" | "forest" | "cobalt";
+export type BackdropStyle = "doodles" | "glow" | "clean";
 type DaySurfaceMood = "rest" | "training" | "deload" | undefined;
 
 const SURFACE_HEX: Record<
@@ -28,6 +32,15 @@ const SURFACE_HEX: Record<
   },
 };
 
+const PALETTE_SURFACE_HEX: Record<
+  Exclude<Palette, "warm">,
+  Record<Theme, string>
+> = {
+  graphite: { light: "#f2f3f6", dark: "#0c0d10" },
+  forest: { light: "#edf3ee", dark: "#09110d" },
+  cobalt: { light: "#f2f5fb", dark: "#0a101d" },
+};
+
 type TelegramWebApp = {
   isVersionAtLeast?: (version: string) => boolean;
   setHeaderColor?: (color: string) => void;
@@ -46,16 +59,44 @@ export function parseTheme(value: string | undefined | null): Theme {
   return value === "dark" ? "dark" : "light";
 }
 
+export function parsePalette(value: string | undefined | null): Palette {
+  if (value === "graphite" || value === "forest" || value === "cobalt") {
+    return value;
+  }
+  return "warm";
+}
+
+export function parseBackdrop(value: string | undefined | null): BackdropStyle {
+  if (value === "glow" || value === "clean") {
+    return value;
+  }
+  return "doodles";
+}
+
 export function persistTheme(theme: Theme) {
   // Cookie Store API is not available in all Mini App webviews.
   // biome-ignore lint/suspicious/noDocumentCookie: SSR reads this cookie on the next request.
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
 }
 
+export function persistPalette(palette: Palette) {
+  // biome-ignore lint/suspicious/noDocumentCookie: SSR reads this cookie on the next request.
+  document.cookie = `${PALETTE_COOKIE}=${palette}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export function persistBackdrop(backdrop: BackdropStyle) {
+  // biome-ignore lint/suspicious/noDocumentCookie: SSR reads this cookie on the next request.
+  document.cookie = `${BACKDROP_COOKIE}=${backdrop}; path=/; max-age=31536000; samesite=lax`;
+}
+
 function resolveCurrentSurfaceHex(explicitTheme?: Theme): string {
   const root = document.documentElement;
   const theme: Theme =
     explicitTheme ?? (root.classList.contains("dark") ? "dark" : "light");
+  const palette = parsePalette(root.dataset.palette);
+  if (palette !== "warm") {
+    return PALETTE_SURFACE_HEX[palette][theme];
+  }
   const day = root.dataset.day as DaySurfaceMood;
   if (day === "rest" || day === "training" || day === "deload") {
     return SURFACE_HEX[theme][day];
@@ -80,6 +121,25 @@ export function applyTheme(theme: Theme) {
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
   refreshSystemChromeColors(theme);
+}
+
+export function applyPalette(palette: Palette) {
+  const root = document.documentElement;
+  if (palette === "warm") {
+    delete root.dataset.palette;
+  } else {
+    root.dataset.palette = palette;
+  }
+  refreshSystemChromeColors();
+}
+
+export function applyBackdrop(backdrop: BackdropStyle) {
+  const root = document.documentElement;
+  if (backdrop === "doodles") {
+    delete root.dataset.backdrop;
+  } else {
+    root.dataset.backdrop = backdrop;
+  }
 }
 
 function getTelegramWebApp(): Promise<TelegramWebApp | null> {

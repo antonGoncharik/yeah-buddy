@@ -234,12 +234,20 @@ export { setSessionPrNotifier } from "./session-pr";
 export { publicHttpOrigin, siteOriginUrl } from "./site-url";
 export type { FirstStartKind } from "./start-kind";
 export { FIRST_START_KINDS } from "./start-kind";
-export type { Theme } from "./theme";
+export type { BackdropStyle, Palette, Theme } from "./theme";
 export {
+  applyBackdrop,
+  applyPalette,
   applyTheme,
+  BACKDROP_COOKIE,
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
+  PALETTE_COOKIE,
+  parseBackdrop,
+  parsePalette,
   parseTheme,
+  persistBackdrop,
+  persistPalette,
   persistTheme,
   refreshSystemChromeColors,
   THEME_COOKIE,

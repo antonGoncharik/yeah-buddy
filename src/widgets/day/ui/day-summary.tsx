@@ -186,7 +186,7 @@ export function DaySummary({
           </p>
         </div>
       ) : (
-        <div className="surface-inset flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+        <div className="surface-inset flex items-center justify-between gap-4 rounded-2xl bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_8%,var(--card)),color-mix(in_oklch,var(--muted)_46%,var(--card)))] px-4 py-3.5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-semibold tracking-[0.05em] text-muted-foreground uppercase">

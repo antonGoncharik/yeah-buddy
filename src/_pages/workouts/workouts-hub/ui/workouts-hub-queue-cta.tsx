@@ -98,16 +98,16 @@ export function WorkoutsHubQueueCta({
   const outlineLine = workoutTemplateSessionLine(nextTemplate);
 
   return (
-    <section className="card-surface animate-rise flex flex-col gap-4 px-5 py-5">
-      <div className="flex items-start gap-3.5">
+    <section className="card-surface animate-rise flex flex-col gap-3.5 border-primary/20 bg-[linear-gradient(155deg,color-mix(in_oklch,var(--primary)_8%,var(--card)),var(--card)_52%)] px-4 py-4">
+      <div className="flex items-start gap-3">
         <MarkBadge>
           <DumbbellDoodle />
         </MarkBadge>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
-            Сегодня
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-primary uppercase">
+            Сегодня · по плану
           </p>
-          <h2 className="mt-0.5 text-2xl font-bold tracking-[-0.025em]">
+          <h2 className="mt-0.5 text-2xl font-bold leading-tight tracking-[-0.025em]">
             {nextTemplate.name}
           </h2>
           {outlineLine ? (

@@ -7,7 +7,14 @@ import {
   TODAY_ORDER_COOKIE,
   TodayOrderProvider,
 } from "@/entities/day";
-import { parseTheme, THEME_COOKIE } from "@/shared/lib/core";
+import {
+  BACKDROP_COOKIE,
+  PALETTE_COOKIE,
+  parseBackdrop,
+  parsePalette,
+  parseTheme,
+  THEME_COOKIE,
+} from "@/shared/lib/core";
 import { ConfirmProvider } from "@/shared/ui/confirm-provider";
 import { DayBackdrop, DayMoodProvider } from "@/shared/ui/day-mood";
 import { ThemeProvider } from "@/shared/ui/theme-provider";
@@ -20,6 +27,8 @@ export async function AppProviders({
 }) {
   const cookieStore = await cookies();
   const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+  const palette = parsePalette(cookieStore.get(PALETTE_COOKIE)?.value);
+  const backdrop = parseBackdrop(cookieStore.get(BACKDROP_COOKIE)?.value);
   const density = parseDiaryDensity(
     cookieStore.get(DIARY_DENSITY_COOKIE)?.value,
   );
@@ -28,7 +37,11 @@ export async function AppProviders({
   );
 
   return (
-    <ThemeProvider initialTheme={theme}>
+    <ThemeProvider
+      initialTheme={theme}
+      initialPalette={palette}
+      initialBackdrop={backdrop}
+    >
       <DiaryDensityProvider initialDensity={density}>
         <TodayOrderProvider initialOrder={todayOrder}>
           <ConfirmProvider>

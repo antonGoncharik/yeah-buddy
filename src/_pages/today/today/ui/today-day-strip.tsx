@@ -60,7 +60,12 @@ export function TodayDayStrip({
   );
 
   return (
-    <div className="card-surface flex items-center gap-2 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))] p-2">
+    <div
+      className={cn(
+        "card-surface flex items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_9%,var(--card)),var(--card)_62%)] p-2",
+        proteinClosed ? "border-primary/35" : "border-primary/20",
+      )}
+    >
       {gymEnabled ? (
         <button
           type="button"
