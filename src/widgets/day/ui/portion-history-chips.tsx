@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cachedGet } from "@/shared/api";
+import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 
@@ -12,9 +13,11 @@ interface PortionChip {
 
 export function PortionHistoryChips({
   foodId,
+  compact = false,
   onPick,
 }: {
   foodId: string;
+  compact?: boolean;
   onPick: (grams: number) => void;
 }) {
   const [chips, setChips] = useState<PortionChip[]>([]);
@@ -38,6 +41,35 @@ export function PortionHistoryChips({
 
   if (chips.length === 0) {
     return null;
+  }
+
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "grid gap-1.5",
+          chips.length === 1
+            ? "grid-cols-1"
+            : chips.length === 2
+              ? "grid-cols-2"
+              : "grid-cols-3",
+        )}
+      >
+        {chips.map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            className="h-8 min-w-0 truncate rounded-xl bg-secondary px-2.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80 active:scale-95"
+            onClick={() => {
+              haptic("tick");
+              onPick(chip.grams);
+            }}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+    );
   }
 
   return (

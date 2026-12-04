@@ -31,24 +31,26 @@ export function PromptSheet({
             onConfirm(trimmed);
           }
         }}
-        className="h-12 text-base"
+        className="h-11 text-base"
       />
-      <Button
-        type="button"
-        className="h-14 text-lg"
-        disabled={trimmed === ""}
-        onClick={() => onConfirm(trimmed)}
-      >
-        {options.confirmLabel ?? "Сохранить"}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        className="h-12 text-base"
-        onClick={onCancel}
-      >
-        {options.cancelLabel ?? "Отмена"}
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 text-sm"
+          onClick={onCancel}
+        >
+          {options.cancelLabel ?? "Отмена"}
+        </Button>
+        <Button
+          type="button"
+          className="h-10 text-sm"
+          disabled={trimmed === ""}
+          onClick={() => onConfirm(trimmed)}
+        >
+          {options.confirmLabel ?? "Сохранить"}
+        </Button>
+      </div>
     </SheetFrame>
   );
 }

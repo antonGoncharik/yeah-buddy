@@ -26,25 +26,27 @@ export function SessionTemplateSwapSheet({
 
   return (
     <SheetFrame title="Замена в программе" onCancel={dismiss}>
-      <p className="text-base leading-snug">Сегодня стоит {offer.name}.</p>
-      {error ? <p className="text-base text-destructive">{error}</p> : null}
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11"
-        disabled={saving}
-        onClick={dismiss}
-      >
-        Только на сегодня
-      </Button>
-      <Button
-        type="button"
-        className="min-h-11"
-        disabled={saving}
-        onClick={() => void saveToTemplate()}
-      >
-        {saving ? "Сохраняю…" : "Заменить и в шаблоне"}
-      </Button>
+      <p className="text-sm leading-snug">Сегодня стоит {offer.name}.</p>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 text-sm"
+          disabled={saving}
+          onClick={dismiss}
+        >
+          Только сегодня
+        </Button>
+        <Button
+          type="button"
+          className="h-10 text-sm"
+          disabled={saving}
+          onClick={() => void saveToTemplate()}
+        >
+          {saving ? "Сохраняю…" : "И в шаблоне"}
+        </Button>
+      </div>
     </SheetFrame>
   );
 }

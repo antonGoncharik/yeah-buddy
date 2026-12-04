@@ -132,8 +132,22 @@ export function MealGramsSheet({
   }
 
   return (
-    <SheetFrame title={item.name_snapshot} onCancel={onClose}>
+    <SheetFrame
+      title={item.name_snapshot}
+      headerAction={
+        <Link
+          href={itemHref}
+          className="inline-flex h-7 items-center rounded-lg bg-muted/65 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          onClick={onClose}
+        >
+          Порция и ужарка
+        </Link>
+      }
+      onCancel={onClose}
+    >
       <GramsStepperInput
+        size="sm"
+        inputClassName="text-xl font-bold"
         value={gramsInput}
         onChange={(value) => {
           setGramsInput(value);
@@ -145,39 +159,39 @@ export function MealGramsSheet({
       <div className="grid grid-cols-4 gap-1.5">
         <button
           type="button"
-          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          className="font-num flex h-8 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
           onClick={() => applyScale(0.5)}
         >
           ×0.5
         </button>
         <button
           type="button"
-          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          className="font-num flex h-8 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
           onClick={() => applyDelta(-25)}
         >
           −25 г
         </button>
         <button
           type="button"
-          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          className="font-num flex h-8 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
           onClick={() => applyDelta(25)}
         >
           +25 г
         </button>
         <button
           type="button"
-          className="font-num flex h-9 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+          className="font-num flex h-8 items-center justify-center rounded-xl bg-muted/65 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
           onClick={() => applyScale(1.5)}
         >
           ×1.5
         </button>
       </div>
 
-      <div className="surface-inset flex flex-col gap-2 px-3.5 py-2.5">
+      <div className="surface-inset flex flex-col gap-1 px-3 py-1.5">
         {totals ? (
           <>
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-num text-base font-bold">
+              <p className="font-num text-sm font-bold">
                 {formatKcal(totals.kcal)}{" "}
                 <span className="font-sans text-xs font-medium text-muted-foreground">
                   ккал
@@ -193,7 +207,7 @@ export function MealGramsSheet({
             {macroSplit.p + macroSplit.f + macroSplit.c > 0 ? (
               <div
                 aria-hidden
-                className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-foreground/8"
+                className="flex h-1 w-full gap-0.5 overflow-hidden rounded-full bg-foreground/8"
               >
                 {macroSplit.p > 0 ? (
                   <span
@@ -217,18 +231,19 @@ export function MealGramsSheet({
             ) : null}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Напиши граммы</p>
+          <p className="text-xs text-muted-foreground">Напиши граммы</p>
         )}
       </div>
       {item.food_id ? (
         <PortionHistoryChips
+          compact
           foodId={item.food_id}
           onPick={(value) => void saveGrams(value)}
         />
       ) : null}
-      <GramChips onPick={(value) => void saveGrams(value)} />
+      <GramChips compact onPick={(value) => void saveGrams(value)} />
       {error ? (
-        <p className="text-base leading-snug text-destructive">{error}</p>
+        <p className="text-xs leading-snug text-destructive">{error}</p>
       ) : null}
       <MealMoveButtons
         meals={meals}
@@ -255,19 +270,12 @@ export function MealGramsSheet({
       />
       <Button
         type="button"
-        className="h-12 w-full text-base"
+        className="h-10 w-full text-base"
         disabled={saving}
         onClick={() => void onSave()}
       >
         {saving ? "Сохраняю…" : "Записать"}
       </Button>
-      <Link
-        href={itemHref}
-        className="py-2 text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
-        onClick={onClose}
-      >
-        Порция и ужарка
-      </Link>
     </SheetFrame>
   );
 }

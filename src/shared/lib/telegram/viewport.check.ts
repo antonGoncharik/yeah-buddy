@@ -176,4 +176,31 @@ assertEqual(
   "fullscreen applies top inset floor",
 );
 
+syncTelegramViewport(
+  {
+    onEvent() {},
+    offEvent() {},
+    viewportStableHeight: 852,
+  },
+  root,
+  {
+    layoutHeight: 852,
+    visualTop: 40,
+    visualBottom: 556,
+    visualHeight: 516,
+  },
+);
+
+assertEqual(root.dataset.keyboard, "open", "keyboard opens on shrunk visual");
+assertEqual(
+  vars.get("--app-fixed-bottom"),
+  "296px",
+  "keyboard overlay inset lifts bottom",
+);
+assertEqual(
+  vars.get("--app-visual-top"),
+  "40px",
+  "scrolled visual viewport exposes top offset",
+);
+
 console.log("telegram viewport ok");

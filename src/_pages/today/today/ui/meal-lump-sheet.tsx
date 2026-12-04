@@ -61,20 +61,25 @@ export function MealLumpSheet({
 
   return (
     <SheetFrame title="Только калории" onCancel={onClose}>
-      <Input
-        value={name}
-        aria-label="Название"
-        className="h-12 text-base"
-        onChange={(event) => setName(event.target.value)}
-      />
-      <NumberField label="Ккал" value={kcal} onChange={setKcal} />
+      <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs text-muted-foreground">Название</span>
+          <Input
+            value={name}
+            aria-label="Название"
+            className="h-10 text-base"
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <NumberField label="Ккал" value={kcal} onChange={setKcal} />
+      </div>
       <div className="grid grid-cols-3 gap-2">
         <NumberField label="Белки" value={protein} onChange={setProtein} />
         <NumberField label="Жиры" value={fat} onChange={setFat} />
         <NumberField label="Углеводы" value={carbs} onChange={setCarbs} />
       </div>
       {error ? (
-        <p className="text-base leading-snug text-destructive">{error}</p>
+        <p className="text-xs leading-snug text-destructive">{error}</p>
       ) : null}
       <MealMoveButtons
         meals={meals}
@@ -101,7 +106,7 @@ export function MealLumpSheet({
       />
       <Button
         type="button"
-        className="h-12 w-full text-base"
+        className="h-10 w-full text-base"
         disabled={saving}
         onClick={() => void onSave()}
       >
@@ -121,13 +126,13 @@ function NumberField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <div className="flex flex-col gap-0.5">
+      <span className="text-xs text-muted-foreground">{label}</span>
       <Input
         inputMode="decimal"
         value={value}
         aria-label={label}
-        className="h-12 text-base"
+        className="h-10 text-base"
         onChange={(event) => onChange(sanitizeDecimalDraft(event.target.value))}
       />
     </div>

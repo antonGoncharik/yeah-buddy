@@ -332,6 +332,40 @@ function revealActive(): void {
   const viewport = window.visualViewport;
   const offsetTop = viewport?.offsetTop ?? 0;
   const visualBottom = viewport ? viewport.height + viewport.offsetTop : null;
+
+  const dialog = node.closest<HTMLElement>('[role="dialog"]');
+  if (dialog) {
+    const nested = scrollParent(node);
+    const scroller = dialog.contains(nested) ? nested : dialog;
+    if (scroller.scrollHeight <= scroller.clientHeight + 1) {
+      return;
+    }
+    const scrollerRect = scroller.getBoundingClientRect();
+    const clampBottom =
+      visualBottom == null || !Number.isFinite(visualBottom)
+        ? scrollerRect.bottom
+        : Math.min(scrollerRect.bottom, visualBottom);
+    const dialogBand = visibleFieldBand(
+      {
+        offsetTop: Math.max(offsetTop, scrollerRect.top),
+        height: Math.max(
+          0,
+          clampBottom - Math.max(offsetTop, scrollerRect.top),
+        ),
+      },
+      null,
+      8,
+    );
+    const dialogDelta = fieldScrollDelta(
+      node.getBoundingClientRect(),
+      dialogBand,
+    );
+    if (Math.abs(dialogDelta) >= 1) {
+      scrollTarget(scroller, dialogDelta);
+    }
+    return;
+  }
+
   const bottom = visibleViewportBottom(
     window.innerHeight,
     visualBottom,
@@ -438,6 +472,7 @@ export function releaseFieldChrome(): void {
   delete document.documentElement.dataset.fieldFocus;
   delete document.documentElement.dataset.keyboard;
   document.documentElement.style.removeProperty("--app-fixed-bottom");
+  document.documentElement.style.removeProperty("--app-visual-top");
   clearSlack();
 }
 

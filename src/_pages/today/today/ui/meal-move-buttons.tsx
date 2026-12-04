@@ -28,21 +28,19 @@ export function MealMoveButtons({
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <p className="text-sm text-muted-foreground">Перенести</p>
-      <div className="flex flex-wrap gap-2">
-        {others.map((meal) => (
-          <button
-            key={meal.id}
-            type="button"
-            className="min-h-11 rounded-lg bg-muted/60 px-3 text-base font-medium disabled:opacity-50"
-            disabled={disabled}
-            onClick={() => onMove(meal.id)}
-          >
-            {getMealLabel(meal.meal_type)}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-wrap items-center gap-1">
+      <span className="mr-0.5 text-xs text-muted-foreground">Перенести:</span>
+      {others.map((meal) => (
+        <button
+          key={meal.id}
+          type="button"
+          className="h-7 rounded-lg bg-muted/65 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted active:scale-95 disabled:opacity-50"
+          disabled={disabled}
+          onClick={() => onMove(meal.id)}
+        >
+          {getMealLabel(meal.meal_type)}
+        </button>
+      ))}
     </div>
   );
 }

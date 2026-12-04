@@ -30,21 +30,32 @@ export function SessionAddExerciseSheet({
   const needle = query.trim();
 
   return (
-    <SheetFrame title="Добавить упражнение" onCancel={onCancel}>
+    <SheetFrame
+      title="Добавить упражнение"
+      headerAction={
+        <Link
+          href="/workouts/exercises"
+          className="inline-flex h-7 items-center rounded-lg bg-muted/65 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          Новое упражнение
+        </Link>
+      }
+      onCancel={onCancel}
+    >
       <Input
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Название"
-        className="h-12 text-base"
+        className="h-10 shrink-0 text-base"
         autoComplete="off"
         enterKeyHint="search"
       />
       {loading ? (
-        <p className="text-sm text-muted-foreground">Загружаю…</p>
+        <p className="py-1 text-sm text-muted-foreground">Загружаю…</p>
       ) : null}
-      {error ? <p className="text-base text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {!loading && !error && rows.length === 0 ? (
-        <p className="text-base text-muted-foreground">
+        <p className="py-1 text-sm text-muted-foreground">
           {exercises.length === 0
             ? "Пока нет упражнений."
             : needle
@@ -52,32 +63,28 @@ export function SessionAddExerciseSheet({
               : "Все упражнения уже в тренировке."}
         </p>
       ) : null}
-      <div className="flex max-h-64 min-h-40 flex-col overflow-y-auto">
-        {rows.map((exercise) => (
-          <button
-            key={exercise.id}
-            type="button"
-            className="min-h-11 rounded-lg px-1 text-left text-base font-medium disabled:opacity-50"
-            disabled={addingId != null}
-            onClick={() => onPick(exercise.id)}
-          >
-            {addingId === exercise.id
-              ? "Добавляю…"
-              : exerciseShortLabel(exercise.short_name, exercise.name)}
-            {exercise.is_active ? null : (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                не делаю
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <Link
-        href="/workouts/exercises"
-        className="py-2 text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
-      >
-        Новое упражнение
-      </Link>
+      {rows.length > 0 ? (
+        <div className="flex min-h-0 shrink flex-col overflow-y-auto overscroll-contain">
+          {rows.map((exercise) => (
+            <button
+              key={exercise.id}
+              type="button"
+              className="min-h-10 shrink-0 rounded-lg px-1 text-left text-base font-medium transition-colors hover:bg-muted/60 disabled:opacity-50"
+              disabled={addingId != null}
+              onClick={() => onPick(exercise.id)}
+            >
+              {addingId === exercise.id
+                ? "Добавляю…"
+                : exerciseShortLabel(exercise.short_name, exercise.name)}
+              {exercise.is_active ? null : (
+                <span className="ml-2 text-sm font-normal text-muted-foreground">
+                  не делаю
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </SheetFrame>
   );
 }

@@ -11,11 +11,13 @@ const DISMISS_VELOCITY = 0.65;
 export function SheetFrame({
   title,
   label,
+  headerAction,
   onCancel,
   children,
 }: {
   title?: string;
   label?: string;
+  headerAction?: React.ReactNode;
   onCancel: () => void;
   children: React.ReactNode;
 }) {
@@ -43,10 +45,10 @@ export function SheetFrame({
     );
     if (field) {
       if (document.activeElement !== field) {
-        field.focus();
+        field.focus({ preventScroll: true });
       }
     } else if (document.activeElement !== panel) {
-      panel?.focus();
+      panel?.focus({ preventScroll: true });
     }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -154,7 +156,7 @@ export function SheetFrame({
     dragY > 0 ? Math.max(0.2, 1 - Math.min(dragY / 260, 0.8)) : 1;
 
   const frame = (
-    <div className="fixed inset-0 z-50 flex items-end justify-center pb-[calc(var(--app-fixed-bottom)+var(--app-nav-clearance))] sm:items-center sm:pb-0">
+    <div className="fixed inset-0 z-50">
       <button
         type="button"
         className="absolute inset-0 animate-fade bg-black/45 backdrop-blur-[2px] transition-opacity duration-200"
@@ -162,48 +164,63 @@ export function SheetFrame({
         aria-label="Закрыть"
         onClick={onCancel}
       />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        aria-label={title ? undefined : accessibleName}
-        tabIndex={-1}
-        style={
-          dragY !== 0
-            ? { transform: `translate3d(0, ${dragY}px, 0)` }
-            : undefined
-        }
-        className={cn(
-          "card-surface animate-rise relative z-10 mx-auto max-h-[min(32rem,calc(100dvh-var(--app-fixed-bottom)-var(--app-nav-clearance)-1.5rem))] w-full max-w-lg overflow-y-auto rounded-t-[1.75rem] px-5 pt-2 pb-5 outline-none sm:mb-10 sm:max-h-[min(32rem,calc(100dvh-3rem))] sm:rounded-[1.75rem] sm:pt-6",
-          !dragging &&
-            "transition-transform duration-300 ease-[var(--ease-spring)] motion-reduce:transition-none",
-        )}
-      >
+      <div className="pointer-events-none absolute inset-x-0 top-[var(--app-visual-top,0px)] bottom-[var(--app-fixed-bottom,0px)] flex items-end justify-center pt-[max(0.75rem,var(--app-safe-top))] sm:items-center sm:p-6">
         <div
-          aria-hidden
-          onPointerDown={onHandlePointerDown}
-          onPointerMove={onHandlePointerMove}
-          onPointerUp={onHandlePointerUp}
-          onPointerCancel={onHandlePointerUp}
-          className="-mx-5 flex cursor-grab touch-none flex-col items-center pt-1.5 pb-3 active:cursor-grabbing sm:hidden"
-        >
-          <span className="h-1.5 w-10 rounded-full bg-border/90" />
-        </div>
-        {title ? (
-          <p
-            id={titleId}
-            className="text-lg font-semibold tracking-tight leading-snug"
-          >
-            {title}
-          </p>
-        ) : null}
-        <div
-          className={
-            title ? "mt-4 flex flex-col gap-2.5" : "flex flex-col gap-2.5"
+          ref={panelRef}
+          data-sheet-panel
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? titleId : undefined}
+          aria-label={title ? undefined : accessibleName}
+          tabIndex={-1}
+          style={
+            dragY !== 0
+              ? { transform: `translate3d(0, ${dragY}px, 0)` }
+              : undefined
           }
+          className={cn(
+            "card-surface animate-rise pointer-events-auto relative z-10 mx-auto flex max-h-full w-full max-w-lg flex-col overflow-y-auto overscroll-contain px-4 pt-1.5 outline-none sm:max-h-[min(42rem,calc(100dvh-3rem))] sm:px-5 sm:pt-5",
+            !dragging &&
+              "transition-transform duration-300 ease-[var(--ease-spring)] motion-reduce:transition-none",
+          )}
         >
-          {children}
+          <div
+            aria-hidden
+            data-sheet-handle
+            onPointerDown={onHandlePointerDown}
+            onPointerMove={onHandlePointerMove}
+            onPointerUp={onHandlePointerUp}
+            onPointerCancel={onHandlePointerUp}
+            className="-mx-4 flex shrink-0 cursor-grab touch-none flex-col items-center pt-1 pb-2 active:cursor-grabbing sm:hidden"
+          >
+            <span className="h-1 w-9 rounded-full bg-border/90" />
+          </div>
+          {title || headerAction ? (
+            <div
+              data-sheet-header
+              className="mb-2.5 flex shrink-0 items-center justify-between gap-2.5"
+            >
+              {title ? (
+                <p
+                  id={titleId}
+                  className={cn(
+                    "min-w-0 flex-1 text-base font-semibold tracking-tight leading-snug sm:text-lg",
+                    headerAction ? "truncate" : "line-clamp-3 break-words",
+                  )}
+                >
+                  {title}
+                </p>
+              ) : (
+                <span />
+              )}
+              {headerAction ? (
+                <div className="shrink-0">{headerAction}</div>
+              ) : null}
+            </div>
+          ) : null}
+          <div data-sheet-body className="flex min-h-0 shrink flex-col gap-2">
+            {children}
+          </div>
         </div>
       </div>
     </div>

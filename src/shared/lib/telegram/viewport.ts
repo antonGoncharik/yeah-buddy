@@ -17,6 +17,7 @@ export type TelegramViewportSource = {
 
 export type ViewportSizes = {
   layoutHeight: number;
+  visualTop?: number;
   visualBottom?: number;
   visualHeight?: number;
   baselineHeight?: number;
@@ -199,7 +200,13 @@ export function syncTelegramViewport(
   root: HTMLElement,
   sizes: ViewportSizes,
 ): void {
-  const { layoutHeight, visualBottom, visualHeight, baselineHeight } = sizes;
+  const {
+    layoutHeight,
+    visualTop,
+    visualBottom,
+    visualHeight,
+    baselineHeight,
+  } = sizes;
   const style = root.style;
   const stable = webApp.viewportStableHeight;
   const fullscreen = webApp.isFullscreen === true;
@@ -266,10 +273,20 @@ export function syncTelegramViewport(
 
   if (open) {
     root.dataset.keyboard = "open";
-    style.setProperty("--app-fixed-bottom", asPx(overlay));
+    style.setProperty("--app-fixed-bottom", asPx(Math.max(chrome, overlay)));
+    if (
+      typeof visualTop === "number" &&
+      Number.isFinite(visualTop) &&
+      visualTop > 0
+    ) {
+      style.setProperty("--app-visual-top", asPx(visualTop));
+    } else {
+      style.removeProperty("--app-visual-top");
+    }
   } else {
     delete root.dataset.keyboard;
     style.removeProperty("--app-fixed-bottom");
+    style.removeProperty("--app-visual-top");
   }
 }
 
@@ -277,6 +294,7 @@ function currentSizes(): ViewportSizes {
   const viewport = window.visualViewport;
   return {
     layoutHeight: window.innerHeight,
+    visualTop: viewport?.offsetTop,
     visualBottom: viewport ? viewport.height + viewport.offsetTop : undefined,
     visualHeight: viewport?.height,
   };
@@ -288,6 +306,7 @@ export function bindTelegramViewport(
   webApp.ready?.();
 
   let baselineHeight = 0;
+  let focusOutTimer = 0;
 
   const sync = () => {
     const sizes = currentSizes();
@@ -308,6 +327,16 @@ export function bindTelegramViewport(
     sync();
   };
 
+  const onFocusOut = () => {
+    if (focusOutTimer) {
+      window.clearTimeout(focusOutTimer);
+    }
+    focusOutTimer = window.setTimeout(() => {
+      focusOutTimer = 0;
+      sync();
+    }, 30);
+  };
+
   sync();
   for (const event of EVENTS) {
     webApp.onEvent(event, sync);
@@ -319,6 +348,8 @@ export function bindTelegramViewport(
   viewport?.addEventListener("scroll", sync);
   window.addEventListener("resize", sync);
   window.addEventListener("orientationchange", onOrientation);
+  document.addEventListener("focusin", sync, true);
+  document.addEventListener("focusout", onFocusOut, true);
 
   return () => {
     for (const event of EVENTS) {
@@ -327,9 +358,14 @@ export function bindTelegramViewport(
     for (const id of timeouts) {
       window.clearTimeout(id);
     }
+    if (focusOutTimer) {
+      window.clearTimeout(focusOutTimer);
+    }
     viewport?.removeEventListener("resize", sync);
     viewport?.removeEventListener("scroll", sync);
     window.removeEventListener("resize", sync);
     window.removeEventListener("orientationchange", onOrientation);
+    document.removeEventListener("focusin", sync, true);
+    document.removeEventListener("focusout", onFocusOut, true);
   };
 }

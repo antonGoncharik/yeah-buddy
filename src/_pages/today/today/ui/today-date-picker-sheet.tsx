@@ -92,18 +92,18 @@ export function TodayDatePickerSheet({
       <div className="flex items-center gap-1">
         <button
           type="button"
-          className="flex size-11 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95"
+          className="flex size-10 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95"
           aria-label="Предыдущий месяц"
           onClick={() => goMonth(-1)}
         >
-          <ChevronLeft className="size-6" />
+          <ChevronLeft className="size-5" />
         </button>
-        <p className="min-w-0 flex-1 truncate text-center text-lg font-medium capitalize">
+        <p className="min-w-0 flex-1 truncate text-center text-base font-semibold capitalize">
           {formatYearMonth(month)}
         </p>
         <button
           type="button"
-          className="flex size-11 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95 disabled:opacity-30"
+          className="flex size-10 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted active:scale-95 disabled:opacity-30"
           aria-label="Следующий месяц"
           disabled={!canNext}
           onClick={() => {
@@ -113,7 +113,7 @@ export function TodayDatePickerSheet({
             goMonth(1);
           }}
         >
-          <ChevronRight className="size-6" />
+          <ChevronRight className="size-5" />
         </button>
       </div>
 
@@ -121,7 +121,7 @@ export function TodayDatePickerSheet({
         {WEEKDAY_LABELS.map((label) => (
           <span
             key={label}
-            className="py-1 text-center text-xs font-medium text-muted-foreground"
+            className="py-0.5 text-center text-xs font-medium text-muted-foreground"
           >
             {label}
           </span>
@@ -145,7 +145,7 @@ export function TodayDatePickerSheet({
               aria-current={selected ? "date" : undefined}
               aria-label={formatIsoDate(cell.date, "d MMMM")}
               className={cn(
-                "font-num relative flex h-11 w-full flex-col items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-25",
+                "font-num relative flex h-10 w-full flex-col items-center justify-center rounded-xl text-sm font-medium transition-[background-color,transform,color] duration-200 ease-[var(--ease-out-soft)] active:scale-95 disabled:pointer-events-none disabled:opacity-25",
                 cell.inMonth ? "text-foreground" : "text-muted-foreground",
                 isFuture && !selected ? "text-foreground/80" : null,
                 selected
@@ -185,12 +185,12 @@ export function TodayDatePickerSheet({
         Доступно планирование рациона до 7 дней вперёд
       </p>
 
-      <div className="mt-0.5 grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-1.5">
         {date !== today ? (
           <Button
             type="button"
             variant="outline"
-            className="h-11 text-sm"
+            className="h-10 px-2 text-xs font-medium"
             onClick={() => pick(today)}
           >
             Сегодня
@@ -199,7 +199,7 @@ export function TodayDatePickerSheet({
           <Button
             type="button"
             variant="outline"
-            className="h-11 text-sm"
+            className="h-10 px-2 text-xs font-medium"
             onClick={() => pick(tomorrow)}
           >
             На завтра
@@ -207,21 +207,23 @@ export function TodayDatePickerSheet({
         )}
         <Link
           href="/today/week"
-          className={cn(buttonVariants({ variant: "outline" }), "h-11 text-sm")}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-10 px-2 text-xs font-medium",
+          )}
         >
           Неделя
         </Link>
+        <Link
+          href="/today/history"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-10 px-2 text-xs font-medium",
+          )}
+        >
+          История еды
+        </Link>
       </div>
-
-      <Link
-        href="/today/history"
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "h-11 w-full text-sm",
-        )}
-      >
-        История еды
-      </Link>
     </SheetFrame>
   );
 }

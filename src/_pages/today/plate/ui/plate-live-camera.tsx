@@ -111,7 +111,7 @@ export function PlateLiveCamera({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-black">
+    <div className="fixed inset-x-0 top-0 bottom-[var(--app-chrome-bottom,0px)] z-40 flex flex-col bg-black">
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <video
           ref={videoRef}
@@ -129,7 +129,7 @@ export function PlateLiveCamera({
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 flex items-center justify-center p-8"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 pt-[max(2rem,var(--app-safe-top))]"
         >
           <div className="relative aspect-square w-full max-w-72">
             <span className="absolute top-0 left-0 size-7 rounded-tl-2xl border-t-2 border-l-2 border-white/65" />

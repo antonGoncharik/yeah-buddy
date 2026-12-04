@@ -123,47 +123,49 @@ export function SessionSwapSheetContent({
         </p>
       ) : null}
 
-      <div className="flex max-h-[52vh] flex-col gap-2 overflow-y-auto pr-0.5">
-        {visible.map((option) => {
-          const isPending = pendingId === option.exerciseId;
-          return (
-            <button
-              key={option.exerciseId}
-              type="button"
-              disabled={pendingId != null}
-              onClick={() => {
-                haptic("tap");
-                onPick(option.exerciseId, option.name);
-              }}
-              className={cn(
-                "surface-inset flex min-h-14 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-all duration-150 hover:bg-muted/80 active:scale-[0.99] disabled:opacity-50",
-                isPending && "ring-1.5 ring-primary/50",
-              )}
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-base font-semibold text-foreground">
-                  {option.name}
-                </span>
-                {option.line ? (
-                  <span className="font-num text-xs text-muted-foreground">
-                    {option.line}
+      {visible.length > 0 ? (
+        <div className="flex min-h-0 shrink flex-col gap-1.5 overflow-y-auto overscroll-contain pr-0.5">
+          {visible.map((option) => {
+            const isPending = pendingId === option.exerciseId;
+            return (
+              <button
+                key={option.exerciseId}
+                type="button"
+                disabled={pendingId != null}
+                onClick={() => {
+                  haptic("tap");
+                  onPick(option.exerciseId, option.name);
+                }}
+                className={cn(
+                  "surface-inset flex min-h-12 w-full shrink-0 items-center justify-between gap-3 px-3 py-2 text-left transition-all duration-150 hover:bg-muted/80 active:scale-[0.99] disabled:opacity-50",
+                  isPending && "ring-1.5 ring-primary/50",
+                )}
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-base font-semibold text-foreground">
+                    {option.name}
                   </span>
-                ) : null}
-              </span>
-              <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className="rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border/50">
-                  {SWAP_EQUIPMENT_LABELS[option.equipment]}
+                  {option.line ? (
+                    <span className="font-num text-xs text-muted-foreground">
+                      {option.line}
+                    </span>
+                  ) : null}
                 </span>
-                {!option.fromCatalog ? (
-                  <span className="text-[10px] font-medium text-primary">
-                    в твоих
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border/50">
+                    {SWAP_EQUIPMENT_LABELS[option.equipment]}
                   </span>
-                ) : null}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                  {!option.fromCatalog ? (
+                    <span className="text-[10px] font-medium text-primary">
+                      в твоих
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </SheetFrame>
   );
 }

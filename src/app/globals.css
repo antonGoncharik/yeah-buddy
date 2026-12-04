@@ -597,6 +597,48 @@ html[data-keyboard="open"] .app-sticky-actions [data-keyboard-secondary] {
   pointer-events: none;
 }
 
+[data-sheet-panel] {
+  border-radius: 1.5rem 1.5rem 0 0;
+  padding-bottom: max(1rem, calc(var(--app-safe-bottom) + 0.5rem));
+}
+
+@media (min-width: 640px) {
+  [data-sheet-panel] {
+    border-radius: 1.75rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+html[data-keyboard="open"] [data-sheet-panel],
+html[data-field-focus] [data-sheet-panel] {
+  padding-top: 0.25rem;
+  padding-bottom: 0.625rem;
+}
+
+@media (min-width: 640px) {
+  html[data-keyboard="open"] [data-sheet-panel],
+  html[data-field-focus] [data-sheet-panel] {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+html[data-keyboard="open"] [data-sheet-handle],
+html[data-field-focus] [data-sheet-handle] {
+  padding-top: 0.125rem;
+  padding-bottom: 0.375rem;
+}
+
+html[data-keyboard="open"] [data-sheet-header],
+html[data-field-focus] [data-sheet-header] {
+  margin-bottom: 0.375rem;
+}
+
+html[data-keyboard="open"] [data-sheet-body],
+html[data-field-focus] [data-sheet-body] {
+  gap: 0.375rem;
+}
+
 @utility card-surface {
   border-radius: var(--radius-2xl);
   border: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
@@ -1004,6 +1046,29 @@ html[data-density="compact"]:not(:has([data-onboarding-ui])) .card-surface {
   border-radius: 0.875rem;
   padding: 0.375rem 0.625rem;
   box-shadow: 0 1px 2px oklch(0.26 0.04 50 / 4%);
+}
+
+html[data-density="compact"]:not(:has([data-onboarding-ui]))
+  [data-sheet-panel] {
+  border-radius: 1.125rem 1.125rem 0 0;
+  padding: 0.25rem 0.75rem max(0.75rem, calc(var(--app-safe-bottom) + 0.375rem));
+}
+
+@media (min-width: 640px) {
+  html[data-density="compact"]:not(:has([data-onboarding-ui]))
+    [data-sheet-panel] {
+    border-radius: 1.25rem;
+    padding: 0.875rem;
+  }
+}
+
+html[data-density="compact"][data-keyboard="open"]:not(
+    :has([data-onboarding-ui])
+  )
+  [data-sheet-panel],
+html[data-density="compact"][data-field-focus]:not(:has([data-onboarding-ui]))
+  [data-sheet-panel] {
+  padding-bottom: 0.5rem;
 }
 
 html[data-density="compact"]:not(:has([data-onboarding-ui])) .surface-inset {

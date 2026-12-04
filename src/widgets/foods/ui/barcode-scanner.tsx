@@ -62,7 +62,7 @@ export function BarcodeScanner({
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-black">
+    <div className="fixed inset-x-0 top-0 bottom-[var(--app-chrome-bottom,0px)] z-50 flex flex-col bg-black">
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <video
           ref={videoRef}

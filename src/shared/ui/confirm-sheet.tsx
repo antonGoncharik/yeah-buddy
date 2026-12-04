@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/shared/lib/core";
 import { Button } from "@/shared/ui/button";
 import type { ConfirmOptions } from "@/shared/ui/confirm-types";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
@@ -13,24 +14,32 @@ export function ConfirmSheet({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const confirmLabel = options.confirmLabel ?? "Да";
+  const cancelLabel = options.cancelLabel ?? "Оставить";
+  const stacked = Math.max(confirmLabel.length, cancelLabel.length) > 15;
+
   return (
     <SheetFrame title={options.message} onCancel={onCancel}>
-      <Button
-        type="button"
-        variant={options.destructive ? "destructive" : "default"}
-        className="h-14 text-lg"
-        onClick={onConfirm}
+      <div
+        className={cn("grid gap-2", stacked ? "grid-cols-1" : "grid-cols-2")}
       >
-        {options.confirmLabel ?? "Да"}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        className="h-12 text-base"
-        onClick={onCancel}
-      >
-        {options.cancelLabel ?? "Оставить"}
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className={cn("h-11 text-base", stacked && "order-2")}
+          onClick={onCancel}
+        >
+          {cancelLabel}
+        </Button>
+        <Button
+          type="button"
+          variant={options.destructive ? "destructive" : "default"}
+          className={cn("h-11 text-base", stacked && "order-1")}
+          onClick={onConfirm}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
     </SheetFrame>
   );
 }

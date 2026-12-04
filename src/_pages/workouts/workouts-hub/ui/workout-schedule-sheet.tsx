@@ -163,15 +163,15 @@ export function WorkoutScheduleSheet({
 
   return (
     <SheetFrame title="Расписание тренировок" onCancel={onCancel}>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
         {/* 1. Weekly Rhythm */}
-        <div className="surface-inset flex flex-col gap-2.5 p-3">
+        <div className="surface-inset flex flex-col gap-1.5 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               Постоянные дни недели
             </span>
-            <span className="text-xs text-muted-foreground">
-              Очередь идёт по кругу
+            <span className="text-[11px] text-muted-foreground">
+              Очередь по кругу
             </span>
           </div>
 
@@ -186,7 +186,7 @@ export function WorkoutScheduleSheet({
                   disabled={saving}
                   onClick={() => toggleWeekday(isoDay)}
                   className={cn(
-                    "flex h-10 items-center justify-center rounded-xl text-sm font-semibold transition-all duration-150 active:scale-95",
+                    "flex h-8 items-center justify-center rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95",
                     active
                       ? "bg-primary text-primary-foreground shadow-2xs"
                       : "bg-card/80 text-foreground hover:bg-muted",
@@ -198,7 +198,7 @@ export function WorkoutScheduleSheet({
             })}
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {WORKOUT_RHYTHM_PRESETS.map((preset) => {
               const matches =
                 preset.weekdays.length === weekdays.length &&
@@ -210,7 +210,7 @@ export function WorkoutScheduleSheet({
                   disabled={saving}
                   onClick={() => applyPreset(preset.weekdays)}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                    "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
                     matches
                       ? "border-primary/40 bg-primary/12 text-primary"
                       : "border-border/60 bg-card/70 text-muted-foreground hover:text-foreground",
@@ -224,26 +224,26 @@ export function WorkoutScheduleSheet({
         </div>
 
         {/* 2. Month Calendar */}
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1">
             <button
               type="button"
-              className="flex size-10 items-center justify-center rounded-xl text-foreground hover:bg-muted active:scale-95"
+              className="flex size-8 items-center justify-center rounded-xl text-foreground hover:bg-muted active:scale-95"
               aria-label="Предыдущий месяц"
               onClick={() => {
                 haptic("tick");
                 setMonth((m) => shiftYearMonth(m, -1));
               }}
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft className="size-4.5" />
             </button>
-            <p className="min-w-0 flex-1 truncate text-center text-base font-semibold capitalize">
+            <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold capitalize">
               {formatYearMonth(month)}
             </p>
             <button
               type="button"
               disabled={!canNext}
-              className="flex size-10 items-center justify-center rounded-xl text-foreground hover:bg-muted active:scale-95 disabled:opacity-30"
+              className="flex size-8 items-center justify-center rounded-xl text-foreground hover:bg-muted active:scale-95 disabled:opacity-30"
               aria-label="Следующий месяц"
               onClick={() => {
                 if (!canNext) return;
@@ -251,15 +251,15 @@ export function WorkoutScheduleSheet({
                 setMonth((m) => shiftYearMonth(m, 1));
               }}
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-4.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1">
+          <div className="grid grid-cols-7 gap-y-0.5">
             {WEEKDAY_LABELS.map((label) => (
               <span
                 key={label}
-                className="py-0.5 text-center text-xs font-medium text-muted-foreground"
+                className="text-center text-[11px] font-medium text-muted-foreground"
               >
                 {label}
               </span>
@@ -282,7 +282,7 @@ export function WorkoutScheduleSheet({
                     setSelectedDate(cell.date);
                   }}
                   className={cn(
-                    "font-num relative flex h-12 flex-col items-center justify-center rounded-xl text-sm font-medium transition-all duration-150 active:scale-95 disabled:opacity-35",
+                    "font-num relative flex h-9 flex-col items-center justify-center rounded-xl text-xs font-medium transition-all duration-150 active:scale-95 disabled:opacity-35",
                     cell.inMonth ? "text-foreground" : "text-muted-foreground",
                     isSelected
                       ? "bg-primary font-bold text-primary-foreground shadow-2xs"
@@ -292,12 +292,14 @@ export function WorkoutScheduleSheet({
                     isToday && !isSelected ? "ring-1.5 ring-primary/45" : null,
                   )}
                 >
-                  <span>{Number(cell.date.slice(8))}</span>
-                  <span className="mt-0.5 flex h-3 items-center justify-center">
+                  <span className="leading-none">
+                    {Number(cell.date.slice(8))}
+                  </span>
+                  <span className="mt-0.5 flex h-2.5 items-center justify-center">
                     {completed ? (
                       <Check
                         className={cn(
-                          "size-3",
+                          "size-2.5",
                           isSelected
                             ? "text-primary-foreground"
                             : "text-emerald-600 dark:text-emerald-400",
@@ -322,27 +324,51 @@ export function WorkoutScheduleSheet({
 
         {/* 3. Selected Day Inspector */}
         {isEditableDate ? (
-          <div className="surface-inset flex flex-col gap-2.5 p-3">
+          <div className="surface-inset flex flex-col gap-1.5 px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <CalendarDays className="size-4 text-primary" />
-                {selectedDate === today
-                  ? "Сегодня"
-                  : formatIsoDate(selectedDate, "d MMMM, EEE")}
-              </span>
-              {selectedDay?.templateName ? (
-                <span className="truncate text-xs font-medium text-primary">
-                  {selectedDay.templateName}
+              <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
+                <CalendarDays className="size-3.5 shrink-0 text-primary" />
+                <span className="truncate">
+                  {selectedDate === today
+                    ? "Сегодня"
+                    : formatIsoDate(selectedDate, "d MMMM, EEE")}
                 </span>
-              ) : (
-                <span className="text-xs text-muted-foreground">Отдых</span>
-              )}
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {selectedDay?.templateName ? (
+                  <span className="max-w-32 truncate text-xs font-medium text-primary">
+                    {selectedDay.templateName}
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Отдых</span>
+                )}
+                {selectedDate === today && selectedDay?.isTraining ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      const tomorrow = nextIsoDate(today);
+                      void applyMutation({
+                        action: "postpone",
+                        from_date: today,
+                        to_date: tomorrow,
+                        template_id: selectedDay.pinnedTemplateId ?? null,
+                      });
+                      setSelectedDate(tomorrow);
+                    }}
+                    className="rounded-lg border border-border/70 bg-card px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                  >
+                    На завтра →
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">
               <Button
                 type="button"
                 size="sm"
+                className="h-8 text-xs"
                 variant={
                   selectedDay?.isTraining === true ? "default" : "outline"
                 }
@@ -361,6 +387,7 @@ export function WorkoutScheduleSheet({
               <Button
                 type="button"
                 size="sm"
+                className="h-8 text-xs"
                 variant={
                   selectedDay?.isTraining === false && hasOverride
                     ? "default"
@@ -380,6 +407,7 @@ export function WorkoutScheduleSheet({
               <Button
                 type="button"
                 size="sm"
+                className="h-8 text-xs"
                 variant={!hasOverride ? "secondary" : "outline"}
                 disabled={saving || !hasOverride}
                 onClick={() =>
@@ -394,81 +422,57 @@ export function WorkoutScheduleSheet({
             </div>
 
             {selectedDay?.isTraining && activeTemplates.length > 1 ? (
-              <div className="flex flex-col gap-1.5 pt-0.5">
-                <span className="text-xs text-muted-foreground">
-                  Шаблон в этот день:
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-0.5 text-[11px] text-muted-foreground">
+                  Шаблон:
                 </span>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() =>
-                      void applyMutation({
-                        action: "set_day",
-                        date: selectedDate,
-                        state: "training",
-                        template_id: null,
-                      })
-                    }
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                      selectedDay.pinnedTemplateId == null
-                        ? "border-primary/40 bg-primary/12 text-primary"
-                        : "border-border/60 bg-card/70 text-muted-foreground",
-                    )}
-                  >
-                    По очереди
-                  </button>
-                  {activeTemplates.map((tpl) => {
-                    const pinned = selectedDay.pinnedTemplateId === tpl.id;
-                    return (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        disabled={saving}
-                        onClick={() =>
-                          void applyMutation({
-                            action: "set_day",
-                            date: selectedDate,
-                            state: "training",
-                            template_id: tpl.id,
-                          })
-                        }
-                        className={cn(
-                          "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                          pinned
-                            ? "border-primary/40 bg-primary/12 text-primary"
-                            : "border-border/60 bg-card/70 text-muted-foreground",
-                        )}
-                      >
-                        {tpl.name}
-                      </button>
-                    );
-                  })}
-                </div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    void applyMutation({
+                      action: "set_day",
+                      date: selectedDate,
+                      state: "training",
+                      template_id: null,
+                    })
+                  }
+                  className={cn(
+                    "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                    selectedDay.pinnedTemplateId == null
+                      ? "border-primary/40 bg-primary/12 text-primary"
+                      : "border-border/60 bg-card/70 text-muted-foreground",
+                  )}
+                >
+                  По очереди
+                </button>
+                {activeTemplates.map((tpl) => {
+                  const pinned = selectedDay.pinnedTemplateId === tpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      disabled={saving}
+                      onClick={() =>
+                        void applyMutation({
+                          action: "set_day",
+                          date: selectedDate,
+                          state: "training",
+                          template_id: tpl.id,
+                        })
+                      }
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                        pinned
+                          ? "border-primary/40 bg-primary/12 text-primary"
+                          : "border-border/60 bg-card/70 text-muted-foreground",
+                      )}
+                    >
+                      {tpl.name}
+                    </button>
+                  );
+                })}
               </div>
-            ) : null}
-
-            {selectedDate === today && selectedDay?.isTraining ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-0.5 w-full"
-                disabled={saving}
-                onClick={() => {
-                  const tomorrow = nextIsoDate(today);
-                  void applyMutation({
-                    action: "postpone",
-                    from_date: today,
-                    to_date: tomorrow,
-                    template_id: selectedDay.pinnedTemplateId ?? null,
-                  });
-                  setSelectedDate(tomorrow);
-                }}
-              >
-                Перенести с сегодня на завтра
-              </Button>
             ) : null}
           </div>
         ) : null}
