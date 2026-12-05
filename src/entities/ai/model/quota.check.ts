@@ -3,6 +3,7 @@ import {
   availableGeminiKeys,
   geminiCooldownUntil,
   isGeminiLimit,
+  isGeminiTransient,
   noteGeminiLimited,
   readGeminiKey,
   readGeminiKeys,
@@ -207,6 +208,19 @@ assertEqual(
   isGeminiLimit(502, { error: { status: "INTERNAL" } }),
   false,
   "other error",
+);
+assertEqual(isGeminiTransient(503, null), true, "http 503 is transient");
+assertEqual(isGeminiTransient(502, null), true, "http 502 is transient");
+assertEqual(
+  isGeminiTransient(200, { error: { status: "UNAVAILABLE" } }),
+  true,
+  "unavailable payload is transient",
+);
+assertEqual(isGeminiTransient(400, null), false, "http 400 is not transient");
+assertEqual(
+  isGeminiTransient(429, null),
+  false,
+  "http 429 is limit not transient",
 );
 
 console.log("ai quota keys ok");
