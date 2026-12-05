@@ -202,10 +202,15 @@ export function readEnergyGoal(data: unknown): EnergyGoalOffer | null {
     return null;
   }
   const currentRest = toNumber(row.currentRestKcal);
+  const currentTraining = toNumber(row.currentTrainingKcal);
+  const trainingKcal = toNumber(row.trainingKcal);
   return {
     expenditure,
     currentRestKcal: currentRest > 0 ? currentRest : null,
     restKcal,
+    currentTrainingKcal: currentTraining > 0 ? currentTraining : null,
+    trainingKcal:
+      trainingKcal > 0 && trainingKcal !== restKcal ? trainingKcal : null,
     goal: row.goal,
     delta: row.delta,
     span: row.span,

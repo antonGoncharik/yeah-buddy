@@ -13,7 +13,11 @@ import {
   type EnergyGoalPlan,
   energyGoalOffer,
 } from "@/entities/nutrition/@x/energy-goal";
-import type { UserSettings } from "@/entities/user/@x/energy-goal";
+import {
+  effectiveTrainingDay,
+  gymFeaturesEnabled,
+  type UserSettings,
+} from "@/entities/user/@x/energy-goal";
 import {
   getUserSettings,
   saveUserSettings,
@@ -63,7 +67,7 @@ export async function applyEnergyGoal(
     return { energyGoal: null };
   }
 
-  const day = await writeTodayTargets(userId, today, plan);
+  const day = await writeTodayTargets(userId, today, plan, settings);
   const saved = await saveUserSettings(userId, {
     rest_protein: plan.rest.protein,
     rest_fat: plan.rest.fat,
@@ -136,6 +140,7 @@ function offerFrom(
       fact_kcal: day.fact_kcal,
       target_kcal: day.target_kcal,
       body_weight: day.body_weight,
+      is_training_day: day.is_training_day,
     })),
     goal: settings.goal,
     sex: settings.sex,
@@ -148,6 +153,7 @@ function offerFrom(
     trainingCarbs: settings.training_carbs,
     dismissedKcal: settings.energy_goal_dismissed_kcal,
     height_cm: settings.height_cm,
+    gymEnabled: gymFeaturesEnabled(settings),
   });
 }
 
@@ -155,13 +161,16 @@ async function writeTodayTargets(
   userId: string,
   today: string,
   plan: EnergyGoalPlan,
+  settings: UserSettings,
 ): Promise<DayWithMeals | null> {
   const day = await getDayByDate(userId, today);
   if (!day) {
     return null;
   }
 
-  const targets = day.is_training_day ? plan.training : plan.rest;
+  const targets = effectiveTrainingDay(settings, day)
+    ? plan.training
+    : plan.rest;
   const supabase = createSupabaseServerClient();
   const updated = await supabase
     .from("days")

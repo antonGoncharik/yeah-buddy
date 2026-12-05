@@ -55,9 +55,13 @@ const MAX_CARBS_G = 500;
 
 export type EnergyGoalPlan = {
   expenditure: number;
-  /** Rest-day kcal already saved in settings. Not today's training target. */
+  /** Rest-day kcal already saved in settings. */
   currentRestKcal: number;
   restKcal: number;
+  /** Training-day kcal already saved in settings when gym mode is on. */
+  currentTrainingKcal: number | null;
+  /** Null when gym mode is off or training matches rest. */
+  trainingKcal: number | null;
   goal: UserGoal;
   restCarbs: number;
   trainingCarbs: number;
@@ -73,6 +77,10 @@ export type EnergyGoalOffer = {
   /** Null when an older cached payload has no rest-day baseline. */
   currentRestKcal: number | null;
   restKcal: number;
+  /** Null when gym mode is off or an older cached payload has no training baseline. */
+  currentTrainingKcal: number | null;
+  /** Null when gym mode is off or training matches rest. */
+  trainingKcal: number | null;
   goal: UserGoal;
   delta: number;
   span: number;
@@ -92,6 +100,7 @@ export function energyGoalOffer(input: {
   trainingCarbs?: number;
   dismissedKcal: number | null;
   training_load?: TrainingLoad;
+  gymEnabled?: boolean;
 }): EnergyGoalPlan | null {
   if (input.goal == null) {
     return null;
@@ -112,13 +121,50 @@ export function energyGoalOffer(input: {
     return null;
   }
 
+  const gymEnabled = input.gymEnabled !== false;
+  const load: TrainingLoad = !gymEnabled
+    ? "home"
+    : (input.training_load ??
+      (input.trainingCarbs != null && input.trainingCarbs <= input.restCarbs
+        ? "home"
+        : "gym"));
+  const extraCarbs = trainingExtraCarbsG({
+    goal: input.goal,
+    load,
+  });
+  const trainingDays =
+    gymEnabled && extraCarbs > 0
+      ? input.days.filter(
+          (day) =>
+            day.date >= energy.from &&
+            day.date <= energy.to &&
+            day.is_training_day === true,
+        ).length
+      : 0;
+  const trainingShare =
+    windowDays > 0 ? Math.min(1, trainingDays / windowDays) : 0;
+
   const currentKcal = calcKcalFromMacros(
     input.restProtein,
     input.restFat,
     input.restCarbs,
   );
+  const currentTrainingKcal =
+    gymEnabled && input.trainingCarbs != null
+      ? calcKcalFromMacros(
+          input.trainingProtein,
+          input.trainingFat,
+          input.trainingCarbs,
+        )
+      : null;
+
+  // Expenditure is the weekly daily average across rest + training days.
+  // Offset the rest-day target by the training-day carb bump weighted by
+  // actual training frequency so the weekly average lands on the goal pace.
+  const idealAvg =
+    energy.kcal + goalShiftKcal(input.goal, energy.endKg, input.goal_pace);
   const ideal = clampGoalKcal(
-    energy.kcal + goalShiftKcal(input.goal, energy.endKg, input.goal_pace),
+    idealAvg - trainingShare * extraCarbs * 4,
     input.sex,
   );
   const maxShift = MAX_GOAL_SHIFT_KCAL_PER_WEEK * (energy.span / 7);
@@ -161,30 +207,22 @@ export function energyGoalOffer(input: {
     energy.endKg,
     input.goal,
   );
-  const load =
-    input.training_load ??
-    (input.trainingCarbs != null && input.trainingCarbs <= input.restCarbs
-      ? "home"
-      : "gym");
-  const trainingCarbs = Math.min(
-    MAX_CARBS_G,
-    rest.carbs +
-      trainingExtraCarbsG({
-        goal: input.goal,
-        load,
-      }),
-  );
+  const trainingCarbs = Math.min(MAX_CARBS_G, rest.carbs + extraCarbs);
   const training: Macros = {
     protein: trainingProtein,
     fat: trainingFat,
     carbs: trainingCarbs,
     kcal: calcKcalFromMacros(trainingProtein, trainingFat, trainingCarbs),
   };
+  const trainingKcal =
+    gymEnabled && training.kcal !== rest.kcal ? training.kcal : null;
 
   return {
     expenditure: energy.kcal,
     currentRestKcal: currentKcal,
     restKcal: rest.kcal,
+    currentTrainingKcal,
+    trainingKcal,
     goal: input.goal,
     restCarbs: rest.carbs,
     trainingCarbs,
@@ -210,6 +248,8 @@ export function energyGoalPayload(
     expenditure: plan.expenditure,
     currentRestKcal: plan.currentRestKcal,
     restKcal: plan.restKcal,
+    currentTrainingKcal: plan.currentTrainingKcal,
+    trainingKcal: plan.trainingKcal,
     goal: plan.goal,
     delta: plan.delta,
     span: plan.span,
@@ -220,12 +260,16 @@ type EnergyGoalInputs = {
   days: EnergyDay[];
   goal: UserGoal | null;
   sex: UserSex | null;
+  goal_pace?: UserGoalPace | null;
+  height_cm?: number | null;
   restProtein: number;
   restFat: number;
   restCarbs: number;
   trainingProtein: number;
   trainingFat: number;
+  trainingCarbs?: number;
   dismissedKcal: number | null;
+  gymEnabled?: boolean;
 };
 
 /** One line on Today when the offer is not ready yet — what to log next. */
@@ -246,12 +290,16 @@ export function energyGoalHint(
     days: input.days,
     goal: input.goal,
     sex: input.sex,
+    goal_pace: input.goal_pace,
+    height_cm: input.height_cm,
     restProtein: input.restProtein,
     restFat: input.restFat,
     restCarbs: input.restCarbs,
     trainingProtein: input.trainingProtein,
     trainingFat: input.trainingFat,
+    trainingCarbs: input.trainingCarbs,
     dismissedKcal: input.dismissedKcal,
+    gymEnabled: input.gymEnabled,
   };
 
   if (energyGoalOffer(offerInput) != null) {
@@ -298,18 +346,31 @@ export function energyGoalHint(
 
 export function energyGoalLine(offer: EnergyGoalOffer): string {
   const burn = formatKcalPlain(offer.expenditure);
-  const goal = formatKcalPlain(offer.restKcal);
+  const rest = formatKcalPlain(offer.restKcal);
+  const training =
+    offer.trainingKcal != null && offer.trainingKcal !== offer.restKcal
+      ? formatKcalPlain(offer.trainingKcal)
+      : null;
   const scale =
     Math.abs(offer.delta) < STEADY_KG
       ? "Вес стоит."
       : `Вес ${formatSignedBodyWeight(offer.delta)} кг за ${offer.span} ${pluralDays(offer.span)}.`;
+  if (training != null) {
+    if (offer.goal === "lose") {
+      return `${scale} Расход около ${burn}. На сушку: ${rest} на отдыхе, ${training} в зал.`;
+    }
+    if (offer.goal === "gain") {
+      return `${scale} Расход около ${burn}. На набор: ${rest} на отдыхе, ${training} в зал.`;
+    }
+    return `${scale} Расход около ${burn}. Держать: ${rest} на отдыхе, ${training} в зал.`;
+  }
   if (offer.goal === "lose") {
-    return `${scale} Расход около ${burn}. На сушку цель ${goal}.`;
+    return `${scale} Расход около ${burn}. На сушку цель ${rest}.`;
   }
   if (offer.goal === "gain") {
-    return `${scale} Расход около ${burn}. На набор цель ${goal}.`;
+    return `${scale} Расход около ${burn}. На набор цель ${rest}.`;
   }
-  return `${scale} Расход около ${burn}. Держать около ${goal}.`;
+  return `${scale} Расход около ${burn}. Держать около ${rest}.`;
 }
 
 function goalShiftKcal(

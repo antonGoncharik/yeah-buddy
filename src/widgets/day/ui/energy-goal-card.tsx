@@ -59,13 +59,42 @@ export function EnergyGoalCard({
     });
   }, [offer.restKcal]);
 
+  const hasTrainingSplit =
+    offer.trainingKcal != null && offer.trainingKcal !== offer.restKcal;
   const currentRestKcal = offer.currentRestKcal;
-  const shift =
+  const currentTrainingKcal = offer.currentTrainingKcal;
+  const restMoved =
     currentRestKcal != null &&
     currentRestKcal > 0 &&
-    Math.abs(offer.restKcal - currentRestKcal) >= 50
-      ? `Сейчас ${formatKcal(currentRestKcal)} → ${formatKcal(offer.restKcal)} на отдыхе.`
-      : null;
+    Math.abs(offer.restKcal - currentRestKcal) >= 50;
+  const trainingMoved =
+    hasTrainingSplit &&
+    offer.trainingKcal != null &&
+    currentTrainingKcal != null &&
+    currentTrainingKcal > 0 &&
+    Math.abs(offer.trainingKcal - currentTrainingKcal) >= 50;
+
+  const shiftLines: string[] = [];
+  if (hasTrainingSplit && (restMoved || trainingMoved)) {
+    if (currentRestKcal != null && currentRestKcal > 0) {
+      shiftLines.push(
+        `Отдых: ${formatKcal(currentRestKcal)} → ${formatKcal(offer.restKcal)} ккал`,
+      );
+    }
+    if (
+      offer.trainingKcal != null &&
+      currentTrainingKcal != null &&
+      currentTrainingKcal > 0
+    ) {
+      shiftLines.push(
+        `Зал: ${formatKcal(currentTrainingKcal)} → ${formatKcal(offer.trainingKcal)} ккал`,
+      );
+    }
+  } else if (!hasTrainingSplit && restMoved && currentRestKcal != null) {
+    shiftLines.push(
+      `Сейчас ${formatKcal(currentRestKcal)} → ${formatKcal(offer.restKcal)} ккал`,
+    );
+  }
 
   return (
     <section
@@ -86,15 +115,17 @@ export function EnergyGoalCard({
         >
           {energyGoalLine(offer)}
         </p>
-        {shift ? (
-          <div className="surface-inset mt-2.5 px-3 py-2 text-sm font-medium">
-            {shift}
+        {shiftLines.length > 0 ? (
+          <div className="surface-inset mt-2.5 flex flex-col gap-0.5 px-3 py-2 text-sm font-medium">
+            {shiftLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </div>
         ) : null}
         <p className="mt-2.5 text-sm leading-snug text-muted-foreground">
-          Цифра — цель дня отдыха, не вчерашней тренировки. Расход считается по
-          всей еде и весу за эти недели. «Поставить» обновит и отдых, и зал: в
-          зале углеводов больше.
+          {hasTrainingSplit
+            ? "Расход посчитан по всей еде и весу за эти недели. «Поставить» обновит цели и для отдыха, и для зала."
+            : "Расход посчитан по всей еде и весу за эти недели."}
         </p>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

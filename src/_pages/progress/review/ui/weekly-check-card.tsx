@@ -10,7 +10,7 @@ import {
   energyGoalPayload,
   goalForecastLine,
 } from "@/entities/nutrition";
-import { readSettingsPayload } from "@/entities/user";
+import { gymFeaturesEnabled, readSettingsPayload } from "@/entities/user";
 import { isRecord, peekJson, postJson } from "@/shared/api";
 import { LOAD_FAILED, reportActionError } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
@@ -22,6 +22,7 @@ function reviewDaysToEnergy(days: ReviewBrief["nutrition"]["days"]) {
     fact_kcal: day.kcal,
     target_kcal: day.kcal_target,
     body_weight: day.weight,
+    is_training_day: day.training,
   }));
 }
 
@@ -34,8 +35,10 @@ export function WeeklyCheckCard({ brief }: { brief: ReviewBrief }) {
     if (!settings?.goal) {
       return null;
     }
+    const gymEnabled = gymFeaturesEnabled(settings);
+    const days = reviewDaysToEnergy(brief.nutrition.days);
     const plan = energyGoalOffer({
-      days: reviewDaysToEnergy(brief.nutrition.days),
+      days,
       goal: settings.goal,
       sex: settings.sex,
       goal_pace: settings.goal_pace,
@@ -47,6 +50,7 @@ export function WeeklyCheckCard({ brief }: { brief: ReviewBrief }) {
       trainingFat: settings.training_fat,
       trainingCarbs: settings.training_carbs,
       dismissedKcal: settings.energy_goal_dismissed_kcal,
+      gymEnabled,
     });
     if (!plan) {
       return null;
@@ -54,15 +58,19 @@ export function WeeklyCheckCard({ brief }: { brief: ReviewBrief }) {
     return {
       offer: energyGoalPayload(plan),
       hint: energyGoalHint({
-        days: reviewDaysToEnergy(brief.nutrition.days),
+        days,
         goal: settings.goal,
         sex: settings.sex,
+        goal_pace: settings.goal_pace,
+        height_cm: settings.height_cm,
         restProtein: settings.rest_protein,
         restFat: settings.rest_fat,
         restCarbs: settings.rest_carbs,
         trainingProtein: settings.training_protein,
         trainingFat: settings.training_fat,
+        trainingCarbs: settings.training_carbs,
         dismissedKcal: settings.energy_goal_dismissed_kcal,
+        gymEnabled,
         accountAgeDays: null,
       }),
     };

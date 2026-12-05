@@ -80,7 +80,7 @@ assert(lose != null, "lose offer");
 if (lose) {
   assertEqual(
     energyGoalLine(lose),
-    "Вес стоит. Расход около 2400. На сушку цель 1970.",
+    "Вес стоит. Расход около 2400. На сушку: 1970 на отдыхе, 2070 в зал.",
     "cut line",
   );
   const payload = energyGoalPayload(lose);
@@ -93,6 +93,11 @@ if (lose) {
       payload.currentRestKcal,
       2230,
       "payload keeps the saved rest-day kcal, not a training day",
+    );
+    assertEqual(
+      payload.trainingKcal,
+      2070,
+      "payload includes the training-day kcal when split from rest",
     );
     assertEqual(
       "restCarbs" in payload,
@@ -112,7 +117,7 @@ assert(keep != null, "keep offer");
 if (keep) {
   assertEqual(
     energyGoalLine(keep),
-    "Вес стоит. Расход около 2400. Держать около 2410.",
+    "Вес стоит. Расход около 2400. Держать: 2410 на отдыхе, 2610 в зал.",
     "keep line",
   );
 }
@@ -131,7 +136,7 @@ assert(gain != null, "gain offer");
 if (gain) {
   assertEqual(
     energyGoalLine(gain),
-    "Вес стоит. Расход около 2400. На набор цель 2590.",
+    "Вес стоит. Расход около 2400. На набор: 2590 на отдыхе, 2890 в зал.",
     "gain line",
   );
 }
@@ -217,7 +222,7 @@ assert(falling != null, "falling offer");
 if (falling) {
   assertEqual(
     energyGoalLine(falling),
-    "Вес −0.7 кг за 14 дней. Расход около 2790. На сушку цель 2350.",
+    "Вес −0.7 кг за 14 дней. Расход около 2790. На сушку: 2350 на отдыхе, 2450 в зал.",
     "falling line names the scale",
   );
 }
@@ -364,5 +369,75 @@ assertEqual(
   null,
   "dismissed offer does not nag",
 );
+
+// Training days in the window offset the rest target so weekly average matches expenditure + shift.
+const twoWeeksWithGym = twoWeeks.map((row, index) => ({
+  ...row,
+  is_training_day: index % 2 === 1,
+}));
+const keepWithGym = energyGoalOffer({
+  days: twoWeeksWithGym,
+  goal: "keep",
+  ...macros,
+  restCarbs: 200,
+  trainingCarbs: 250,
+});
+assert(keepWithGym != null, "keep with gym offer");
+if (keepWithGym) {
+  const trainShare = 7 / 15;
+  const weeklyAvg =
+    (1 - trainShare) * keepWithGym.restKcal +
+    trainShare * (keepWithGym.trainingKcal ?? keepWithGym.restKcal);
+  assert(
+    Math.abs(weeklyAvg - 2400) <= 15,
+    `weekly avg (${weeklyAvg}) should match expenditure (2400)`,
+  );
+  assertEqual(
+    keepWithGym.currentTrainingKcal,
+    150 * 4 + 70 * 9 + 250 * 4,
+    "tracks current training kcal",
+  );
+}
+
+const loseFoodOnly = energyGoalOffer({
+  days: twoWeeksWithGym,
+  goal: "lose",
+  ...macros,
+  trainingCarbs: 300,
+  gymEnabled: false,
+});
+assert(loseFoodOnly != null, "food-only offer");
+if (loseFoodOnly) {
+  assertEqual(
+    loseFoodOnly.trainingKcal,
+    null,
+    "food-only hides training split",
+  );
+  assertEqual(
+    loseFoodOnly.currentTrainingKcal,
+    null,
+    "food-only has no current training baseline",
+  );
+  assertEqual(
+    energyGoalLine(loseFoodOnly),
+    "Вес стоит. Расход около 2400. На сушку цель 1970.",
+    "food-only line has no rest/gym jargon",
+  );
+}
+
+const loseHomeLoad = energyGoalOffer({
+  days: twoWeeksWithGym,
+  goal: "lose",
+  ...macros,
+  trainingCarbs: 250,
+});
+assert(loseHomeLoad != null, "home-load offer");
+if (loseHomeLoad) {
+  assertEqual(
+    loseHomeLoad.trainingKcal,
+    null,
+    "home load without carb bump has no training split",
+  );
+}
 
 console.log("energy goal offer ok");

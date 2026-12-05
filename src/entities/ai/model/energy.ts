@@ -42,6 +42,7 @@ export type EnergyDay = {
   fact_kcal: number;
   target_kcal: number;
   body_weight: number | null;
+  is_training_day?: boolean;
 };
 
 export { dayCountsAsFoodLogged };

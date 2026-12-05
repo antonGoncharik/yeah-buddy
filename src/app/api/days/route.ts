@@ -228,6 +228,7 @@ export const GET = sessionRoute(async (session, request) => {
           fact_kcal: row.fact_kcal,
           target_kcal: row.target_kcal,
           body_weight: row.body_weight,
+          is_training_day: row.is_training_day,
         }));
         const energyInputs = {
           days: energyDaysPayload,
@@ -246,6 +247,7 @@ export const GET = sessionRoute(async (session, request) => {
             settings?.training_carbs ?? DEFAULT_TRAINING_MACRO_GOALS.carbs,
           dismissedKcal: settings?.energy_goal_dismissed_kcal ?? null,
           height_cm: settings?.height_cm ?? null,
+          gymEnabled: gymFeaturesEnabled(settings),
         };
         const energyPlan = viewingToday ? energyGoalOffer(energyInputs) : null;
         return {
