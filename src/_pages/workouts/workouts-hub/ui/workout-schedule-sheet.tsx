@@ -308,6 +308,11 @@ export function WorkoutScheduleSheet({
                 );
               })}
             </div>
+
+            <p className="text-[11px] leading-snug text-muted-foreground">
+              В выбранные дни дневник «Сегодня» сам поставит режим «Зал» с
+              повышенными углеводами, а шаблоны тренировок пойдут по очереди.
+            </p>
           </div>
         ) : (
           <>

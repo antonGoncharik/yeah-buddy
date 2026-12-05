@@ -79,12 +79,7 @@ export function TodayDayStrip({
           {dayIcon}
           {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
         </button>
-      ) : (
-        <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border/55 bg-card/80 px-3 py-2 text-sm font-semibold">
-          {dayIcon}
-          {DAY_TYPE_LABELS.rest}
-        </span>
-      )}
+      ) : null}
 
       <button
         type="button"
@@ -183,12 +178,16 @@ export function TodayDayStrip({
           </span>
           <span
             className={cn(
-              "truncate text-xs leading-tight",
+              "inline-flex items-center gap-1.5 truncate text-xs leading-tight",
               proteinClosed
                 ? "font-semibold text-primary"
                 : "font-medium text-muted-foreground",
             )}
           >
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-[var(--macro-protein)]"
+            />
             {remainingProtein <= 0 ? (
               "белок закрыт ✓"
             ) : (

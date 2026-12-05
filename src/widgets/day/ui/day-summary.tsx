@@ -222,58 +222,75 @@ export function DaySummary({
             ) : null}
           </div>
 
-          <svg
-            aria-hidden
-            viewBox="0 0 56 56"
-            className="size-15 shrink-0 -rotate-90"
-          >
-            <circle
-              cx="28"
-              cy="28"
-              r="23"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4.5"
-              className="text-foreground/10"
-            />
-            <circle
-              cx="28"
-              cy="28"
-              r="23"
-              fill="none"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={100}
-              strokeDashoffset={100 - Math.round(kcalRatio * 100)}
-              className={cn(
-                "transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
-                kcalOver ? "stroke-destructive" : "stroke-foreground/80",
-              )}
-            />
-            <circle
-              cx="28"
-              cy="28"
-              r="15"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4.5"
-              className="text-primary/15"
-            />
-            <circle
-              cx="28"
-              cy="28"
-              r="15"
-              fill="none"
-              stroke="var(--macro-protein)"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={100}
-              strokeDashoffset={100 - Math.round(proteinRatio * 100)}
-              className="transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
-            />
-          </svg>
+          <div className="flex shrink-0 flex-col items-center gap-1">
+            <svg aria-hidden viewBox="0 0 56 56" className="size-15 -rotate-90">
+              <circle
+                cx="28"
+                cy="28"
+                r="23"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                className="text-foreground/10"
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="23"
+                fill="none"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={100}
+                strokeDashoffset={100 - Math.round(kcalRatio * 100)}
+                className={cn(
+                  "transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
+                  kcalOver ? "stroke-destructive" : "stroke-foreground/80",
+                )}
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="15"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                className="text-primary/15"
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="15"
+                fill="none"
+                stroke="var(--macro-protein)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={100}
+                strokeDashoffset={100 - Math.round(proteinRatio * 100)}
+                className="transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+              />
+            </svg>
+            <div className="flex items-center gap-2 text-[10px] leading-none text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    kcalOver ? "bg-destructive" : "bg-foreground/75",
+                  )}
+                />
+                ккал
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full bg-[var(--macro-protein)]"
+                />
+                белок
+              </span>
+            </div>
+          </div>
         </div>
       )}
 
