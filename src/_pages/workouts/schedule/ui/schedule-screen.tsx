@@ -40,7 +40,7 @@ export function ScheduleScreen() {
     <div className="flex flex-col gap-4">
       <AppHeader
         title={QUEUE_LABEL}
-        subtitle="Дни идут друг за другом, не по календарю"
+        subtitle="Очередь тренировок — ритм дней можно задать в календаре"
         backHref="/workouts"
       />
 

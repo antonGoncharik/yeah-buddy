@@ -33,6 +33,19 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+const uuidSchema = z.string().uuid();
+const ITEM_SYNCING_MESSAGE = "Запись ещё сохраняется, попробуй через секунду.";
+
+function validateMealItemId(id: string) {
+  if (uuidSchema.safeParse(id).success) {
+    return null;
+  }
+  if (id.startsWith("temp:")) {
+    return jsonError(ITEM_SYNCING_MESSAGE, 409);
+  }
+  return jsonError(NOT_FOUND, 404);
+}
+
 const patchSchema = z.union([
   z.object({
     mealId: z.string().uuid(),
@@ -46,6 +59,10 @@ const patchSchema = z.union([
 export const GET = sessionRoute(
   async (session, _request, context: RouteContext) => {
     const { id } = await context.params;
+    const invalid = validateMealItemId(id);
+    if (invalid) {
+      return invalid;
+    }
 
     try {
       const item = await getMealItem(session.userId, id);
@@ -74,6 +91,10 @@ export const GET = sessionRoute(
 export const PATCH = sessionRoute(
   async (session, request, context: RouteContext) => {
     const { id } = await context.params;
+    const invalid = validateMealItemId(id);
+    if (invalid) {
+      return invalid;
+    }
 
     const parsed = await parseJsonSchema(request, patchSchema);
     if (!parsed.ok) {
@@ -115,6 +136,10 @@ export const PATCH = sessionRoute(
 export const DELETE = sessionRoute(
   async (session, _request, context: RouteContext) => {
     const { id } = await context.params;
+    const invalid = validateMealItemId(id);
+    if (invalid) {
+      return invalid;
+    }
 
     try {
       const deleted = await deleteMealItem(session.userId, id);

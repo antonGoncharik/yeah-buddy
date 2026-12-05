@@ -99,7 +99,10 @@ export function TodayDayMeals({
           itemHref={
             viewOnly
               ? undefined
-              : (item) => withDateQuery(`/today/items/${item.id}`, date, today)
+              : (item) =>
+                  isTempId(item.id)
+                    ? ""
+                    : withDateQuery(`/today/items/${item.id}`, date, today)
           }
           addHref={
             viewOnly || isTempId(meal.id)
@@ -190,6 +193,9 @@ export function TodayDayMeals({
             viewOnly
               ? undefined
               : (item) => {
+                  if (isTempId(item.id)) {
+                    return;
+                  }
                   const row = meal.items.find((entry) => entry.id === item.id);
                   if (!row) {
                     return;
