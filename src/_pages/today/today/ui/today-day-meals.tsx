@@ -14,6 +14,10 @@ import { MealCard } from "@/widgets/day";
 import { MealGramsSheet } from "./meal-grams-sheet";
 import { MealLumpSheet } from "./meal-lump-sheet";
 
+function withScanQuery(href: string): string {
+  return href.includes("?") ? `${href}&scan=1` : `${href}?scan=1`;
+}
+
 export function TodayDayMeals({
   date,
   today,
@@ -101,6 +105,13 @@ export function TodayDayMeals({
             viewOnly || isTempId(meal.id)
               ? undefined
               : withDateQuery(`/today/meals/${meal.id}/add`, date, today)
+          }
+          barcodeHref={
+            viewOnly || isTempId(meal.id)
+              ? undefined
+              : withScanQuery(
+                  withDateQuery(`/today/meals/${meal.id}/add`, date, today),
+                )
           }
           mealId={viewOnly || isTempId(meal.id) ? undefined : meal.id}
           plateHref={

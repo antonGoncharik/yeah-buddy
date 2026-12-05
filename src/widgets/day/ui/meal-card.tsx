@@ -34,6 +34,7 @@ export function MealCard({
   items,
   itemHref,
   addHref,
+  barcodeHref,
   mealId,
   plateHref,
   dictateHref,
@@ -65,6 +66,7 @@ export function MealCard({
   items: MealLine[];
   itemHref?: (item: MealLine) => string;
   addHref?: string;
+  barcodeHref?: string;
   mealId?: string;
   plateHref?: string;
   dictateHref?: string;
@@ -119,7 +121,9 @@ export function MealCard({
   const showAdd = !readOnly && Boolean(addHref);
   const showCapture =
     !readOnly &&
-    Boolean(plateHref || dictateHref || (aiText && mealId && logDate));
+    Boolean(
+      barcodeHref || plateHref || dictateHref || (aiText && mealId && logDate),
+    );
   const showFill = !readOnly && Boolean(onFillTemplate);
   const compactActionsRow =
     compact && items.length > 0 && showAdd && showFill && !showCapture;
@@ -328,6 +332,7 @@ export function MealCard({
             <MealLogActions
               addHref={showAdd ? addHref : undefined}
               addProminent={showAdd && items.length === 0 && !yesterdaySource}
+              barcodeHref={showCapture ? barcodeHref : undefined}
               plateHref={showCapture ? plateHref : undefined}
               dictateHref={showCapture ? dictateHref : undefined}
               foldCapture={items.length > 0}

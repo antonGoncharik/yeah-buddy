@@ -118,6 +118,7 @@ export function TodayTextMealForm({
           setError(null);
         }}
         placeholder="овсянка 80 г, яйца 2 шт"
+        enterKeyHint="send"
         ref={inputRef}
         rows={1}
         disabled={disabled}
@@ -126,7 +127,11 @@ export function TodayTextMealForm({
           compact ? "text-sm" : "text-base",
         )}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
             event.preventDefault();
             void submit();
           }
