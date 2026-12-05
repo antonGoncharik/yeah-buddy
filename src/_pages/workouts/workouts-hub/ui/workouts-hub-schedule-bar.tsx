@@ -2,7 +2,7 @@
 
 import { CalendarDays, Check, Dumbbell } from "lucide-react";
 import { useState } from "react";
-import { nextIsoDate, shiftIsoDate } from "@/entities/day";
+import { daysUrl, nextIsoDate, shiftIsoDate } from "@/entities/day";
 import type {
   ProjectedScheduleDay,
   WorkoutTemplateDetail,
@@ -12,9 +12,9 @@ import {
   formatWeekdaysSummary,
   WEEKDAY_SHORT_LABELS,
 } from "@/entities/workout";
-import { putJson } from "@/shared/api";
+import { forgetJson, putJson } from "@/shared/api";
 import { weekStartMonday } from "@/shared/lib/calendar";
-import { cn } from "@/shared/lib/core";
+import { cn, LOAD_FAILED, reportActionError } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { WorkoutScheduleSheet } from "./workout-schedule-sheet";
 
@@ -48,16 +48,20 @@ export function WorkoutsHubScheduleBar({
     haptic("tap");
     setPostponing(true);
     try {
+      const tomorrow = nextIsoDate(today);
       await putJson("/api/workout-schedule", {
         action: "postpone",
         from_date: today,
-        to_date: nextIsoDate(today),
+        to_date: tomorrow,
         template_id: todayPlan?.pinnedTemplateId ?? null,
       });
+      forgetJson(daysUrl(today));
+      forgetJson(daysUrl(tomorrow));
       await onUpdated();
       haptic("success");
-    } catch {
+    } catch (caught) {
       haptic("error");
+      reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
     } finally {
       setPostponing(false);
     }
@@ -99,19 +103,18 @@ export function WorkoutsHubScheduleBar({
               <button
                 key={date}
                 type="button"
-                disabled={isPast}
                 onClick={() => {
                   haptic("tap");
                   setSheetDate(date);
                 }}
                 className={cn(
-                  "flex min-h-15 flex-col items-center justify-between rounded-2xl px-1 py-1.5 text-center transition-all duration-150 active:scale-95 disabled:pointer-events-none",
+                  "flex min-h-15 flex-col items-center justify-between rounded-2xl px-1 py-1.5 text-center transition-all duration-150 active:scale-95",
                   isToday
                     ? "bg-primary/14 ring-1.5 ring-primary/45"
                     : scheduled
                       ? "bg-muted/65 hover:bg-muted"
                       : "hover:bg-muted/45",
-                  isPast && !completed ? "opacity-50" : null,
+                  isPast && !completed ? "opacity-55" : null,
                 )}
               >
                 <span

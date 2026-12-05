@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   canShiftYearMonthForward,
   clampYearMonth,
+  daysUrl,
   formatIsoDate,
   formatYearMonth,
   monthGrid,
@@ -25,14 +26,20 @@ import type {
   WorkoutTemplateDetail,
 } from "@/entities/workout";
 import {
+  isoWeekdayFromDate,
   normalizeTrainingWeekdays,
   readScheduleDays,
   readTrainingWeekdays,
   WEEKDAY_SHORT_LABELS,
   WORKOUT_RHYTHM_PRESETS,
 } from "@/entities/workout";
-import { mutateJson, putJson, writeJson } from "@/shared/api";
-import { cn, useHorizontalSwipe } from "@/shared/lib/core";
+import { forgetJson, mutateJson, putJson, writeJson } from "@/shared/api";
+import {
+  cn,
+  LOAD_FAILED,
+  reportActionError,
+  useHorizontalSwipe,
+} from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { Segmented } from "@/shared/ui/segmented";
@@ -59,7 +66,7 @@ export function WorkoutScheduleSheet({
 }) {
   const maxDate = shiftIsoDate(today, SCHEDULE_LOOKAHEAD_DAYS);
   const [selectedDate, setSelectedDate] = useState(
-    initialDate >= today ? initialDate : today,
+    initialDate <= maxDate ? initialDate : today,
   );
   const [month, setMonth] = useState(() =>
     clampYearMonth(yearMonthFromIso(selectedDate), today, maxDate),
@@ -124,7 +131,10 @@ export function WorkoutScheduleSheet({
     void loadMonth();
   }, [loadMonth]);
 
-  async function applyMutation(body: Record<string, unknown>) {
+  async function applyMutation(
+    body: Record<string, unknown>,
+    rollbackWeekdays?: number[],
+  ) {
     if (saving) {
       return;
     }
@@ -141,10 +151,18 @@ export function WorkoutScheduleSheet({
         }
         return next;
       });
+      forgetJson(daysUrl(today));
+      if (body.action === "postpone" && typeof body.to_date === "string") {
+        forgetJson(daysUrl(body.to_date));
+      }
       await Promise.all([loadMonth(), onUpdated()]);
       haptic("success");
-    } catch {
+    } catch (caught) {
+      if (rollbackWeekdays) {
+        setWeekdays(rollbackWeekdays);
+      }
       haptic("error");
+      reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
     } finally {
       setSaving(false);
     }
@@ -152,29 +170,74 @@ export function WorkoutScheduleSheet({
 
   function toggleWeekday(isoDay: number) {
     haptic("tick");
-    const exists = weekdays.includes(isoDay);
+    const prev = weekdays;
+    const exists = prev.includes(isoDay);
     const next = exists
-      ? weekdays.filter((item) => item !== isoDay)
-      : normalizeTrainingWeekdays([...weekdays, isoDay]);
+      ? prev.filter((item) => item !== isoDay)
+      : normalizeTrainingWeekdays([...prev, isoDay]);
     setWeekdays(next);
-    void applyMutation({ action: "set_weekdays", training_weekdays: next });
+    void applyMutation(
+      { action: "set_weekdays", training_weekdays: next },
+      prev,
+    );
   }
 
   function applyPreset(presetDays: readonly number[]) {
     haptic("tap");
+    const prev = weekdays;
     const next = normalizeTrainingWeekdays(presetDays);
     setWeekdays(next);
-    void applyMutation({ action: "set_weekdays", training_weekdays: next });
+    void applyMutation(
+      { action: "set_weekdays", training_weekdays: next },
+      prev,
+    );
   }
 
   const selectedDay = daysByDate[selectedDate] ?? null;
+  const selectedIsoWeekday =
+    selectedDay?.isoWeekday ?? isoWeekdayFromDate(selectedDate);
+  const isRhythmTrainingDay = weekdays.includes(selectedIsoWeekday);
+  const isSelectedPast = selectedDate < today;
   const isEditableDate =
-    selectedDate >= today &&
+    !isSelectedPast &&
     selectedDay?.sessionStatus !== "completed" &&
     selectedDay?.sessionStatus !== "planned";
   const hasOverride =
     selectedDay?.source === "override_training" ||
     selectedDay?.source === "override_rest";
+
+  function markSelectedTraining() {
+    if (saving || !isEditableDate) {
+      return;
+    }
+    if (isRhythmTrainingDay && hasOverride && !selectedDay?.pinnedTemplateId) {
+      void applyMutation({ action: "clear_day", date: selectedDate });
+      return;
+    }
+    void applyMutation({
+      action: "set_day",
+      date: selectedDate,
+      state: "training",
+      template_id: selectedDay?.pinnedTemplateId ?? null,
+    });
+  }
+
+  function markSelectedRest() {
+    if (saving || !isEditableDate) {
+      return;
+    }
+    if (!isRhythmTrainingDay) {
+      if (hasOverride) {
+        void applyMutation({ action: "clear_day", date: selectedDate });
+      }
+      return;
+    }
+    void applyMutation({
+      action: "set_day",
+      date: selectedDate,
+      state: "rest",
+    });
+  }
 
   return (
     <SheetFrame title="Расписание тренировок" onCancel={onCancel}>
@@ -301,7 +364,7 @@ export function WorkoutScheduleSheet({
                     <button
                       key={cell.date}
                       type="button"
-                      disabled={cell.disabled || isPast}
+                      disabled={cell.disabled}
                       onClick={() => {
                         haptic("tap");
                         setSelectedDate(cell.date);
@@ -311,6 +374,9 @@ export function WorkoutScheduleSheet({
                         cell.inMonth
                           ? "text-foreground"
                           : "text-muted-foreground",
+                        isPast && !isSelected && !completed
+                          ? "opacity-55"
+                          : null,
                         isSelected
                           ? "bg-primary font-bold text-primary-foreground shadow-2xs"
                           : scheduled
@@ -352,161 +418,151 @@ export function WorkoutScheduleSheet({
             </div>
 
             {/* Selected Day Inspector */}
-            {isEditableDate ? (
-              <div className="surface-inset flex flex-col gap-1.5 px-2.5 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
-                    <CalendarDays className="size-3.5 shrink-0 text-primary" />
-                    <span className="truncate">
-                      {selectedDate === today
-                        ? "Сегодня"
-                        : formatIsoDate(selectedDate, "d MMMM, EEE")}
-                    </span>
+            <div className="surface-inset flex flex-col gap-1.5 px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
+                  <CalendarDays className="size-3.5 shrink-0 text-primary" />
+                  <span className="truncate">
+                    {selectedDate === today
+                      ? "Сегодня"
+                      : formatIsoDate(selectedDate, "d MMMM, EEE")}
                   </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {selectedDay?.templateName ? (
-                      <span className="max-w-32 truncate text-xs font-medium text-primary">
-                        {selectedDay.templateName}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        Отдых
-                      </span>
-                    )}
-                    {selectedDate === today && selectedDay?.isTraining ? (
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => {
-                          const tomorrow = nextIsoDate(today);
-                          void applyMutation({
-                            action: "postpone",
-                            from_date: today,
-                            to_date: tomorrow,
-                            template_id: selectedDay.pinnedTemplateId ?? null,
-                          });
-                          setSelectedDate(tomorrow);
-                        }}
-                        className="rounded-lg border border-border/70 bg-card px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-                      >
-                        На завтра →
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 text-xs"
-                    variant={
-                      selectedDay?.isTraining === true ? "default" : "outline"
-                    }
-                    disabled={saving}
-                    onClick={() =>
-                      void applyMutation({
-                        action: "set_day",
-                        date: selectedDate,
-                        state: "training",
-                        template_id: selectedDay?.pinnedTemplateId ?? null,
-                      })
-                    }
-                  >
-                    Зал
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 text-xs"
-                    variant={
-                      selectedDay?.isTraining === false && hasOverride
-                        ? "default"
-                        : "outline"
-                    }
-                    disabled={saving}
-                    onClick={() =>
-                      void applyMutation({
-                        action: "set_day",
-                        date: selectedDate,
-                        state: "rest",
-                      })
-                    }
-                  >
-                    Отдых
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 text-xs"
-                    variant={!hasOverride ? "secondary" : "outline"}
-                    disabled={saving || !hasOverride}
-                    onClick={() =>
-                      void applyMutation({
-                        action: "clear_day",
-                        date: selectedDate,
-                      })
-                    }
-                  >
-                    По ритму
-                  </Button>
-                </div>
-
-                {selectedDay?.isTraining && activeTemplates.length > 1 ? (
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="mr-0.5 text-[11px] text-muted-foreground">
-                      Шаблон:
+                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {selectedDay?.sessionStatus === "completed" ? (
+                    <span className="max-w-36 truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      {selectedDay.templateName
+                        ? `Выполнено: ${selectedDay.templateName}`
+                        : "Тренировка выполнена"}
                     </span>
+                  ) : selectedDay?.sessionStatus === "planned" ? (
+                    <span className="max-w-36 truncate text-xs font-medium text-primary">
+                      {selectedDay.templateName
+                        ? `Идёт: ${selectedDay.templateName}`
+                        : "Тренировка в процессе"}
+                    </span>
+                  ) : selectedDay?.isTraining ? (
+                    <span className="max-w-32 truncate text-xs font-medium text-primary">
+                      {selectedDay.templateName ?? "Зал"}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Отдых</span>
+                  )}
+                  {isEditableDate &&
+                  selectedDate === today &&
+                  selectedDay?.isTraining ? (
                     <button
                       type="button"
                       disabled={saving}
-                      onClick={() =>
+                      onClick={() => {
+                        const tomorrow = nextIsoDate(today);
                         void applyMutation({
-                          action: "set_day",
-                          date: selectedDate,
-                          state: "training",
-                          template_id: null,
-                        })
-                      }
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
-                        selectedDay.pinnedTemplateId == null
-                          ? "border-primary/40 bg-primary/12 text-primary"
-                          : "border-border/60 bg-card/70 text-muted-foreground",
-                      )}
+                          action: "postpone",
+                          from_date: today,
+                          to_date: tomorrow,
+                          template_id: selectedDay.pinnedTemplateId ?? null,
+                        });
+                        setSelectedDate(tomorrow);
+                      }}
+                      className="rounded-lg border border-border/70 bg-card px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
                     >
-                      По очереди
+                      На завтра →
                     </button>
-                    {activeTemplates.map((tpl) => {
-                      const pinned = selectedDay.pinnedTemplateId === tpl.id;
-                      return (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          disabled={saving}
-                          onClick={() =>
-                            void applyMutation({
-                              action: "set_day",
-                              date: selectedDate,
-                              state: "training",
-                              template_id: tpl.id,
-                            })
-                          }
-                          className={cn(
-                            "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
-                            pinned
-                              ? "border-primary/40 bg-primary/12 text-primary"
-                              : "border-border/60 bg-card/70 text-muted-foreground",
-                          )}
-                        >
-                          {tpl.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </div>
-            ) : null}
+
+              {isEditableDate ? (
+                <>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="h-8 text-xs"
+                      variant={
+                        selectedDay?.isTraining === true ? "default" : "outline"
+                      }
+                      disabled={saving}
+                      onClick={markSelectedTraining}
+                    >
+                      Зал
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="h-8 text-xs"
+                      variant={
+                        selectedDay?.isTraining !== true ? "default" : "outline"
+                      }
+                      disabled={saving}
+                      onClick={markSelectedRest}
+                    >
+                      Отдых
+                    </Button>
+                  </div>
+
+                  {selectedDay?.isTraining && activeTemplates.length > 1 ? (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="mr-0.5 text-[11px] text-muted-foreground">
+                        Шаблон:
+                      </span>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() =>
+                          void applyMutation({
+                            action: "set_day",
+                            date: selectedDate,
+                            state: "training",
+                            template_id: null,
+                          })
+                        }
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                          selectedDay.pinnedTemplateId == null
+                            ? "border-primary/40 bg-primary/12 text-primary"
+                            : "border-border/60 bg-card/70 text-muted-foreground",
+                        )}
+                      >
+                        По очереди
+                      </button>
+                      {activeTemplates.map((tpl) => {
+                        const pinned = selectedDay.pinnedTemplateId === tpl.id;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            disabled={saving}
+                            onClick={() =>
+                              void applyMutation({
+                                action: "set_day",
+                                date: selectedDate,
+                                state: "training",
+                                template_id: tpl.id,
+                              })
+                            }
+                            className={cn(
+                              "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                              pinned
+                                ? "border-primary/40 bg-primary/12 text-primary"
+                                : "border-border/60 bg-card/70 text-muted-foreground",
+                            )}
+                          >
+                            {tpl.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-[11px] leading-snug text-muted-foreground">
+                  {isSelectedPast
+                    ? "Прошлые дни только для просмотра. Выбери будущий день, чтобы запланировать зал или отдых."
+                    : "На этот день уже есть тренировка. Выбери другой день, чтобы поставить зал или отдых."}
+                </p>
+              )}
+            </div>
           </>
         )}
       </div>

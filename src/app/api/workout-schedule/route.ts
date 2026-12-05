@@ -9,6 +9,7 @@ import {
   deleteScheduleOverride,
   loadProjectedScheduleRange,
   postponeScheduledWorkout,
+  resolveScheduledDayPlan,
   saveWorkoutSettings,
   upsertScheduleOverride,
 } from "@/entities/workout/index.server";
@@ -84,6 +85,21 @@ export const PUT = sessionRoute(async (session, request) => {
       await saveWorkoutSettings(session.userId, {
         training_weekdays: body.training_weekdays,
       });
+      const existingToday = await getDayByDate(session.userId, today);
+      if (existingToday) {
+        const resolved = await resolveScheduledDayPlan(
+          session.userId,
+          today,
+          today,
+        );
+        if (resolved.managed) {
+          await setDayType(
+            session.userId,
+            existingToday.id,
+            resolved.isTraining ? "training" : "rest",
+          ).catch(() => null);
+        }
+      }
     } else if (body.action === "set_day") {
       if (!isIsoDate(body.date)) {
         return jsonError(CHECK_FIELDS, 400);
@@ -106,6 +122,21 @@ export const PUT = sessionRoute(async (session, request) => {
         return jsonError(CHECK_FIELDS, 400);
       }
       await deleteScheduleOverride(session.userId, body.date);
+      if (body.date >= today) {
+        const existingDay = await getDayByDate(session.userId, body.date);
+        if (existingDay) {
+          const resolved = await resolveScheduledDayPlan(
+            session.userId,
+            body.date,
+            today,
+          );
+          await setDayType(
+            session.userId,
+            existingDay.id,
+            resolved.isTraining ? "training" : "rest",
+          ).catch(() => null);
+        }
+      }
     } else if (body.action === "postpone") {
       if (!isIsoDate(body.from_date) || !isIsoDate(body.to_date)) {
         return jsonError(CHECK_FIELDS, 400);
