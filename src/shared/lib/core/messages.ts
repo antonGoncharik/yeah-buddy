@@ -328,6 +328,10 @@ export const AI_PLATE_RETRY = "Ещё раз это фото";
 export const AI_PLATE_OFF = "Фото пока выключено. Запиши руками.";
 export const AI_PLATE_QUOTA = "На сегодня фото кончились. Запиши руками.";
 export const AI_PLATE_LIMIT = "Пока не разбирается. Запиши руками.";
+export const AI_LABEL_EMPTY =
+  "На фото не видно таблицы КБЖУ. Сними этикетку ближе. Попытка не потрачена.";
+export const AI_LABEL_FAILED =
+  "Не получилось прочитать этикетку. Попробуй ближе или запиши руками.";
 export const AI_DICTATE_FAILED = "Не получилось разобрать.";
 export const AI_DICTATE_EMPTY = "Еды не слышно. Скажи, что съел и сколько.";
 export const AI_DICTATE_AUDIO_FAILED = "Не получилось прочитать запись.";

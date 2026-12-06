@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
+import { type FoodLabelResult, formatLabelMacro } from "@/entities/ai";
 import {
   parseNonneg,
   readFoodPayload,
   toFormState,
   toPayload,
 } from "@/entities/food";
-import type { Food } from "@/entities/nutrition";
+import type { Food, FoodState } from "@/entities/nutrition";
 import { calcKcalFromMacros } from "@/entities/nutrition";
 import { postJson } from "@/shared/api";
 import { CHECK_FIELDS, LOAD_FAILED } from "@/shared/lib/core";
@@ -16,6 +17,7 @@ import { handleNumericEnter } from "@/shared/lib/form";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { FoodFormField, FoodMacrosFields } from "./food-form-fields";
+import { LabelScanCard } from "./label-scan-card";
 
 export function UnknownBarcodeCard({
   ean,
@@ -30,6 +32,8 @@ export function UnknownBarcodeCard({
   const [protein, setProtein] = useState("");
   const [fat, setFat] = useState("");
   const [carbs, setCarbs] = useState("");
+  const [state, setState] = useState<FoodState>("as_is");
+  const [portionG, setPortionG] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const proteinValue = protein.trim() === "" ? null : parseNonneg(protein);
@@ -42,10 +46,27 @@ export function UnknownBarcodeCard({
   const form = {
     ...toFormState(),
     name,
+    state,
     protein_per_100: protein,
     fat_per_100: fat,
     carbs_per_100: carbs,
+    default_portion_g: portionG,
   };
+
+  function applyLabel(label: FoodLabelResult) {
+    if (name.trim() === "" && label.name) {
+      setName(label.name);
+    }
+    setProtein(formatLabelMacro(label.protein_per_100));
+    setFat(formatLabelMacro(label.fat_per_100));
+    setCarbs(formatLabelMacro(label.carbs_per_100));
+    if (label.state) {
+      setState(label.state);
+    }
+    if (label.portion_g != null) {
+      setPortionG(String(label.portion_g));
+    }
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,6 +110,7 @@ export function UnknownBarcodeCard({
           {ean}
         </p>
       </div>
+      <LabelScanCard embedded onScanned={applyLabel} disabled={saving} />
       <FoodFormField label="Название">
         <Input
           required

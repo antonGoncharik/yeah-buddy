@@ -1,5 +1,6 @@
 "use client";
 
+import { type FoodLabelResult, formatLabelMacro } from "@/entities/ai";
 import { GramsStepperInput } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { handleNumericEnter, sanitizeDecimalDraft } from "@/shared/lib/form";
@@ -11,6 +12,7 @@ import {
   FoodMacrosFields,
   FoodStatePicker,
   FoodYieldFields,
+  LabelScanCard,
 } from "@/widgets/foods";
 import { useFoodForm } from "./use-food-form";
 
@@ -36,11 +38,31 @@ export function FoodForm({
     setForm((current) => ({ ...current, ...next }));
   }
 
+  function applyLabel(label: FoodLabelResult) {
+    setForm((current) => ({
+      ...current,
+      name:
+        current.name.trim() === "" && label.name ? label.name : current.name,
+      protein_per_100: formatLabelMacro(label.protein_per_100),
+      fat_per_100: formatLabelMacro(label.fat_per_100),
+      carbs_per_100: formatLabelMacro(label.carbs_per_100),
+      state: label.state ?? current.state,
+      default_portion_g:
+        label.portion_g != null
+          ? String(label.portion_g)
+          : current.default_portion_g,
+      default_portion_label:
+        label.portion_g != null ? "" : current.default_portion_label,
+    }));
+  }
+
   return (
     <form
       className="animate-rise flex flex-col gap-2.5 pb-[var(--app-field-scroll-pad)]"
       onSubmit={onSubmit}
     >
+      <LabelScanCard onScanned={applyLabel} disabled={saving || deleting} />
+
       <FoodFormField label="Название">
         <Input
           required

@@ -14,6 +14,13 @@ export {
   getGeminiTextApiKey,
   readGeminiKeys,
 } from "./model/gemini";
+export { requestFoodLabel } from "./model/label-client";
+export {
+  formatLabelMacro,
+  parseFoodLabelPayload,
+  parseFoodLabelResult,
+} from "./model/label-parse";
+export type { FoodLabelDraft, FoodLabelResult } from "./model/label-types";
 export { parseRemaining, parseReviewSnapshot } from "./model/parse-review";
 export { rankPlateCatalog, toPlateFoodRef } from "./model/plate-catalog";
 export type {
