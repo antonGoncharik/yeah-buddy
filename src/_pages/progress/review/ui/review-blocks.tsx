@@ -5,6 +5,7 @@ import { formatG } from "@/entities/ai";
 import type { FoodShare } from "@/entities/day";
 import { formatIsoDate } from "@/entities/day";
 import {
+  chartEma,
   chartForecastOverlay,
   chartInsight,
   chartLayoutForValues,
@@ -19,7 +20,7 @@ import { FoldChevron } from "@/shared/ui/fold-chevron";
 import { MeterBar } from "@/shared/ui/meter-bar";
 import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { StatGrid } from "@/shared/ui/stat-grid";
-import { ChartInsight, TrendPlot } from "@/shared/ui/trend-plot";
+import { ChartInsight, ChartLegend, TrendPlot } from "@/shared/ui/trend-plot";
 
 export function ReviewSection({
   title,
@@ -181,6 +182,7 @@ export function ReviewSeriesChart({
   formatValue,
   forecastExtension,
   forecastInsight,
+  showEma = false,
 }: {
   points: Array<{ date: string; value: number }>;
   color: string;
@@ -190,6 +192,7 @@ export function ReviewSeriesChart({
   formatValue: (value: number) => string;
   forecastExtension?: number[] | null;
   forecastInsight?: string | null;
+  showEma?: boolean;
 }) {
   if (points.length < 2) {
     return null;
@@ -220,6 +223,10 @@ export function ReviewSeriesChart({
     return null;
   }
 
+  const emaValues = showEma && points.length >= 3 ? chartEma(points, 7) : null;
+  const emaSeries = emaValues ? chartSeries(emaValues, shape) : null;
+  const lastEma = emaValues?.[emaValues.length - 1] ?? null;
+
   const mean = chartMean(values);
   const span = chartSpan(values);
   const withUnit = (value: number) => `${formatValue(value)} ${unit}`;
@@ -232,7 +239,11 @@ export function ReviewSeriesChart({
           span && span.first !== span.last
             ? `${withUnit(span.first)} → ${withUnit(span.last)}`
             : null,
-          mean != null ? `среднее ${withUnit(mean)}` : null,
+          lastEma != null
+            ? `тренд ${withUnit(lastEma)}`
+            : mean != null
+              ? `среднее ${withUnit(mean)}`
+              : null,
           forecastInsight,
         ])}
       </ChartInsight>
@@ -252,11 +263,36 @@ export function ReviewSeriesChart({
             : undefined
         }
         endValue={withUnit(last.value)}
-        scrubPoints={points.map((point) => ({
-          value: withUnit(point.value),
-          sub: formatIsoDate(point.date, "d MMM"),
-        }))}
-      />
+        scrubPoints={points.map((point, index) => {
+          const trend = emaValues?.[index];
+          return {
+            value: withUnit(point.value),
+            sub:
+              trend != null
+                ? `${formatIsoDate(point.date, "d MMM")} · тренд ${formatValue(trend)}`
+                : formatIsoDate(point.date, "d MMM"),
+          };
+        })}
+      >
+        {emaSeries ? (
+          <path
+            d={emaSeries.line}
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ) : null}
+      </TrendPlot>
+      {emaSeries ? (
+        <ChartLegend
+          items={[
+            { label, color, swatch: "line" },
+            { label: "Тренд (7 дн.)", color: "var(--primary)", swatch: "line" },
+          ]}
+        />
+      ) : null}
     </div>
   );
 }

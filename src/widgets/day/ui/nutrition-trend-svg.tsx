@@ -11,6 +11,9 @@ export function NutritionTrendSvg({
   layout,
   factSeries,
   targetSeries,
+  overlayLabel = "Цель",
+  overlayColor,
+  overlayDash,
   color,
   label,
   fillId,
@@ -26,6 +29,9 @@ export function NutritionTrendSvg({
   layout: NonNullable<ReturnType<typeof chartLayout>>;
   factSeries: NonNullable<ReturnType<typeof chartSeries>>;
   targetSeries?: NonNullable<ReturnType<typeof chartSeries>>;
+  overlayLabel?: string;
+  overlayColor?: string;
+  overlayDash?: string;
   color: string;
   label: string;
   fillId: string;
@@ -45,6 +51,8 @@ export function NutritionTrendSvg({
         layout={layout}
         series={factSeries}
         overlay={targetSeries}
+        overlayColor={overlayColor}
+        overlayDash={overlayDash}
         color={color}
         fillId={`food-${fillId}`}
         ariaLabel={`${label} по дням`}
@@ -59,7 +67,17 @@ export function NutritionTrendSvg({
       <ChartLegend
         items={[
           { label, color, swatch: "line" },
-          ...(targetSeries ? [{ label: "Цель", swatch: "dash" as const }] : []),
+          ...(targetSeries
+            ? [
+                {
+                  label: overlayLabel,
+                  color: overlayColor,
+                  swatch: (overlayDash === "" ? "line" : "dash") as
+                    | "line"
+                    | "dash",
+                },
+              ]
+            : []),
         ]}
       />
     </div>

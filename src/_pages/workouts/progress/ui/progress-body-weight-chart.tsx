@@ -4,8 +4,10 @@ import {
   formatSignedBodyWeight,
 } from "@/entities/day";
 import {
+  chartEma,
   chartInsight,
   chartMean,
+  chartSeries,
   chartShape,
   chartSpan,
   chartY,
@@ -36,6 +38,16 @@ export function ProgressBodyWeightChart({
     return null;
   }
 
+  const emaValues =
+    points.length >= 3
+      ? chartEma(
+          points.map((row) => ({ date: row.date, value: row.weight })),
+          7,
+        )
+      : null;
+  const emaSeries = emaValues ? chartSeries(emaValues, shape) : null;
+  const lastEma = emaValues?.[emaValues.length - 1] ?? null;
+
   const first = points[0];
   const last = points[points.length - 1];
   const mean = chartMean(values);
@@ -57,12 +69,19 @@ export function ProgressBodyWeightChart({
             ? `${formatBodyWeight(span.first)} → ${formatBodyWeight(span.last)} кг`
             : null,
           delta ? delta : null,
-          mean != null ? `средний ${formatBodyWeight(mean)} кг` : null,
+          lastEma != null
+            ? `тренд ${formatBodyWeight(lastEma)} кг`
+            : mean != null
+              ? `средний ${formatBodyWeight(mean)} кг`
+              : null,
         ])}
       </ChartInsight>
       <TrendPlot
         layout={shape}
         series={shape}
+        overlay={emaSeries ?? undefined}
+        overlayColor="var(--primary)"
+        overlayDash=""
         color="var(--foreground)"
         fillId="body-weight"
         ariaLabel="Вес тела за период"
@@ -75,14 +94,29 @@ export function ProgressBodyWeightChart({
             : undefined
         }
         endValue={last ? `${formatBodyWeight(last.weight)} кг` : undefined}
-        scrubPoints={points.map((point) => ({
-          value: `${formatBodyWeight(point.weight)} кг`,
-          sub: formatIsoDate(point.date, "d MMM"),
-        }))}
+        scrubPoints={points.map((point, index) => {
+          const trend = emaValues?.[index];
+          return {
+            value: `${formatBodyWeight(point.weight)} кг`,
+            sub:
+              trend != null
+                ? `${formatIsoDate(point.date, "d MMM")} · тренд ${formatBodyWeight(trend)}`
+                : formatIsoDate(point.date, "d MMM"),
+          };
+        })}
       />
       <ChartLegend
         items={[
           { label: "Взвешивания", color: "var(--foreground)", swatch: "line" },
+          ...(emaSeries
+            ? [
+                {
+                  label: "Тренд (7 дн.)",
+                  color: "var(--primary)",
+                  swatch: "line" as const,
+                },
+              ]
+            : []),
         ]}
       />
     </section>

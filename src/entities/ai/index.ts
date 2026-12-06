@@ -3,6 +3,12 @@ export {
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
 } from "./model/assistant/limits";
+export type {
+  ConsistencyCell,
+  ConsistencyGrid,
+  ConsistencyKind,
+} from "./model/consistency-grid";
+export { buildConsistencyGrid } from "./model/consistency-grid";
 
 export { reviewCtaReady } from "./model/coverage";
 export { readDictateAudioPart } from "./model/dictate-audio";

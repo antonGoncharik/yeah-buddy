@@ -36,6 +36,7 @@ export function ReviewBodyCard({ brief }: { brief: ReviewBrief }) {
           label="Вес"
           unit="кг"
           formatValue={formatBodyWeight}
+          showEma
           forecastExtension={
             settings?.goal && settings.goal !== "keep"
               ? goalForecastExtension(

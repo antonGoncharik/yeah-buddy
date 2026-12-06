@@ -12,6 +12,7 @@ import { pluralDays } from "@/entities/nutrition";
 import { pluralWorkouts } from "@/entities/workout";
 import { StatGrid } from "./review-blocks";
 import { ReviewBodyCard } from "./review-body-card";
+import { ReviewConsistencyCard } from "./review-consistency-card";
 import { ReviewFoodCard } from "./review-food-card";
 import { ReviewGymCard } from "./review-gym-card";
 import { ReviewLiftsCard } from "./review-lifts-card";
@@ -39,6 +40,7 @@ export function ReviewFactsCard({
   return (
     <>
       <ReviewOverview brief={brief} showGym={showGym} />
+      <ReviewConsistencyCard brief={brief} showGym={showGym} />
       {afterOverview}
       {gymFirst ? (
         <>

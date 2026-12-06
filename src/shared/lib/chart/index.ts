@@ -6,4 +6,10 @@ export {
   chartShape,
   chartY,
 } from "./shape";
-export { chartInsight, chartMean, chartSpan, countChartHits } from "./stats";
+export {
+  chartEma,
+  chartInsight,
+  chartMean,
+  chartSpan,
+  countChartHits,
+} from "./stats";

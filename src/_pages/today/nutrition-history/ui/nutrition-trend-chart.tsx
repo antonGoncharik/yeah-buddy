@@ -15,6 +15,7 @@ import {
   type NutritionMetric,
 } from "@/entities/nutrition";
 import {
+  chartEma,
   chartInsight,
   chartLayout,
   chartMean,
@@ -118,6 +119,15 @@ function WeightTrendChart({ days }: { days: DayHistoryRow[] }) {
   const values = points.map((point) => point.weight);
   const layout = chartLayout(values, points.length, width, height, pad);
   const factSeries = layout ? chartSeries(values, layout) : null;
+  const emaValues =
+    points.length >= 3
+      ? chartEma(
+          points.map((point) => ({ date: point.date, value: point.weight })),
+          7,
+        )
+      : null;
+  const emaSeries = layout && emaValues ? chartSeries(emaValues, layout) : null;
+  const lastEma = emaValues?.[emaValues.length - 1] ?? null;
   const last = points[points.length - 1];
   const mean = chartMean(values);
 
@@ -129,6 +139,10 @@ function WeightTrendChart({ days }: { days: DayHistoryRow[] }) {
     <NutritionTrendSvg
       layout={layout}
       factSeries={factSeries}
+      targetSeries={emaSeries ?? undefined}
+      overlayLabel="Тренд (7 дн.)"
+      overlayColor="var(--primary)"
+      overlayDash=""
       color={METRIC_COLOR.weight}
       label={METRIC_LABEL.weight}
       fillId="weight"
@@ -141,11 +155,17 @@ function WeightTrendChart({ days }: { days: DayHistoryRow[] }) {
           : undefined
       }
       endValue={`${formatBodyWeight(last.weight)} кг`}
-      insight={weightInsight(values)}
-      scrubPoints={points.map((point) => ({
-        value: `${formatBodyWeight(point.weight)} кг`,
-        sub: formatIsoDate(point.date, "d MMM"),
-      }))}
+      insight={weightInsight(values, lastEma)}
+      scrubPoints={points.map((point, index) => {
+        const trend = emaValues?.[index];
+        return {
+          value: `${formatBodyWeight(point.weight)} кг`,
+          sub:
+            trend != null
+              ? `${formatIsoDate(point.date, "d MMM")} · тренд ${formatBodyWeight(trend)}`
+              : formatIsoDate(point.date, "d MMM"),
+        };
+      })}
     />
   );
 }
@@ -171,14 +191,21 @@ function macroInsight(
   ]);
 }
 
-function weightInsight(values: number[]): string | null {
+function weightInsight(
+  values: number[],
+  lastEma: number | null,
+): string | null {
   const mean = chartMean(values);
   const span = chartSpan(values);
   return chartInsight([
     span
       ? `${formatBodyWeight(span.first)} → ${formatBodyWeight(span.last)} кг`
       : null,
-    mean != null ? `среднее ${formatBodyWeight(mean)} кг` : null,
+    lastEma != null
+      ? `тренд ${formatBodyWeight(lastEma)} кг`
+      : mean != null
+        ? `среднее ${formatBodyWeight(mean)} кг`
+        : null,
   ]);
 }
 

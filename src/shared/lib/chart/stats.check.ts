@@ -1,4 +1,10 @@
-import { chartInsight, chartMean, chartSpan, countChartHits } from "./stats";
+import {
+  chartEma,
+  chartInsight,
+  chartMean,
+  chartSpan,
+  countChartHits,
+} from "./stats";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   const left = JSON.stringify(actual);
@@ -42,3 +48,25 @@ assertEqual(
   "join skips empty",
 );
 assertEqual(chartInsight([null, undefined]), null, "empty insight");
+
+assertEqual(chartEma([]), [], "ema of empty");
+assertEqual(
+  chartEma([{ date: "2026-10-01", value: 80 }]),
+  [80],
+  "ema of single point",
+);
+assertEqual(
+  chartEma([
+    { date: "2026-10-01", value: 80 },
+    { date: "2026-10-02", value: 84 },
+  ]),
+  [80, 81],
+  "ema 1-day step uses alpha 0.25",
+);
+const gapEma = chartEma([
+  { date: "2026-10-01", value: 80 },
+  { date: "2026-10-08", value: 84 },
+]);
+if (!gapEma[1] || gapEma[1] <= 83 || gapEma[1] >= 84) {
+  throw new Error(`ema 7-day gap adapts smoothly: got ${String(gapEma[1])}`);
+}

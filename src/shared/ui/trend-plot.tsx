@@ -21,6 +21,8 @@ export function TrendPlot({
   layout,
   series,
   overlay,
+  overlayColor,
+  overlayDash = "6 5",
   color,
   fillId,
   ariaLabel,
@@ -37,6 +39,8 @@ export function TrendPlot({
   layout: ChartLayout;
   series: ChartSeries;
   overlay?: ChartSeries;
+  overlayColor?: string;
+  overlayDash?: string;
   color: string;
   fillId: string;
   ariaLabel: string;
@@ -170,11 +174,11 @@ export function TrendPlot({
         <path
           d={overlay.line}
           fill="none"
-          stroke={CHART_OVERLAY_COLOR}
+          stroke={overlayColor ?? CHART_OVERLAY_COLOR}
           strokeWidth="2.2"
           strokeLinejoin="round"
           strokeLinecap="round"
-          strokeDasharray="6 5"
+          strokeDasharray={overlayDash || undefined}
         />
       ) : null}
       {showPeak && peak && !scrubbing ? (
