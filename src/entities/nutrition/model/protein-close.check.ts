@@ -190,5 +190,26 @@ assertEqual(
   160,
   "lean protein still closes when fat is tight",
 );
+assertEqual(leanClose[0]?.kcal, 192, "offer includes exact kcal");
+
+const withAll = proteinCloseOffers(
+  budget(40),
+  [
+    food({
+      id: "turkey",
+      name: "Индейка",
+      proteinPer100: 24,
+      kcalPer100: 115,
+      favorite: false,
+      recentRank: null,
+    }),
+  ],
+  { includeAll: true, maxOffers: 5 },
+);
+assertEqual(
+  withAll.map((row) => row.foodId),
+  ["turkey"],
+  "includeAll falls back to non-recent user foods",
+);
 
 console.log("protein close ok");

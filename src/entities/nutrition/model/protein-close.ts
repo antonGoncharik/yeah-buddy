@@ -23,6 +23,7 @@ export interface ProteinCloseOffer {
   name: string;
   grams: number;
   protein: number;
+  kcal: number;
 }
 
 const MIN_GAP = 8;
@@ -34,9 +35,15 @@ const MAX_OFFERS = 3;
 export function proteinCloseOffers(
   budget: MacroBudget,
   foods: readonly ProteinCloseCandidate[],
-  options?: { minProteinGap?: number },
+  options?: {
+    minProteinGap?: number;
+    maxOffers?: number;
+    includeAll?: boolean;
+  },
 ): ProteinCloseOffer[] {
   const minGap = options?.minProteinGap ?? MIN_GAP;
+  const maxOffers = options?.maxOffers ?? MAX_OFFERS;
+  const includeAll = options?.includeAll ?? false;
   if (!(budget.remainingProtein >= minGap)) {
     return [];
   }
@@ -48,7 +55,7 @@ export function proteinCloseOffers(
     if (seenIds.has(food.id)) {
       continue;
     }
-    if (!food.favorite && food.recentRank == null) {
+    if (!includeAll && !food.favorite && food.recentRank == null) {
       continue;
     }
     const built = offerFor(food, budget);
@@ -77,8 +84,9 @@ export function proteinCloseOffers(
       name: row.name,
       grams: row.grams,
       protein: row.protein,
+      kcal: row.kcal,
     });
-    if (offers.length >= MAX_OFFERS) {
+    if (offers.length >= maxOffers) {
       break;
     }
   }
@@ -131,11 +139,14 @@ function offerFor(
   }
   score += Math.min(food.proteinPer100, 40) / 10;
 
+  const kcal = Math.round((grams * food.kcalPer100) / 100);
+
   return {
     foodId: food.id,
     name,
     grams,
     protein,
+    kcal,
     score,
   };
 }

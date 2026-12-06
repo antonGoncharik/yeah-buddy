@@ -8,6 +8,7 @@ import {
   closeDayCombo,
   formatGrams,
   formatKcal,
+  formatMacro,
   getMealLabel,
   macroGapProteinOffers,
   type ProteinCloseCandidate,
@@ -185,7 +186,7 @@ export function ProteinCloseOffers({
           type="button"
           variant="secondary"
           className={cn(
-            "block h-auto w-full min-w-0 px-3 text-left font-medium leading-snug whitespace-normal",
+            "flex h-auto w-full min-w-0 items-center justify-between gap-2 px-3 text-left font-medium leading-snug whitespace-normal",
             compact ? "min-h-10 py-2 text-sm" : "min-h-12 py-3 text-base",
           )}
           disabled={busy || addingId != null}
@@ -193,7 +194,12 @@ export function ProteinCloseOffers({
             void addPieces([{ foodId: offer.foodId, grams: offer.grams }])
           }
         >
-          {offer.name} · {formatGrams(offer.grams)} г
+          <span className="min-w-0 flex-1">
+            {offer.name} · {formatGrams(offer.grams)} г
+          </span>
+          <span className="font-num shrink-0 text-xs text-muted-foreground">
+            +{formatMacro(offer.protein)} г Б · {formatKcal(offer.kcal)} ккал
+          </span>
         </Button>
       ))}
     </div>
