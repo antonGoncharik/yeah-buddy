@@ -123,11 +123,13 @@ function parseBeats(value: unknown): SessionBeats | null {
         ? row.prior_on
         : null;
     const priorPeak = prior != null && prior > 0 ? prior : null;
+    const priorE1 = toNullableNumber(row.prior_e1rm);
     return [
       {
         exercise_id: row.exercise_id,
         prior_peak: priorPeak,
         prior_on: priorPeak == null ? null : priorOn,
+        prior_e1rm: priorE1 != null && priorE1 > 0 ? priorE1 : null,
       },
     ];
   });

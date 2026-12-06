@@ -1,0 +1,246 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { cn } from "@/shared/lib/core";
+import { haptic } from "@/shared/lib/telegram";
+import {
+  readWeightRulerKg,
+  weightFromRulerIndex,
+  weightRulerIndex,
+  weightRulerSpanKg,
+  weightRulerSteps,
+} from "./weight-ruler";
+
+const ITEM_WIDTH_PX = 16;
+
+function nearly(left: number, right: number): boolean {
+  return Math.abs(left - right) < 0.01;
+}
+
+export function SessionWeightRuler({
+  kilograms,
+  onKilograms,
+}: {
+  kilograms: number;
+  onKilograms: (kilograms: number) => void;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const userScrollingRef = useRef(false);
+  const placedRef = useRef(false);
+  const suppressRef = useRef(false);
+  const lastEmittedRef = useRef(kilograms);
+  const scrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  const span = weightRulerSpanKg(kilograms);
+  const steps = weightRulerSteps(span);
+  const edgePadding =
+    containerWidth > 0 ? containerWidth / 2 - ITEM_WIDTH_PX / 2 : 0;
+  const shown = weightFromRulerIndex(weightRulerIndex(kilograms, span));
+
+  const read = useCallback((): number => {
+    const el = scrollRef.current;
+    if (!el) {
+      return 0;
+    }
+    return readWeightRulerKg(el.scrollLeft, ITEM_WIDTH_PX, span);
+  }, [span]);
+
+  const scrollToKg = useCallback((kg: number, behavior: ScrollBehavior) => {
+    const el = scrollRef.current;
+    if (!el) {
+      return;
+    }
+    suppressRef.current = true;
+    const index = weightRulerIndex(kg, weightRulerSpanKg(kg));
+    el.scrollTo({ left: index * ITEM_WIDTH_PX, behavior });
+    window.setTimeout(() => {
+      suppressRef.current = false;
+    }, 50);
+  }, []);
+
+  const publish = useCallback(
+    (next: number) => {
+      if (nearly(next, lastEmittedRef.current)) {
+        return;
+      }
+      lastEmittedRef.current = next;
+      haptic("tick");
+      onKilograms(next);
+    },
+    [onKilograms],
+  );
+
+  const finishScroll = useCallback(() => {
+    userScrollingRef.current = false;
+    if (suppressRef.current) {
+      return;
+    }
+    publish(read());
+  }, [publish, read]);
+
+  const scheduleFinish = useCallback(() => {
+    if (scrollEndTimerRef.current != null) {
+      clearTimeout(scrollEndTimerRef.current);
+    }
+    scrollEndTimerRef.current = setTimeout(() => finishScroll(), 80);
+  }, [finishScroll]);
+
+  const moveBy = useCallback(
+    (direction: -1 | 1) => {
+      const maxKg = weightRulerSpanKg(kilograms);
+      const current = weightRulerIndex(kilograms, maxKg);
+      const next = Math.min(
+        Math.max(current + direction, 0),
+        weightRulerSteps(maxKg),
+      );
+      const kg = weightFromRulerIndex(next);
+      if (nearly(kg, kilograms)) {
+        return;
+      }
+      userScrollingRef.current = false;
+      haptic("tick");
+      onKilograms(kg);
+    },
+    [kilograms, onKilograms],
+  );
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      setContainerWidth(el.clientWidth);
+    });
+    observer.observe(el);
+    setContainerWidth(el.clientWidth);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (containerWidth === 0 || userScrollingRef.current) {
+      return;
+    }
+    const parked = weightFromRulerIndex(
+      weightRulerIndex(kilograms, weightRulerSpanKg(kilograms)),
+    );
+    if (!placedRef.current) {
+      scrollToKg(kilograms, "auto");
+      lastEmittedRef.current = parked;
+      placedRef.current = true;
+      return;
+    }
+    if (
+      nearly(lastEmittedRef.current, kilograms) ||
+      nearly(lastEmittedRef.current, parked)
+    ) {
+      return;
+    }
+    scrollToKg(kilograms, "auto");
+    lastEmittedRef.current = parked;
+  }, [containerWidth, kilograms, scrollToKg]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      return;
+    }
+    const onScrollEnd = () => finishScroll();
+    el.addEventListener("scrollend", onScrollEnd);
+    return () => el.removeEventListener("scrollend", onScrollEnd);
+  }, [finishScroll]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollEndTimerRef.current != null) {
+        clearTimeout(scrollEndTimerRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      className="surface-inset relative h-14 w-full overflow-hidden"
+      data-weight-ruler
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center"
+        aria-hidden
+      >
+        <div className="h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-primary" />
+        <div className="h-8 w-[2.5px] rounded-full bg-primary" />
+      </div>
+      <div
+        ref={scrollRef}
+        role="slider"
+        aria-label="Линейка веса"
+        aria-valuemin={0}
+        aria-valuemax={span}
+        aria-valuenow={shown}
+        aria-valuetext={`${shown} кг`}
+        tabIndex={0}
+        className="h-full w-full touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ scrollSnapType: "x mandatory" }}
+        onScroll={() => {
+          if (suppressRef.current) {
+            return;
+          }
+          userScrollingRef.current = true;
+          publish(read());
+          scheduleFinish();
+        }}
+        onPointerDown={() => {
+          userScrollingRef.current = true;
+        }}
+        onPointerUp={scheduleFinish}
+        onPointerCancel={finishScroll}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+            event.preventDefault();
+            moveBy(-1);
+          }
+          if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+            event.preventDefault();
+            moveBy(1);
+          }
+        }}
+      >
+        <div
+          className="flex h-full items-end"
+          style={{ paddingLeft: edgePadding, paddingRight: edgePadding }}
+        >
+          {Array.from({ length: steps + 1 }, (_, index) => {
+            const kg = weightFromRulerIndex(index);
+            const major = kg % 10 === 0;
+            const mid = kg % 5 === 0;
+            return (
+              <div
+                key={kg}
+                className="relative flex h-full shrink-0 flex-col items-center justify-end pb-4"
+                style={{ width: ITEM_WIDTH_PX, scrollSnapAlign: "center" }}
+              >
+                <div
+                  className={cn(
+                    "w-0.5 rounded-full bg-foreground",
+                    major && "h-7 opacity-80",
+                    !major && mid && "h-4 opacity-45",
+                    !major && !mid && "h-2.5 opacity-25",
+                  )}
+                />
+                {major ? (
+                  <span
+                    aria-hidden
+                    className="font-num pointer-events-none absolute bottom-0.5 text-[10px] leading-none text-muted-foreground"
+                  >
+                    {kg}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
