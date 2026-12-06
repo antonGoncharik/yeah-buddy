@@ -9,7 +9,12 @@ import type {
   SetDraft,
   WorkoutSet,
 } from "@/entities/workout";
-import { buildSessionExerciseDisplay } from "@/entities/workout";
+import {
+  buildSessionExerciseDisplay,
+  historicalLiftMax,
+  liveSetMaxBadge,
+  visibleWorkLoad,
+} from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { SessionExerciseRowHeader } from "./session-exercise-row-header";
@@ -45,6 +50,7 @@ export function SessionExerciseRow({
   track = null,
   priorPeak = null,
   priorOn = null,
+  priorE1rm = null,
 }: {
   item: SessionExerciseDetail;
   quiet?: boolean;
@@ -78,6 +84,7 @@ export function SessionExerciseRow({
   onPair?: () => void;
   priorPeak?: number | null;
   priorOn?: string | null;
+  priorE1rm?: number | null;
 }) {
   const { density } = useDiaryDensity();
   const diaryCompact = density === "compact";
@@ -107,6 +114,33 @@ export function SessionExerciseRow({
     ],
   );
   const recordReady = useRef(false);
+  const maxReady = useRef(false);
+  const previousMaxIds = useRef("");
+  const previousLoad = useRef("");
+  const newMax = useMemo(() => {
+    const historical = historicalLiftMax(priorE1rm, item.max_weight);
+    const byId = new Map<string, number>();
+    const loads: string[] = [];
+    for (const set of item.sets) {
+      const load = visibleWorkLoad(set, drafts[set.id]);
+      loads.push(`${set.id}:${load.weight}:${load.reps}:${load.rir}`);
+      const estimate = liveSetMaxBadge({
+        setType: set.set_type,
+        weight: load.weight,
+        reps: load.reps,
+        rir: load.rir,
+        historicalMax: historical,
+      });
+      if (estimate != null) {
+        byId.set(set.id, estimate);
+      }
+    }
+    return {
+      byId,
+      idsKey: [...byId.keys()].join("\n"),
+      loadKey: loads.join("|"),
+    };
+  }, [drafts, item.max_weight, item.sets, priorE1rm]);
 
   useEffect(() => {
     if (!recordReady.current) {
@@ -117,6 +151,28 @@ export function SessionExerciseRow({
       haptic("success");
     }
   }, [display.recordLine]);
+
+  useEffect(() => {
+    const ids = newMax.idsKey === "" ? [] : newMax.idsKey.split("\n");
+    if (!maxReady.current) {
+      maxReady.current = true;
+      previousMaxIds.current = newMax.idsKey;
+      previousLoad.current = newMax.loadKey;
+      return;
+    }
+    const loadChanged = previousLoad.current !== newMax.loadKey;
+    const before = new Set(
+      previousMaxIds.current === "" ? [] : previousMaxIds.current.split("\n"),
+    );
+    previousMaxIds.current = newMax.idsKey;
+    previousLoad.current = newMax.loadKey;
+    if (!loadChanged) {
+      return;
+    }
+    if (ids.some((id) => !before.has(id))) {
+      haptic("tap");
+    }
+  }, [newMax.idsKey, newMax.loadKey]);
 
   if (quiet) {
     const name = item.exercise.short_name || item.exercise.name;
@@ -239,6 +295,7 @@ export function SessionExerciseRow({
           onAddSet={onAddSet}
           onDropSet={onDropSet}
           testSetId={testSetId}
+          newMaxKgBySetId={newMax.byId}
         />
       </div>
     </div>

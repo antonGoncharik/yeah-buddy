@@ -58,6 +58,23 @@ export function e1rmFromWorkSet(set: {
   return estimateE1rm(weight, reps, rirForEstimate(set));
 }
 
+/** Highest estimated one-rep max among working sets. Warmups do not count. */
+export function bestWorkE1rm(
+  sets: ReadonlyArray<Parameters<typeof e1rmFromWorkSet>[0]>,
+): number | null {
+  let best: number | null = null;
+  for (const set of sets) {
+    const estimate = e1rmFromWorkSet(set);
+    if (estimate == null) {
+      continue;
+    }
+    if (best == null || estimate > best) {
+      best = estimate;
+    }
+  }
+  return best;
+}
+
 /**
  * A planned reserve belongs to the planned set. Once the weight or the reps
  * were changed and no actual reserve was logged, counting it would invent

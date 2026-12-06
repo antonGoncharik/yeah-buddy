@@ -467,6 +467,11 @@ export {
 } from "./model/session-urls";
 export { sessionsToCsv } from "./model/sessions-csv";
 export { setCountWord } from "./model/set-count-word";
+export {
+  historicalLiftMax,
+  liveSetMaxBadge,
+  visibleWorkLoad,
+} from "./model/set-e1rm";
 export type { ParsedSetUtterance } from "./model/set-utterance";
 export { parseSetUtterance } from "./model/set-utterance";
 export type { PlannedSetRow } from "./model/slot-plan";

@@ -99,6 +99,7 @@ export function SessionExerciseList({
               compact
               priorPeak={peak?.prior_peak ?? null}
               priorOn={peak?.prior_on ?? null}
+              priorE1rm={peak?.prior_e1rm ?? null}
               track={
                 detail.tracks.find(
                   (track) => track.exercise_id === item.exercise_id,

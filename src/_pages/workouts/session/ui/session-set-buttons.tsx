@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { WorkoutSet } from "@/entities/workout";
 import {
   formatVisibleSetLine,
+  formatWeight,
   parseDecimal,
   platesPerSide,
   type SetDraft,
@@ -24,6 +25,7 @@ export function SessionSetButtons({
   showBarbellPlates = false,
   openIds = [],
   testSetId = null,
+  newMaxKgBySetId,
   onPick,
   onToggleDone,
   renderAfter,
@@ -37,6 +39,8 @@ export function SessionSetButtons({
   /** Sets whose editor is open; drawn as selected. */
   openIds?: string[];
   testSetId?: string | null;
+  /** Estimated one-rep max for sets that just beat the lift. */
+  newMaxKgBySetId?: ReadonlyMap<string, number>;
   onPick: (ids: string[]) => void;
   /** Mark a working set done and let the caller start rest. */
   onToggleDone?: (set: WorkoutSet) => void;
@@ -67,6 +71,16 @@ export function SessionSetButtons({
           showBarbellPlates && effectiveKg != null && effectiveKg > 20
             ? platesPerSide(effectiveKg)
             : null;
+        const newMaxKg = newMaxKgBySetId?.get(set.id);
+        const newMaxBadge =
+          newMaxKg == null ? null : (
+            <span
+              className="shrink-0 rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary"
+              title={`Оценка на раз ${formatWeight(newMaxKg)} кг`}
+            >
+              на раз <span className="font-num">{formatWeight(newMaxKg)}</span>
+            </span>
+          );
         const line = open ? (
           <>
             <span className="font-num w-5 shrink-0 text-xs font-semibold text-primary">
@@ -82,10 +96,11 @@ export function SessionSetButtons({
               />
             ) : null}
             {set.id === testSetId ? (
-              <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="shrink-0 rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 тест
               </span>
             ) : null}
+            {newMaxBadge}
             {rirLabels[index] ? (
               <span className="font-num text-sm font-medium text-muted-foreground">
                 {rirLabels[index]}
@@ -118,10 +133,11 @@ export function SessionSetButtons({
               />
             ) : null}
             {set.id === testSetId ? (
-              <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="shrink-0 rounded-md bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 тест
               </span>
             ) : null}
+            {newMaxBadge}
             {rirLabels[index] ? (
               <span className="font-num text-sm text-muted-foreground">
                 {rirLabels[index]}

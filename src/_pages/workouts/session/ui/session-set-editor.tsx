@@ -7,6 +7,7 @@ import {
   draftFromPlan,
   draftMatchesPlan,
   formatSetLine,
+  formatWeight,
   parseDecimal,
   plateDeltaLine,
   platesLine,
@@ -25,6 +26,7 @@ import { SessionHoldTimer } from "./session-hold-timer";
 import { SessionSetReservePicker } from "./session-set-reserve-picker";
 import { SessionSetStepper } from "./session-set-stepper";
 import { SessionSetVoice } from "./session-set-voice";
+import { SessionWeightRuler } from "./session-weight-ruler";
 
 export { setCountWord } from "@/entities/workout";
 
@@ -142,6 +144,12 @@ export function SessionSetEditor({
             onChange={(value) => onDraft({ weight: value })}
             onStep={(direction) => step("weight", direction)}
           />
+          {disabled ? null : (
+            <SessionWeightRuler
+              kilograms={loadKg}
+              onKilograms={(kg) => onDraft({ weight: formatWeight(kg) })}
+            />
+          )}
           {timed ? (
             <SessionSetStepper
               label="Секунды"

@@ -37,6 +37,7 @@ export function SessionExerciseSetSections({
   onAddSet,
   onDropSet,
   testSetId = null,
+  newMaxKgBySetId,
 }: {
   item: SessionExerciseDetail;
   display: {
@@ -61,6 +62,7 @@ export function SessionExerciseSetSections({
   onAddSet?: () => void;
   onDropSet?: (setId: string) => void;
   testSetId?: string | null;
+  newMaxKgBySetId?: ReadonlyMap<string, number>;
 }) {
   const { warmup, work, dropSetId, leadSet, openSets, focused } = display;
   const [doneQuickSteps, setDoneQuickSteps] = useState<Record<number, boolean>>(
@@ -163,6 +165,7 @@ export function SessionExerciseSetSections({
                 tone="warmup"
                 showBarbellPlates={isBarbellLike}
                 openIds={openSetIds}
+                newMaxKgBySetId={newMaxKgBySetId}
                 onPick={onOpenSets}
                 onToggleDone={onToggleSet}
                 renderAfter={renderEditor}
@@ -263,6 +266,7 @@ export function SessionExerciseSetSections({
             tone="work"
             openIds={openSetIds}
             testSetId={testSetId}
+            newMaxKgBySetId={newMaxKgBySetId}
             onPick={onOpenSets}
             onToggleDone={onToggleSet}
             renderAfter={renderEditor}

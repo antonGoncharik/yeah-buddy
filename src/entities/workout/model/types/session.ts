@@ -136,6 +136,8 @@ export interface SessionBeats {
     prior_peak: number | null;
     /** Day of the previous best. Null when there is no prior set. */
     prior_on: string | null;
+    /** Best estimated one-rep max before this session. */
+    prior_e1rm: number | null;
   }>;
 }
 

@@ -1,6 +1,7 @@
 import { toNullableNumber } from "@/shared/api";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
+import { bestWorkE1rm } from "./e1rm";
 import { peakWorkWeight } from "./session-format";
 import { loadWorkBySession } from "./session-log-load";
 import type { SessionBeats, WorkoutSession } from "./types/session";
@@ -15,6 +16,9 @@ export async function loadSessionBeats(
 ): Promise<SessionBeats> {
   const bodyWeight = await bodyOnOrBefore(userId, session.session_date);
   const peaks = new Map<string, { weight: number; date: string } | null>(
+    exerciseIds.map((id) => [id, null]),
+  );
+  const e1rms = new Map<string, number | null>(
     exerciseIds.map((id) => [id, null]),
   );
   if (exerciseIds.length === 0) {
@@ -44,16 +48,22 @@ export async function loadSessionBeats(
           continue;
         }
         const weight = peakWorkWeight(item.sets);
-        if (weight == null) {
-          continue;
+        if (weight != null) {
+          const current = peaks.get(item.exercise_id);
+          if (
+            current == null ||
+            weight > current.weight ||
+            (weight === current.weight && date >= current.date)
+          ) {
+            peaks.set(item.exercise_id, { weight, date });
+          }
         }
-        const current = peaks.get(item.exercise_id);
-        if (
-          current == null ||
-          weight > current.weight ||
-          (weight === current.weight && date >= current.date)
-        ) {
-          peaks.set(item.exercise_id, { weight, date });
+        const estimate = bestWorkE1rm(item.sets);
+        if (estimate != null) {
+          const known = e1rms.get(item.exercise_id) ?? null;
+          if (known == null || estimate > known) {
+            e1rms.set(item.exercise_id, estimate);
+          }
         }
       }
     }
@@ -67,6 +77,7 @@ export async function loadSessionBeats(
         exercise_id: id,
         prior_peak: peak?.weight ?? null,
         prior_on: peak?.date ?? null,
+        prior_e1rm: e1rms.get(id) ?? null,
       };
     }),
   };
