@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
   ASSISTANT_ANSWER_MAX,
@@ -6,14 +7,14 @@ import {
   ReviewError,
   reviewStatus,
 } from "@/entities/ai";
-import { runAssistant } from "@/entities/ai/index.server";
-
+import {
+  assistantEventStream,
+  openAssistantAnswer,
+} from "@/entities/ai/index.server";
 import { trackAiRequest } from "@/entities/growth/analytics/index.server";
-
 import {
   failRoute,
   jsonError,
-  jsonOk,
   parseJsonSchema,
   rateLimitUser,
 } from "@/shared/api";
@@ -33,6 +34,10 @@ const bodySchema = z.object({
   history: z.array(turnSchema).max(ASSISTANT_HISTORY_TURNS).optional(),
 });
 
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
+}
+
 export const POST = sessionRoute(async (session, request) => {
   const limited = rateLimitUser(session.userId, "assistant", 20, 60_000);
   if (limited) {
@@ -44,15 +49,33 @@ export const POST = sessionRoute(async (session, request) => {
     return parsed.response;
   }
 
+  const abort = new AbortController();
+  const onClientAbort = () => abort.abort();
+  request.signal.addEventListener("abort", onClientAbort, { once: true });
+
   try {
-    const result = await runAssistant(
+    const opened = await openAssistantAnswer(
       session.userId,
       parsed.data.message,
       parsed.data.history ?? [],
+      abort.signal,
     );
-    await trackAiRequest(session.userId, "assistant", true);
-    return jsonOk(result);
+    const stream = assistantEventStream(opened, abort, (ok) => {
+      void trackAiRequest(session.userId, "assistant", ok).catch((error) => {
+        console.error(error);
+      });
+    });
+    return new NextResponse(stream, {
+      headers: {
+        "Cache-Control": "no-cache, no-transform",
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "X-Accel-Buffering": "no",
+      },
+    });
   } catch (error) {
+    if (abort.signal.aborted || isAbortError(error)) {
+      return new NextResponse(null, { status: 204 });
+    }
     await trackAiRequest(session.userId, "assistant", false);
     return failRoute(error, [
       (err) =>

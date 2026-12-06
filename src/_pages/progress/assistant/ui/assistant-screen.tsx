@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ASSISTANT_HISTORY_TURNS, ASSISTANT_MESSAGE_MAX } from "@/entities/ai";
-import { ApiError, postJson } from "@/shared/api";
+import { useRef, useState } from "react";
+import {
+  ASSISTANT_HISTORY_TURNS,
+  ASSISTANT_MESSAGE_MAX,
+  requestAssistantReply,
+} from "@/entities/ai";
+import { ApiError } from "@/shared/api";
 import { LOAD_FAILED } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import { Button } from "@/shared/ui/button";
@@ -18,6 +22,7 @@ type Turn = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  pending?: boolean;
 };
 
 function turnId(): string {
@@ -30,6 +35,14 @@ export function AssistantScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const writing = turns.some((turn) => turn.pending && turn.text.length > 0);
+
+  function followReply() {
+    requestAnimationFrame(() => {
+      endRef.current?.scrollIntoView({ block: "nearest" });
+    });
+  }
 
   async function ask(text: string) {
     const trimmed = text.trim();
@@ -38,34 +51,61 @@ export function AssistantScreen() {
     }
     setBusy(true);
     setError(null);
-    const history = turns.slice(-ASSISTANT_HISTORY_TURNS);
-    try {
-      const data = await postJson("/api/ai/assistant", {
-        message: trimmed,
-        history: history.map((turn) => ({
-          role: turn.role,
-          text: turn.text,
-        })),
-      });
-      if (
-        data &&
-        typeof data === "object" &&
-        "answer" in data &&
-        typeof (data as { answer: unknown }).answer === "string"
-      ) {
-        const answer = (data as { answer: string }).answer;
-        setTurns((current) => [
-          ...current,
-          { id: turnId(), role: "user", text: trimmed },
-          { id: turnId(), role: "assistant", text: answer },
-        ]);
-        setMessage("");
-        const rem = (data as { remaining?: unknown }).remaining;
-        setRemaining(typeof rem === "number" ? rem : null);
-      } else {
-        setError(LOAD_FAILED);
+    const history = turns
+      .filter((turn) => !turn.pending && turn.text.trim().length > 0)
+      .slice(-ASSISTANT_HISTORY_TURNS)
+      .map((turn) => ({ role: turn.role, text: turn.text }));
+    let opened = false;
+    let userTurn = "";
+    let assistantTurn = "";
+    const dropOpen = () => {
+      if (!opened) {
+        return;
       }
+      setTurns((current) =>
+        current.filter(
+          (turn) => turn.id !== userTurn && turn.id !== assistantTurn,
+        ),
+      );
+    };
+    try {
+      const result = await requestAssistantReply(
+        { message: trimmed, history },
+        {
+          onOpen() {
+            opened = true;
+            userTurn = turnId();
+            assistantTurn = turnId();
+            setTurns((current) => [
+              ...current,
+              { id: userTurn, role: "user", text: trimmed },
+              { id: assistantTurn, role: "assistant", text: "", pending: true },
+            ]);
+            followReply();
+          },
+          onDelta(delta) {
+            setTurns((current) =>
+              current.map((turn) =>
+                turn.id === assistantTurn
+                  ? { ...turn, text: turn.text + delta }
+                  : turn,
+              ),
+            );
+            followReply();
+          },
+        },
+      );
+      setTurns((current) =>
+        current.map((turn) =>
+          turn.id === assistantTurn
+            ? { ...turn, text: result.answer, pending: false }
+            : turn,
+        ),
+      );
+      setMessage("");
+      setRemaining(result.remaining);
     } catch (caught) {
+      dropOpen();
       if (caught instanceof ApiError && typeof caught.message === "string") {
         setError(caught.message);
       } else {
@@ -102,17 +142,25 @@ export function AssistantScreen() {
             {turns.map((turn) => (
               <section
                 key={turn.id}
+                aria-busy={turn.pending ? true : undefined}
                 className={
                   turn.role === "user"
                     ? "ml-8 rounded-2xl rounded-br-md bg-primary px-4 py-3 text-primary-foreground shadow-xs"
                     : "card-surface mr-4 rounded-bl-md px-4 py-3.5"
                 }
               >
-                <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed">
-                  {turn.text}
-                </p>
+                {turn.pending && turn.text.length === 0 ? (
+                  <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    Думаю…
+                  </p>
+                ) : (
+                  <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed">
+                    {turn.text}
+                  </p>
+                )}
               </section>
             ))}
+            <div ref={endRef} />
           </div>
         )}
         <div className="flex flex-col gap-2.5 pt-1">
@@ -130,7 +178,7 @@ export function AssistantScreen() {
             disabled={busy || message.trim().length < 2}
             onClick={() => void ask(message)}
           >
-            {busy ? "Думаю…" : "Спросить"}
+            {busy ? (writing ? "Пишу…" : "Думаю…") : "Спросить"}
           </Button>
           {remaining != null ? (
             <p className="font-num text-center text-xs text-muted-foreground">

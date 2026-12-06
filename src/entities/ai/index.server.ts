@@ -1,4 +1,8 @@
-export { runAssistant } from "./model/assistant/run";
+export {
+  assistantEventStream,
+  openAssistantAnswer,
+  runAssistant,
+} from "./model/assistant/run";
 export { analyzeDictate } from "./model/dictate";
 export { analyzeFoodLabel } from "./model/label";
 export { reviewMealTemplatesWithModel } from "./model/meal-template-review";

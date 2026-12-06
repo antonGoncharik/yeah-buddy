@@ -3,6 +3,7 @@ export {
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
 } from "./model/assistant/limits";
+export { requestAssistantReply } from "./model/assistant/request";
 export type {
   ConsistencyCell,
   ConsistencyGrid,
