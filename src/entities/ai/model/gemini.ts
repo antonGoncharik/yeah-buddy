@@ -325,20 +325,7 @@ function geminiFailureTags(
   return tags;
 }
 
-export async function generateGeminiJson({
-  keys,
-  system,
-  parts,
-  schema,
-  temperature,
-  timeoutMs = 25_000,
-  maxOutputTokens,
-  failedMessage,
-  limitMessage,
-  model: modelOverride,
-  thinkingLevel,
-  purpose,
-}: {
+export type GeminiGenerateOptions = {
   keys: string[];
   system: string;
   parts: GeminiUserPart[];
@@ -351,7 +338,49 @@ export async function generateGeminiJson({
   model?: string;
   thinkingLevel?: "minimal" | "low" | "medium" | "high";
   purpose?: GeminiPurpose;
-}): Promise<unknown> {
+  signal?: AbortSignal;
+};
+
+function geminiGenerateBody(options: GeminiGenerateOptions): string {
+  return JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: options.system }],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: options.parts,
+      },
+    ],
+    generationConfig: {
+      temperature: options.temperature,
+      maxOutputTokens: options.maxOutputTokens,
+      responseMimeType: "application/json",
+      responseSchema: options.schema,
+      ...(options.thinkingLevel
+        ? {
+            thinkingConfig: {
+              thinkingLevel: options.thinkingLevel.toUpperCase(),
+            },
+          }
+        : {}),
+    },
+  });
+}
+
+async function fetchGemini(
+  options: GeminiGenerateOptions,
+  stream: boolean,
+): Promise<Response> {
+  const {
+    keys,
+    timeoutMs = 25_000,
+    failedMessage,
+    limitMessage,
+    model: modelOverride,
+    purpose,
+    signal,
+  } = options;
   if (keys.length === 0) {
     throw new ReviewError("NO_KEY", AI_REVIEW_NO_KEY);
   }
@@ -364,41 +393,26 @@ export async function generateGeminiJson({
   const modelName = modelOverride?.trim() || GEMINI_MODEL;
   const model = encodeURIComponent(modelName);
   const deadline = Date.now() + timeoutMs;
-  const body = JSON.stringify({
-    systemInstruction: {
-      parts: [{ text: system }],
-    },
-    contents: [
-      {
-        role: "user",
-        parts,
-      },
-    ],
-    generationConfig: {
-      temperature,
-      maxOutputTokens,
-      responseMimeType: "application/json",
-      responseSchema: schema,
-      ...(thinkingLevel
-        ? {
-            thinkingConfig: {
-              thinkingLevel: thinkingLevel.toUpperCase(),
-            },
-          }
-        : {}),
-    },
-  });
+  const body = geminiGenerateBody(options);
+  const method = stream ? "streamGenerateContent?alt=sse" : "generateContent";
 
   for (let index = 0; index < attempt.length; index += 1) {
     const key = attempt[index];
     if (!key) {
       continue;
     }
+    if (signal?.aborted) {
+      throw new DOMException("aborted", "AbortError");
+    }
 
     for (let retry = 0; retry <= TRANSIENT_MAX_RETRIES; retry += 1) {
+      if (signal?.aborted) {
+        throw new DOMException("aborted", "AbortError");
+      }
       const remainingMs = Math.max(1_000, deadline - Date.now());
+      const timeoutSignal = AbortSignal.timeout(remainingMs);
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:${method}`,
         {
           method: "POST",
           headers: {
@@ -406,65 +420,82 @@ export async function generateGeminiJson({
             "x-goog-api-key": key,
           },
           body,
-          signal: AbortSignal.timeout(remainingMs),
+          signal: signal
+            ? AbortSignal.any([timeoutSignal, signal])
+            : timeoutSignal,
         },
       );
 
+      if (response.ok) {
+        return response;
+      }
+
       const payload: unknown = await response.json().catch(() => null);
-      if (!response.ok) {
-        if (isGeminiLimit(response.status, payload)) {
-          console.error("gemini request failed", response.status, payload);
-          noteGeminiLimited(key, geminiCooldownUntil(payload, Date.now()));
-          if (index < attempt.length - 1) {
-            break;
-          }
-          throw new ReviewError("LIMIT", limitMessage ?? failedMessage);
-        }
-
-        const delayMs = TRANSIENT_BACKOFF_MS[retry] ?? 1_400;
-        if (
-          isGeminiTransient(response.status, payload) &&
-          retry < TRANSIENT_MAX_RETRIES &&
-          deadline - Date.now() > delayMs + MIN_RETRY_REMAINING_MS
-        ) {
-          await sleep(delayMs);
-          continue;
-        }
-
+      if (isGeminiLimit(response.status, payload)) {
         console.error("gemini request failed", response.status, payload);
-        captureServerError(new Error(`gemini http ${response.status}`), {
-          subsystem: "gemini",
-          status: String(response.status),
-          model: modelName,
-          ...(purpose ? { purpose } : {}),
-        });
-        throw new ReviewError("GEMINI", failedMessage);
+        noteGeminiLimited(key, geminiCooldownUntil(payload, Date.now()));
+        if (index < attempt.length - 1) {
+          break;
+        }
+        throw new ReviewError("LIMIT", limitMessage ?? failedMessage);
       }
 
-      const text = readCandidateText(payload);
-      if (!text) {
-        const failure = summarizeGeminiFailure(payload);
-        console.error("gemini empty candidate", failure);
-        captureServerError(new Error("gemini empty candidate"), {
-          ...geminiFailureTags(payload, purpose),
-          reason: "empty_candidate",
-        });
-        throw new ReviewError("GEMINI", failedMessage);
+      const delayMs = TRANSIENT_BACKOFF_MS[retry] ?? 1_400;
+      if (
+        isGeminiTransient(response.status, payload) &&
+        retry < TRANSIENT_MAX_RETRIES &&
+        deadline - Date.now() > delayMs + MIN_RETRY_REMAINING_MS
+      ) {
+        await sleep(delayMs);
+        continue;
       }
 
-      try {
-        return readJson(text);
-      } catch {
-        captureServerError(new Error("gemini invalid json"), {
-          ...geminiFailureTags(payload, purpose),
-          reason: "invalid_json",
-        });
-        throw new ReviewError("GEMINI", failedMessage);
-      }
+      console.error("gemini request failed", response.status, payload);
+      captureServerError(new Error(`gemini http ${response.status}`), {
+        subsystem: "gemini",
+        status: String(response.status),
+        model: modelName,
+        ...(purpose ? { purpose } : {}),
+      });
+      throw new ReviewError("GEMINI", failedMessage);
     }
   }
 
   throw new ReviewError("LIMIT", limitMessage ?? failedMessage);
+}
+
+export async function generateGeminiJson(
+  options: GeminiGenerateOptions,
+): Promise<unknown> {
+  const response = await fetchGemini(options, false);
+  const payload: unknown = await response.json().catch(() => null);
+  const text = readCandidateText(payload);
+  if (!text) {
+    const failure = summarizeGeminiFailure(payload);
+    console.error("gemini empty candidate", failure);
+    captureServerError(new Error("gemini empty candidate"), {
+      ...geminiFailureTags(payload, options.purpose),
+      reason: "empty_candidate",
+    });
+    throw new ReviewError("GEMINI", options.failedMessage);
+  }
+
+  try {
+    return readJson(text);
+  } catch {
+    captureServerError(new Error("gemini invalid json"), {
+      ...geminiFailureTags(payload, options.purpose),
+      reason: "invalid_json",
+    });
+    throw new ReviewError("GEMINI", options.failedMessage);
+  }
+}
+
+/** Opens the SSE body. Caller reads it; HTTP errors still throw before the body. */
+export async function openGeminiTextStream(
+  options: GeminiGenerateOptions,
+): Promise<Response> {
+  return fetchGemini(options, true);
 }
 
 export async function writeReview(
