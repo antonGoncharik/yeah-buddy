@@ -1,5 +1,7 @@
 import {
   BOT_START,
+  BROWSER_SIGN_IN_LEAD,
+  BROWSER_SIGN_IN_TITLE,
   CATCH_UP_EMPTY_HINT,
   CATCH_UP_MARK,
   CATCH_UP_TITLE,
@@ -157,8 +159,23 @@ assertEqual(
 );
 assertEqual(
   OPEN_VIA_BOT_NOTE,
-  "Бесплатно · без регистрации · еда и зал в одном боте",
+  "Бесплатно · аккаунт Telegram · еда и зал в одном месте",
   "outside Telegram note",
+);
+assertEqual(
+  BROWSER_SIGN_IN_TITLE,
+  "Тот же дневник в браузере",
+  "browser sign-in title",
+);
+assertEqual(
+  BROWSER_SIGN_IN_LEAD,
+  "Войди через Telegram или ключом устройства. Аккаунт тот же.",
+  "browser sign-in lead",
+);
+assertEqual(
+  OPEN_VIA_BOT_FAQ[0]?.answer,
+  "Нет. В Telegram это мини-приложение. В браузере тот же дневник открывается входом через Telegram или ключом устройства. Оболочка остаётся на телефоне без сети.",
+  "landing faq browser",
 );
 assertEqual(
   OPEN_VIA_BOT_COMPARE_TITLE,

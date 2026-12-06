@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { landingProgramCards } from "@/entities/share";
 import { isTelegramMeUrl } from "@/entities/telegram";
+import { BrowserSignIn } from "@/features/browser-auth";
 import {
   APP_NAME,
   cn,
@@ -177,6 +178,7 @@ export function OutsideTelegramScreen({
           <p className="mt-3.5 text-sm text-muted-foreground">
             {OPEN_VIA_BOT_NOTE}
           </p>
+          <BrowserSignIn />
           {showQr && qrUrl ? (
             <div className="mt-6 hidden md:block">
               <ShareQr url={qrUrl} caption={OPEN_VIA_BOT_QR_CAPTION} compact />

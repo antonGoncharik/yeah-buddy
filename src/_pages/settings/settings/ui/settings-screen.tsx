@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatKcal, formatMacro } from "@/entities/nutrition";
+import { PasskeySettings } from "@/features/browser-auth";
 import { cn } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import {
@@ -281,6 +282,7 @@ export function SettingsScreen() {
         {panel === "data" ? (
           <>
             <SettingsPauseSection />
+            <PasskeySettings />
             {loading ? <SettingsPrivacySkeleton /> : null}
             {!loading && form ? (
               <section className="flex flex-col gap-2">
