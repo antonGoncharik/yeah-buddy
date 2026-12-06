@@ -15,3 +15,4 @@ export {
   readStartParamFromInitData,
   verifyTelegramInitData,
 } from "./verify-init-data";
+export { verifyTelegramLoginWidget } from "./verify-login-widget";

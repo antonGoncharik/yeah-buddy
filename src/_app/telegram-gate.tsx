@@ -129,6 +129,20 @@ function TelegramGateBody({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      const restored = await restoreBrowserSession();
+      if (restored === "ready") {
+        setState("ready");
+        return;
+      }
+      if (restored === "offline") {
+        if (hasLocalDiary()) {
+          setState("ready");
+          return;
+        }
+        setState("error");
+        return;
+      }
+
       let devResponse: Response;
       try {
         devResponse = await fetch("/api/auth/dev", { method: "POST" });
@@ -204,6 +218,32 @@ function TelegramGateBody({ children }: { children: React.ReactNode }) {
       {showSplash ? <ScreenLoading splash title={APP_NAME} /> : null}
     </>
   );
+}
+
+async function restoreBrowserSession(): Promise<
+  "ready" | "offline" | "absent"
+> {
+  let response: Response;
+  try {
+    response = await fetch("/api/auth/session", { cache: "no-store" });
+  } catch {
+    return "offline";
+  }
+
+  if (response.status === 401) {
+    return "absent";
+  }
+  if (!response.ok) {
+    throw new Error("session failed");
+  }
+
+  const authBody: unknown = await response.json().catch(() => null);
+  const userId = readUserIdFromAuthBody(authBody);
+  if (userId) {
+    ensureCacheOwner(userId);
+  }
+  void flushOutbox();
+  return "ready";
 }
 
 async function loadOpenUrl(): Promise<string | null> {

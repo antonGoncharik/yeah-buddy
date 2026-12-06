@@ -63,7 +63,7 @@ export const OPEN_VIA_BOT_FAQ = [
   {
     question: "Нужно что-то скачивать?",
     answer:
-      "Нет. Yeah Buddy открывается внутри Telegram — как обычный бот и мини-приложение.",
+      "Нет. В Telegram это мини-приложение. В браузере тот же дневник открывается входом через Telegram или ключом устройства. Оболочка остаётся на телефоне без сети.",
   },
   {
     question: "Можно пользоваться только дневником еды?",
@@ -124,7 +124,32 @@ export const OPEN_VIA_BOT_STEPS = [
   },
 ] as const;
 export const OPEN_VIA_BOT_NOTE =
-  "Бесплатно · без регистрации · еда и зал в одном боте";
+  "Бесплатно · аккаунт Telegram · еда и зал в одном месте";
+export const BROWSER_SIGN_IN_TITLE = "Тот же дневник в браузере";
+export const BROWSER_SIGN_IN_LEAD =
+  "Войди через Telegram или ключом устройства. Аккаунт тот же.";
+export const BROWSER_SIGN_IN_PASSKEY = "Войти ключом";
+export const BROWSER_SIGN_IN_PASSKEY_BUSY = "Проверяю ключ…";
+export const BROWSER_SIGN_IN_FAILED = "Не вышло войти. Попробуй ещё раз.";
+export const BROWSER_SIGN_IN_PASSKEY_MISSING =
+  "Ключа ещё нет. Сначала войди через Telegram и сохрани его в настройках.";
+export const PASSKEY_SETTINGS_TITLE = "Ключ устройства";
+export const PASSKEY_SETTINGS_LEAD =
+  "Открывает дневник в браузере без Telegram. Аккаунт тот же.";
+export const PASSKEY_SETTINGS_ADD = "Сохранить ключ";
+export const PASSKEY_SETTINGS_BUSY = "Жду устройство…";
+export const PASSKEY_SETTINGS_SAVED = "Ключ сохранён.";
+export const PASSKEY_SETTINGS_REMOVE = "Убрать";
+export const PASSKEY_SETTINGS_REMOVE_CONFIRM =
+  "Убрать этот ключ? Вход им больше не откроется.";
+export const PASSKEY_SETTINGS_OFFLINE =
+  "Нет сети. Ключ можно сохранить, когда связь вернётся.";
+export const PASSKEY_SETTINGS_UNSUPPORTED = "Этот браузер не умеет ключи.";
+export const PASSKEY_TOO_MANY =
+  "Ключей уже пять. Убери старый, если нужен новый.";
+export const PASSKEY_IP_HOST =
+  "Ключ работает на localhost или на домене сайта.";
+export const PASSKEY_ALREADY = "Этот ключ уже сохранён.";
 export const OPEN_VIA_BOT_COMPARE_TITLE = "Один дневник вместо двух приложений";
 export const OPEN_VIA_BOT_COMPARE_USUAL = "Обычно";
 export const OPEN_VIA_BOT_COMPARE_HERE = "Здесь";

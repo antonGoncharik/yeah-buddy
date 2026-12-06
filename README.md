@@ -48,9 +48,9 @@ The bot can nudge once in the afternoon during the first two weeks, and once in 
 
 ## Outside the diary
 
-Opening the site outside Telegram shows a landing and the program pages. Inside Telegram the same address opens the diary. Settings can export the diary as JSON or delete the account.
+Opening the site outside Telegram shows a landing and the program pages. Sign-in there uses the Telegram login button or a device passkey saved in Settings. Both open the same account. Inside Telegram the diary still opens from initData. Settings can export the diary as JSON or delete the account.
 
-The diary works from the last successful response on the phone, then refreshes. Logging food, opening a day, and finishing a session can wait out a dropped network and sync when it returns. A plate photo still needs the network.
+The diary works from the last successful response on the phone, then refreshes. A service worker keeps the app shell, so a cold open still paints with no network. Logging food, opening a day, and finishing a session can wait out a dropped network and sync when it returns. A plate photo still needs the network.
 
 ## Run
 

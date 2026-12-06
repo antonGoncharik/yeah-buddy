@@ -1,6 +1,15 @@
 export { deleteUserById } from "./model/account/delete";
 export { exportUserAccount } from "./model/account/export";
 export {
+  deletePasskeyCredential,
+  findPasskeyOwner,
+  insertPasskeyCredential,
+  listPasskeyCredentials,
+  loadPasskeyAccount,
+  PASSKEY_LIMIT,
+  touchPasskeyCredential,
+} from "./model/passkey-store";
+export {
   disableReminders,
   getUserSettings,
   saveUserSettings,

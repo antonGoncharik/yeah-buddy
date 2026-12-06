@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Onest } from "next/font/google";
+import { ShellCache } from "@/_app/shell-cache";
 import {
   APP_DESCRIPTION,
   APP_NAME,
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script>{TELEGRAM_LANDING_ENTRY_SCRIPT}</script>
       </head>
       <body className="app-viewport-min bg-background text-foreground antialiased">
+        <ShellCache />
         <div className="relative z-10 min-w-0">{children}</div>
       </body>
     </html>
