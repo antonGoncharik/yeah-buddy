@@ -147,10 +147,10 @@ assertEqual(
   "unknown limit waits fifteen minutes",
 );
 
-assertEqual(dailyLimit("plate"), 4, "four photos");
-assertEqual(dailyLimit("review"), 4, "four reviews");
-assertEqual(dailyLimit("dictate"), 4, "four spoken logs");
-assertEqual(dailyLimit("text"), 4, "four text meal logs");
+assertEqual(dailyLimit("plate"), 15, "fifteen photos");
+assertEqual(dailyLimit("review"), 6, "six reviews");
+assertEqual(dailyLimit("dictate"), 15, "fifteen spoken logs");
+assertEqual(dailyLimit("text"), 20, "twenty text meal logs");
 assertEqual(dailyLimit("assistant"), 30, "thirty assistant turns");
 
 assertEqual(remainingAfterUse(0, 5), 5, "full remaining");
