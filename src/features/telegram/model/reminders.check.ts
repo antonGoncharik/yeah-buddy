@@ -16,6 +16,7 @@ import {
   timezoneZoneName,
 } from "@/shared/lib/telegram";
 import {
+  eveningNoticeSkipped,
   gymDoneForReminder,
   isCronAuthorized,
   isoWeekdaySun0,
@@ -155,7 +156,7 @@ assertEqual(
     gymDone: false,
     nextTemplateName: "День 1",
   }),
-  "Тренировка «День 1» ещё не закрыта. Штанга подождёт — допиши сейчас или оставь на завтра.",
+  "🏋️ Тренировка «День 1» ещё не закрыта. Допиши сейчас или оставь на завтра.",
   "food done gym still due",
 );
 assertEqual(
@@ -164,7 +165,7 @@ assertEqual(
     gymDone: true,
     nextTemplateName: "День 1",
   }),
-  "Еда за сегодня ещё пустая. Открой дневник — пока помнишь, что ел.",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
   "gym done food still empty",
 );
 assertEqual(
@@ -173,8 +174,8 @@ assertEqual(
     gymDone: true,
     nextTemplateName: "День 1",
   }),
-  "День в порядке. На сегодня хватит.",
-  "both logged is done day",
+  "",
+  "logged food and closed gym stay quiet",
 );
 assertEqual(
   reminderText({
@@ -182,8 +183,8 @@ assertEqual(
     gymDone: false,
     nextTemplateName: null,
   }),
-  "День в порядке. На сегодня хватит.",
-  "food done and no circle",
+  "",
+  "food done and no circle stays quiet",
 );
 assertEqual(
   reminderText({
@@ -191,7 +192,7 @@ assertEqual(
     gymDone: false,
     nextTemplateName: null,
   }),
-  "Еда за сегодня ещё пустая. Открой дневник — пока помнишь, что ел.",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
   "food only",
 );
 assertEqual(
@@ -200,7 +201,7 @@ assertEqual(
     gymDone: false,
     nextTemplateName: "День 1",
   }),
-  "Еда за сегодня ещё пустая. Открой дневник — пока помнишь, что ел.\nТренировка «День 1» ещё не закрыта. Штанга подождёт — допиши сейчас или оставь на завтра.",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n🏋️ Тренировка «День 1» ещё не закрыта. Допиши сейчас или оставь на завтра.",
   "food and circle",
 );
 assertEqual(
@@ -211,7 +212,7 @@ assertEqual(
     nextTemplateName: "День 1",
     early: true,
   }),
-  "Еда за сегодня ещё пустая. Запиши пару приёмов — завтра будет что повторить.\nТренировка «День 1» ещё не закрыта. Штанга подождёт — допиши сейчас или оставь на завтра.",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n🏋️ Тренировка «День 1» ещё не закрыта. Допиши сейчас или оставь на завтра.",
   "first evenings nag food and the queued gym even on rest",
 );
 assertEqual(
@@ -222,7 +223,7 @@ assertEqual(
     nextTemplateName: "День 1",
     early: true,
   }),
-  "День в порядке. На сегодня хватит.",
+  "",
   "first evening stays quiet when the day is done",
 );
 
@@ -261,11 +262,35 @@ assertEqual(
 
 assertEqual(
   composeReminderMessage(
-    "День в порядке. На сегодня хватит.",
+    "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
     "За 14 дней:\nБелок в цели (±2%): 5 из 7 дней.",
   ),
-  "День в порядке. На сегодня хватит.\n\nЗа 14 дней:\nБелок в цели (±2%): 5 из 7 дней.",
-  "sunday recap sits under done day",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n\nЗа 14 дней:\nБелок в цели (±2%): 5 из 7 дней.",
+  "sunday recap sits under the nag",
+);
+assertEqual(
+  eveningNoticeSkipped({ nag: "", proteinGap: false, hasSunday: false }),
+  true,
+  "a closed day sends nothing",
+);
+assertEqual(
+  eveningNoticeSkipped({ nag: "", proteinGap: false, hasSunday: true }),
+  false,
+  "sunday card still goes out",
+);
+assertEqual(
+  eveningNoticeSkipped({ nag: "", proteinGap: true, hasSunday: false }),
+  false,
+  "protein gap still sends the evening card",
+);
+assertEqual(
+  eveningNoticeSkipped({
+    nag: "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
+    proteinGap: false,
+    hasSunday: false,
+  }),
+  false,
+  "empty food still sends",
 );
 assertEqual(
   composeReminderMessage(null, "За 14 дней:\nЗал: 4."),
@@ -275,7 +300,7 @@ assertEqual(
 assertEqual(composeReminderMessage(null, null), null, "nothing to send");
 assertEqual(
   composeEveningMessage(
-    "День в порядке. На сегодня хватит.",
+    "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
     null,
     reminderDayCard({
       protein: 142,
@@ -284,7 +309,7 @@ assertEqual(
       gym: "gym",
     }),
   ),
-  `День в порядке. На сегодня хватит.\n\nБелок ${formatMacro(142)} из ${formatMacro(150)} г · ещё ${formatMacro(8)}\n${formatKcal(2100)} ккал\nЗал был`,
+  `🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n\nБелок ${formatMacro(142)} из ${formatMacro(150)} г · ещё ${formatMacro(8)}\n${formatKcal(2100)} ккал\nЗал был`,
   "evening text keeps the nag and the day card",
 );
 assertEqual(

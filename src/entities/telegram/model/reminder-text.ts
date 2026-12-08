@@ -1,6 +1,5 @@
 import type { SessionStatus } from "@/entities/workout/@x/telegram";
 import {
-  BOT_REMINDER_DONE,
   BOT_REMINDER_FOOD,
   BOT_REMINDER_FOOD_EARLY,
   botReminderGym,
@@ -12,8 +11,6 @@ export interface ReminderFacts {
   gymClosed?: boolean;
   nextTemplateName: string | null;
   early?: boolean;
-  /** Protein still short of the goal — a "day is fine" line would contradict it. */
-  proteinGap?: boolean;
 }
 
 export function gymDoneForReminder(input: {
@@ -50,9 +47,17 @@ export function reminderText(facts: ReminderFacts): string {
     return lines.join("\n");
   }
 
-  if (facts.proteinGap) {
-    return "";
-  }
+  return "";
+}
 
-  return BOT_REMINDER_DONE;
+/**
+ * Food is logged and the workout is closed, so the evening nag is empty.
+ * A protein-gap card and a Sunday card still go out.
+ */
+export function eveningNoticeSkipped(input: {
+  nag: string;
+  proteinGap: boolean;
+  hasSunday: boolean;
+}): boolean {
+  return input.nag.trim() === "" && !input.proteinGap && !input.hasSunday;
 }

@@ -10,6 +10,7 @@ export {
 } from "./model/reminder-recap";
 export type { ReminderFacts } from "./model/reminder-text";
 export {
+  eveningNoticeSkipped,
   gymClosedForReminder,
   gymDoneForReminder,
   reminderText,

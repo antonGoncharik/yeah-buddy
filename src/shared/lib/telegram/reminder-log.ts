@@ -7,6 +7,7 @@ export type ReminderLogKind =
   | "weekly_digest"
   | "weigh_in"
   | "gym"
+  | "session"
   | "streak"
   | "monthly_report"
   | "pr";
@@ -17,6 +18,7 @@ const REMINDER_EXTRA_KINDS = [
   "weekly_digest",
   "weigh_in",
   "gym",
+  "session",
   "streak",
   "monthly_report",
   "pr",

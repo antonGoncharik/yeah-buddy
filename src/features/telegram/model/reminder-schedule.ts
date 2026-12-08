@@ -2,7 +2,6 @@ import { onboardingAgeDays, pauseCovers } from "@/entities/retention";
 import {
   encodeMuscleWeekCard,
   loadMuscleWeekCard,
-  muscleWeekCardCaption,
   renderShareCardJpeg,
 } from "@/entities/share/index.server";
 import {
@@ -15,6 +14,7 @@ import {
   resolveTimeZone,
 } from "@/entities/telegram/index.server";
 import { disableReminders } from "@/entities/user/index.server";
+import { readTodayScheduleDay } from "@/entities/workout/index.server";
 
 import { getServerEnv } from "@/shared/config/index.server";
 import { pluralDays } from "@/shared/lib/i18n";
@@ -41,7 +41,9 @@ export interface ScheduledNoticeResult {
 const NOTICE_PAGE = 100;
 
 /** A weigh-in nudge after this many full days without a logged weight. */
-export const WEIGH_IN_AFTER_DAYS = 4;
+export const WEIGH_IN_AFTER_DAYS = 7;
+/** Local hour for the morning plan notice. Same clock as the weigh-in. */
+export const MORNING_SESSION_HOUR = 8;
 /** A gym nudge once the break reaches this many days. One message, not daily. */
 export const GYM_NUDGE_AFTER_DAYS = 6;
 /** Breaks longer than this are a pause, not a forgotten session. */
@@ -59,6 +61,31 @@ export function noticeHourDue(
   catchupHours = NOTICE_CATCHUP_HOURS,
 ): boolean {
   return hour >= dueHour && hour < dueHour + catchupHours;
+}
+
+/**
+ * Name to put in the morning notice. A closed or skipped session is not an
+ * open plan, and a training day without a template has nothing to name.
+ */
+export function morningPlanSessionName(
+  day: {
+    isTraining: boolean;
+    templateName: string | null;
+    sessionStatus: "planned" | "completed" | "skipped" | null;
+  } | null,
+): string | null {
+  if (!day?.isTraining) {
+    return null;
+  }
+  if (day.sessionStatus === "completed" || day.sessionStatus === "skipped") {
+    return null;
+  }
+  const name = day.templateName?.trim() ?? "";
+  return name.length > 0 ? name : null;
+}
+
+export function morningSessionText(name: string): string {
+  return `☀️ Сегодня «${name}».`;
 }
 
 export async function runScheduledNotices(
@@ -173,7 +200,7 @@ async function deliverScheduledNotice(
       async () => {
         const card = await loadMuscleWeekCard(userId);
         const line = card
-          ? `${muscleWeekCardCaption(card)}\nМесяц начался — карта мышц за последнюю неделю.`
+          ? "🗓 Месяц начался. Карта мышц за последнюю неделю."
           : "Месяц начался. Открой «Как прошло», чтобы увидеть вес и приверженность.";
         if (card) {
           const env = getServerEnv();
@@ -204,7 +231,23 @@ async function deliverScheduledNotice(
         "weigh_in",
         clock.date,
         async () =>
-          `${ago} без веса. Одно взвешивание — и расход посчитается точнее.`,
+          `⚖️ ${ago} без веса. Одно взвешивание, и расход посчитается точнее.`,
+      );
+    }
+  }
+
+  if (noticeHourDue(clock.hour, MORNING_SESSION_HOUR)) {
+    const name = morningPlanSessionName(
+      await readTodayScheduleDay(userId, clock.date),
+    );
+    if (name) {
+      await sendNotice(
+        result,
+        userId,
+        telegramId,
+        "session",
+        clock.date,
+        async () => morningSessionText(name),
       );
     }
   }
@@ -225,7 +268,7 @@ async function deliverScheduledNotice(
           telegramId,
           "gym",
           clock.date,
-          async () => `${ago} без зала. Дальше «${name}».`,
+          async () => `💪 ${ago} без зала. Дальше «${name}».`,
         );
       }
     }
@@ -248,7 +291,7 @@ async function deliverScheduledNotice(
         telegramId,
         "streak",
         clock.date,
-        async () => `Серия ${days} — запиши хоть один приём, пока она идёт.`,
+        async () => `🔥 Серия ${days}. Запиши хоть один приём, пока она идёт.`,
       );
     }
   }

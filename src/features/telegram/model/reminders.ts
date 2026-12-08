@@ -47,6 +47,7 @@ export function parseReminderCronShard(
 }
 export type { ReminderFacts } from "@/entities/telegram";
 export {
+  eveningNoticeSkipped,
   gymClosedForReminder,
   gymDoneForReminder,
   reminderText,

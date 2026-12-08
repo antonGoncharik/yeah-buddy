@@ -26,6 +26,7 @@ import {
 import {
   composeEveningMessage,
   type EveningReminderFacts,
+  eveningNoticeSkipped,
   gymClosedForReminder,
   gymDoneForReminder,
   middayReminderText,
@@ -324,9 +325,18 @@ async function processEveningCandidate(
         candidate.timezone,
       ),
     ),
-    proteinGap,
   });
   const sunday = await sundayPack(candidate.userId, reminderDate);
+  if (
+    eveningNoticeSkipped({
+      nag,
+      proteinGap,
+      hasSunday: Boolean(sunday.recap || sunday.query),
+    })
+  ) {
+    result.skipped += 1;
+    return result;
+  }
   const recap = sunday.recap;
   const facts = dayShareFacts({
     protein: snapshot?.protein ?? 0,

@@ -37,7 +37,7 @@ assertEqual(
     priorFoodLogDays: 2,
     localHour: 14,
   }),
-  "2 дня с едой в дневнике. Сегодня ещё пусто — не оборви.",
+  "🔥 2 дня с едой в дневнике. Сегодня ещё пусто.",
   "streak at risk beats empty food",
 );
 assertEqual(
@@ -48,7 +48,7 @@ assertEqual(
     priorFoodLogDays: 0,
     localHour: 14,
   }),
-  "День ещё пустой. Одна запись сейчас — и серия на Сегодня не оборвётся.",
+  "🍽 День ещё пустой. Одна запись, и серия не оборвётся.",
   "empty food without streak",
 );
 assertEqual(
@@ -62,7 +62,7 @@ assertEqual(
     gymTemplateName: "День 1",
     localHour: 14,
   }),
-  "Тренировка «День 1» открыта — допиши, когда будешь готов.",
+  "🏋️ Тренировка «День 1» открыта. Допиши, когда будешь готов.",
   "open gym beats streak",
 );
 assertEqual(
@@ -72,7 +72,7 @@ assertEqual(
     targetProtein: 150,
     localHour: MIDDAY_PROTEIN_AFTERNOON_HOUR,
   }),
-  "Ещё 30 г белка до цели.",
+  "🥩 Ещё 30 г белка до цели.",
   "protein gap afternoon",
 );
 assertEqual(
@@ -105,7 +105,7 @@ assertEqual(
     targetProtein: 150,
     localHour: 17,
   }),
-  "Тренировка «День 2» открыта — допиши, когда будешь готов.",
+  "🏋️ Тренировка «День 2» открыта. Допиши, когда будешь готов.",
   "open gym beats protein gap",
 );
 assertEqual(

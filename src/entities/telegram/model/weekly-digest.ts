@@ -48,7 +48,7 @@ export function weeklyDigestText(input: {
     input.records > 0
       ? `, ${input.records} ${input.records === 1 ? "рекорд" : "рекорда"}`
       : "";
-  return `Неделя: ${macros}, ${gym}${gymCompare}${weight}${records}`;
+  return `📅 Неделя: ${macros}, ${gym}${gymCompare}${weight}${records}`;
 }
 
 export async function buildWeeklyDigestForUser(

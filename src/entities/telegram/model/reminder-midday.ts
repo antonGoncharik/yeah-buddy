@@ -1,7 +1,6 @@
 import { formatGrams, proteinClosed } from "@/entities/nutrition/@x/telegram";
 import {
   foodLogStreakAtRisk,
-  foodStreakLabel,
   liveFoodLogStreak,
 } from "@/entities/retention/@x/telegram";
 import type { SessionStatus } from "@/entities/workout/@x/telegram";
@@ -9,7 +8,9 @@ import {
   BOT_MIDDAY_REMINDER_FOOD,
   botMiddayReminderGym,
   botMiddayReminderProtein,
+  botMiddayReminderStreak,
 } from "@/shared/lib/core";
+import { pluralDays } from "@/shared/lib/i18n";
 import { gymDoneForReminder } from "./reminder-text";
 
 /** Minimum protein gap (g) before a midday nudge. */
@@ -63,10 +64,8 @@ export function middayReminderText(facts: MiddayReminderFacts): string | null {
   }
 
   if (foodLogStreakAtRisk(facts.foodLogged, facts.priorFoodLogDays)) {
-    return foodStreakLabel(
-      liveFoodLogStreak(facts.foodLogged, facts.priorFoodLogDays),
-      true,
-    );
+    const streak = liveFoodLogStreak(facts.foodLogged, facts.priorFoodLogDays);
+    return botMiddayReminderStreak(`${streak} ${pluralDays(streak)}`);
   }
 
   if (!facts.foodLogged) {
