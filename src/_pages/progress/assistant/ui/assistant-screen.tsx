@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import {
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
+  type AssistantActionCard,
+  confirmAssistantAction,
   requestAssistantReply,
 } from "@/entities/ai";
 import { ApiError } from "@/shared/api";
@@ -11,6 +13,7 @@ import { LOAD_FAILED } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
+import { AssistantActionCardView } from "./assistant-action-card";
 
 const ASSISTANT_EXAMPLES = [
   "Как прошло за последние месяцы — еда, вес и штанга?",
@@ -23,6 +26,12 @@ type Turn = {
   role: "user" | "assistant";
   text: string;
   pending?: boolean;
+  actions?: AssistantActionCard[];
+};
+
+type ActionState = {
+  status: "pending" | "done" | "error";
+  message?: string;
 };
 
 function turnId(): string {
@@ -35,6 +44,10 @@ export function AssistantScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [actionState, setActionState] = useState<Record<string, ActionState>>(
+    {},
+  );
+  const [hiddenActions, setHiddenActions] = useState<Record<string, true>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const writing = turns.some((turn) => turn.pending && turn.text.length > 0);
 
@@ -98,7 +111,12 @@ export function AssistantScreen() {
       setTurns((current) =>
         current.map((turn) =>
           turn.id === assistantTurn
-            ? { ...turn, text: result.answer, pending: false }
+            ? {
+                ...turn,
+                text: result.answer,
+                pending: false,
+                actions: result.actions,
+              }
             : turn,
         ),
       );
@@ -116,13 +134,53 @@ export function AssistantScreen() {
     }
   }
 
+  function dismissCard(key: string) {
+    const current = actionState[key];
+    if (current?.status === "pending" || current?.status === "done") {
+      return;
+    }
+    setHiddenActions((hidden) => ({ ...hidden, [key]: true }));
+  }
+
+  async function confirmCard(turnId: string, action: AssistantActionCard) {
+    const key = `${turnId}:${action.id}`;
+    if (
+      actionState[key]?.status === "pending" ||
+      actionState[key]?.status === "done" ||
+      hiddenActions[key]
+    ) {
+      return;
+    }
+    setActionState((current) => ({
+      ...current,
+      [key]: { status: "pending" },
+    }));
+    try {
+      const result = await confirmAssistantAction(action.payload);
+      setActionState((current) => ({
+        ...current,
+        [key]: { status: "done", message: result.message },
+      }));
+    } catch (caught) {
+      const message =
+        caught instanceof ApiError || caught instanceof Error
+          ? caught.message
+          : LOAD_FAILED;
+      setActionState((current) => ({
+        ...current,
+        [key]: { status: "error", message },
+      }));
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <AppHeader title="Спросить" backHref="/progress" />
       <div className="screen-pad-x flex flex-col gap-4 pb-6">
         <p className="text-sm leading-relaxed text-muted-foreground">
           Спроси про еду, зал, вес, программу или что угодно по дневнику за 90
-          дней. Ответ по твоим цифрам, целиком.
+          дней. Ответ по твоим цифрам, целиком. Изменение приходит карточкой и
+          не пишется, пока не нажмёшь подтверждение.
         </p>
         {turns.length === 0 ? (
           <div className="flex flex-col gap-2">
@@ -158,6 +216,23 @@ export function AssistantScreen() {
                     {turn.text}
                   </p>
                 )}
+                {turn.actions?.map((action) => {
+                  const key = `${turn.id}:${action.id}`;
+                  if (hiddenActions[key]) {
+                    return null;
+                  }
+                  const state = actionState[key];
+                  return (
+                    <AssistantActionCardView
+                      key={key}
+                      card={action}
+                      status={state?.status}
+                      message={state?.message}
+                      onConfirm={() => void confirmCard(turn.id, action)}
+                      onDismiss={() => dismissCard(key)}
+                    />
+                  );
+                })}
               </section>
             ))}
             <div ref={endRef} />

@@ -1,4 +1,9 @@
 export {
+  AssistantActionError,
+  applyAssistantAction,
+} from "./model/assistant/actions";
+export { assistantActionSchema } from "./model/assistant/actions-public";
+export {
   assistantEventStream,
   openAssistantAnswer,
   runAssistant,

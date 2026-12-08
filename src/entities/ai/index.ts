@@ -1,3 +1,8 @@
+export type {
+  AssistantAction,
+  AssistantActionCard,
+} from "./model/assistant/actions-public";
+export { confirmAssistantAction } from "./model/assistant/confirm-client";
 export {
   ASSISTANT_ANSWER_MAX,
   ASSISTANT_HISTORY_TURNS,

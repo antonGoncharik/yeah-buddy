@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/api";
 import { readApiError } from "@/shared/lib/core";
+import type { AssistantActionCard } from "./actions-public";
 import { ASSISTANT_FAILED } from "./copy";
 import {
   type AssistantStreamEvent,
@@ -16,7 +17,11 @@ export async function requestAssistantReply(
     onOpen?: () => void;
     onDelta: (text: string) => void;
   },
-): Promise<{ answer: string; remaining: number | null }> {
+): Promise<{
+  answer: string;
+  remaining: number | null;
+  actions: AssistantActionCard[];
+}> {
   const response = await fetch("/api/ai/assistant", {
     method: "POST",
     headers: {
@@ -58,7 +63,11 @@ export async function requestAssistantReply(
 export async function consumeAssistantStream(
   body: ReadableStream<Uint8Array>,
   onDelta: (text: string) => void,
-): Promise<{ answer: string; remaining: number | null }> {
+): Promise<{
+  answer: string;
+  remaining: number | null;
+  actions: AssistantActionCard[];
+}> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   const parser = createAssistantSseParser();

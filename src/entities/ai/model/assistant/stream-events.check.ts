@@ -55,6 +55,7 @@ const done = encodeAssistantStreamEvent({
   type: "done",
   answer: "Белок закрыт.",
   remaining: 29,
+  actions: [],
 });
 const delta = encodeAssistantStreamEvent({ type: "delta", text: "Белок " });
 const deltaTail = encodeAssistantStreamEvent({
@@ -74,7 +75,7 @@ assertEqual(
 );
 assertEqual(
   takeAssistantResult(parsed),
-  { answer: "Белок закрыт.", remaining: 29 },
+  { answer: "Белок закрыт.", remaining: 29, actions: [] },
   "done is the answer",
 );
 
