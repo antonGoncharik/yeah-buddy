@@ -41,11 +41,13 @@ export function sessionScreenContentPadding(
   if (!showStickyComplete) {
     return "flex flex-col gap-5 px-4 pb-4";
   }
+  // The footer measures itself into this variable. Fallbacks cover the
+  // first paint of the large rest plate, the finished rest, and the start row.
   if (restLeft != null && restLeft > 0) {
-    return "flex flex-col gap-5 px-4 pb-80";
+    return "flex flex-col gap-5 px-4 pb-[var(--session-sticky-height,42rem)]";
   }
   if (restLeft != null) {
-    return "flex flex-col gap-5 px-4 pb-52";
+    return "flex flex-col gap-5 px-4 pb-[var(--session-sticky-height,22rem)]";
   }
-  return "flex flex-col gap-5 px-4 pb-36";
+  return "flex flex-col gap-5 px-4 pb-[var(--session-sticky-height,12rem)]";
 }

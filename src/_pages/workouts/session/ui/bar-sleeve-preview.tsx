@@ -6,9 +6,12 @@ import { PLATE_DRAW, plateColor } from "@/entities/workout";
 export function BarSleevePreview({
   plates,
   className = "h-6 w-auto shrink-0 text-foreground",
+  tight = false,
 }: {
   plates: readonly number[];
   className?: string;
+  /** Crop the drawing to the plates. The set row keeps a stable width. */
+  tight?: boolean;
 }) {
   const gap = 0.45;
   let cursor = 3.2;
@@ -18,7 +21,7 @@ export function BarSleevePreview({
     cursor += dim.w + gap;
     return { key: `${index}-${kg}`, kg, x, w: dim.w, h: dim.h };
   });
-  const totalWidth = Math.max(18, cursor + 3.2);
+  const totalWidth = tight ? cursor + 2.4 : Math.max(18, cursor + 3.2);
 
   return (
     <svg aria-hidden viewBox={`0 -11 ${totalWidth} 22`} className={className}>

@@ -1,4 +1,4 @@
-import { upcomingWorkLine } from "./next-load";
+import { upcomingWorkLine, upcomingWorkPlates } from "./next-load";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   if (actual !== expected) {
@@ -72,4 +72,49 @@ assertEqual(
   ),
   null,
   "a hold without weight stays quiet",
+);
+assertEqual(
+  JSON.stringify(upcomingWorkPlates(exercises, ["next"])),
+  JSON.stringify([25, 5]),
+  "80 kg is a 25 and a 5 on the side",
+);
+assertEqual(
+  upcomingWorkPlates(
+    [
+      {
+        name: "Тяга",
+        sets: [
+          {
+            id: "db",
+            set_type: "work",
+            is_completed: false,
+            planned_weight: 12.5,
+          },
+        ],
+      },
+    ],
+    [],
+  ),
+  null,
+  "a dumbbell has no plates to draw",
+);
+assertEqual(
+  upcomingWorkPlates(
+    [
+      {
+        name: "Планка",
+        sets: [
+          {
+            id: "hold",
+            set_type: "work",
+            is_completed: false,
+            planned_weight: null,
+          },
+        ],
+      },
+    ],
+    ["hold"],
+  ),
+  null,
+  "a hold has no plates to draw",
 );
