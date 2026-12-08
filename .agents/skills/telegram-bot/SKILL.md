@@ -1,9 +1,10 @@
 ---
+
 name: telegram-bot
 description: >-
-  Change the Yeah Buddy Telegram bot webhook, commands, and sends.
-  Use when editing /api/telegram/webhook, bot.ts, bot-commands, start
-  payloads, or a Bot API call outside the reminder cron.
+Change the Yeah Buddy Telegram bot webhook, commands, and sends.
+Use when editing /api/telegram/webhook, bot.ts, bot-commands, start
+payloads, or a Bot API call outside the reminder cron.
 ---
 
 # Telegram bot
