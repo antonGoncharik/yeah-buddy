@@ -27,6 +27,32 @@ function heldRestSpan(
   return memory;
 }
 
+function RestPlateClock({
+  left,
+  round,
+  done,
+  phrase,
+  plateKg,
+}: {
+  left: number;
+  round: number;
+  done: boolean;
+  phrase: string;
+  plateKg: number;
+}) {
+  const spanMemory = useRef({ round: -1, span: 1 });
+  spanMemory.current = heldRestSpan(spanMemory.current, round, left);
+
+  return (
+    <RestPlate
+      label={done ? phrase : formatRestClock(left)}
+      fraction={done ? 0 : left / spanMemory.current.span}
+      plateKg={plateKg}
+      numeric={!done}
+    />
+  );
+}
+
 export function RestBar({
   left,
   targetKg,
@@ -52,8 +78,6 @@ export function RestBar({
 }) {
   const [gameOpen, setGameOpen] = useState(false);
   const gameRef = useRef<HTMLDivElement>(null);
-  const spanMemory = useRef({ round: -1, span: 1 });
-  spanMemory.current = heldRestSpan(spanMemory.current, round, left);
   useEffect(() => {
     if (!gameOpen) {
       return;
@@ -78,11 +102,12 @@ export function RestBar({
         data-rest-scroll
         className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-4 pt-4 pb-1"
       >
-        <RestPlate
-          label={done ? phrase : formatRestClock(left)}
-          fraction={done ? 0 : left / spanMemory.current.span}
+        <RestPlateClock
+          left={left}
+          round={round}
+          done={done}
+          phrase={phrase}
           plateKg={plateKg}
-          numeric={!done}
         />
         {plates && plates.length > 0 ? (
           <div className="flex w-full shrink-0 justify-center">

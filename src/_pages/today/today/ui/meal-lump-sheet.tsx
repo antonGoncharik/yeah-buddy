@@ -8,8 +8,9 @@ import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
-import { moveMealItemToMeal, saveLumpMealItem } from "@/widgets/day";
+import { saveLumpMealItem } from "@/widgets/day";
 import { MealMoveButtons } from "./meal-move-buttons";
+import { moveOpenMealItem } from "./move-open-meal-item";
 
 export function MealLumpSheet({
   item,
@@ -101,21 +102,14 @@ export function MealLumpSheet({
           itemId={item.id}
           disabled={saving}
           onMove={(mealId) => {
-            void (async () => {
-              setSaving(true);
-              setError(null);
-              try {
-                await moveMealItemToMeal({ date, item, mealId });
-                haptic("commit");
-                onClose();
-              } catch (caught) {
-                setError(
-                  caught instanceof Error ? caught.message : "Не перенеслось.",
-                );
-              } finally {
-                setSaving(false);
-              }
-            })();
+            void moveOpenMealItem({
+              date,
+              item,
+              mealId,
+              setSaving,
+              setError,
+              onClose,
+            });
           }}
         />
       </div>
