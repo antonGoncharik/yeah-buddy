@@ -1,16 +1,17 @@
 import { CoachLimitError, CoachShareError } from "@/entities/coach";
 import { issueCoachLink, loadCoachHome } from "@/features/coach/index.server";
 
-import { jsonOk, whenError } from "@/shared/api";
-import { sessionRoute } from "@/shared/api/index.server";
+import { whenError } from "@/shared/api";
+import { resourceCollectionRoute } from "@/shared/api/index.server";
 
-export const GET = sessionRoute(async (session) => {
-  return jsonOk(await loadCoachHome(session.userId));
+const routes = resourceCollectionRoute({
+  load: loadCoachHome,
+  create: issueCoachLink,
+  createErrors: [
+    whenError(CoachLimitError, 409),
+    whenError(CoachShareError, 503),
+  ],
 });
 
-export const POST = sessionRoute(
-  async (session) => {
-    return jsonOk(await issueCoachLink(session.userId));
-  },
-  [whenError(CoachLimitError, 409), whenError(CoachShareError, 503)],
-);
+export const GET = routes.GET;
+export const POST = routes.POST;

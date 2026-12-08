@@ -25,6 +25,7 @@ export {
   splashBeatProgress,
   YEAH_BUDDY_LINE,
 } from "./loading-flavor";
+export { messageErrorClass } from "./message-error";
 export {
   ACCOUNT_DELETE_CONFIRM,
   ACCOUNT_DELETE_TYPE_PROMPT,
@@ -276,3 +277,4 @@ export { useFirstLoad } from "./use-first-load";
 export { useHorizontalSwipe } from "./use-horizontal-swipe";
 export { useRepeatPress } from "./use-repeat-press";
 export { cn } from "./utils";
+export { isUuid } from "./uuid";

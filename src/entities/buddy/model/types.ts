@@ -1,3 +1,5 @@
+import type { GrantHome, GrantView } from "@/entities/growth/grants/@x/buddy";
+
 export type BuddyGymState = "done" | "open" | "queued" | "rest" | "none";
 
 export interface BuddyTodayBoard {
@@ -13,20 +15,5 @@ export interface BuddyTodayBoard {
   };
 }
 
-export interface BuddyGrantView {
-  id: string;
-  expires_at: string;
-  claimed: boolean;
-  person: string | null;
-}
-
-export interface BuddyAthleteView {
-  id: string;
-  expires_at: string;
-  person: string;
-}
-
-export interface BuddyHome {
-  outgoing: BuddyGrantView[];
-  athletes: BuddyAthleteView[];
-}
+export type BuddyGrantView = GrantView;
+export type BuddyHome = GrantHome;

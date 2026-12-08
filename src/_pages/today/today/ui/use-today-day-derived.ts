@@ -127,9 +127,13 @@ export function useTodayDayDerived({
   )
     ? quickMealChoice
     : suggestedQuickMealId;
-  const quickLogMeals = visibleMeals
-    .filter((meal) => !isTempId(meal.id))
-    .map((meal) => ({ id: meal.id, meal_type: meal.meal_type }));
+  const quickLogMeals = useMemo(
+    () =>
+      visibleMeals
+        .filter((meal) => !isTempId(meal.id))
+        .map((meal) => ({ id: meal.id, meal_type: meal.meal_type })),
+    [visibleMeals],
+  );
   const proteinLogMealId =
     quickLogMealId ?? closeMeal?.id ?? quickLogMeals[0]?.id ?? null;
   const showEmptyStart = !viewOnly && !dayHasItems;

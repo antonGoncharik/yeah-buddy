@@ -1,3 +1,5 @@
+import type { GrantHome, GrantView } from "@/entities/growth/grants/@x/coach";
+
 export type CoachGymTone = "ok" | "short" | "miss" | "open" | "none";
 
 export interface CoachMealLine {
@@ -50,20 +52,5 @@ export interface CoachBoard {
   days: CoachDay[];
 }
 
-export interface CoachGrantView {
-  id: string;
-  expires_at: string;
-  claimed: boolean;
-  person: string | null;
-}
-
-export interface CoachAthleteView {
-  id: string;
-  expires_at: string;
-  person: string;
-}
-
-export interface CoachHome {
-  outgoing: CoachGrantView[];
-  athletes: CoachAthleteView[];
-}
+export type CoachGrantView = GrantView;
+export type CoachHome = GrantHome;

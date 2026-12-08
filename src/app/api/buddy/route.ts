@@ -1,16 +1,17 @@
 import { BuddyLimitError, BuddyShareError } from "@/entities/buddy";
 import { issueBuddyLink, loadBuddyHome } from "@/features/buddy/index.server";
 
-import { jsonOk, whenError } from "@/shared/api";
-import { sessionRoute } from "@/shared/api/index.server";
+import { whenError } from "@/shared/api";
+import { resourceCollectionRoute } from "@/shared/api/index.server";
 
-export const GET = sessionRoute(async (session) => {
-  return jsonOk(await loadBuddyHome(session.userId));
+const routes = resourceCollectionRoute({
+  load: loadBuddyHome,
+  create: issueBuddyLink,
+  createErrors: [
+    whenError(BuddyLimitError, 409),
+    whenError(BuddyShareError, 503),
+  ],
 });
 
-export const POST = sessionRoute(
-  async (session) => {
-    return jsonOk(await issueBuddyLink(session.userId));
-  },
-  [whenError(BuddyLimitError, 409), whenError(BuddyShareError, 503)],
-);
+export const GET = routes.GET;
+export const POST = routes.POST;

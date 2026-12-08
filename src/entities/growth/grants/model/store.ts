@@ -2,6 +2,12 @@ import { createPackToken } from "@/entities/share/@x/growth/grants";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 import { grantExpiresAt, isGrantLive, personLabel } from "./record";
+import type {
+  GrantAthleteView,
+  GrantHome,
+  GrantView,
+  IssuedGrantLink,
+} from "./view";
 
 const GRANT_LIMIT = 3;
 
@@ -15,29 +21,7 @@ export interface GrantRow {
   claimed_at: string | null;
 }
 
-export interface GrantView {
-  id: string;
-  expires_at: string;
-  claimed: boolean;
-  person: string | null;
-}
-
-export interface GrantAthleteView {
-  id: string;
-  expires_at: string;
-  person: string;
-}
-
-export interface GrantHome {
-  outgoing: GrantView[];
-  athletes: GrantAthleteView[];
-}
-
-export interface IssuedGrantLink {
-  url: string;
-  text: string;
-  grant: GrantView;
-}
+export type { GrantAthleteView, GrantHome, GrantView, IssuedGrantLink };
 
 interface GrantErrorCtor {
   new (): Error;

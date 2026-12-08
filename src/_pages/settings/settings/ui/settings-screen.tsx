@@ -1,10 +1,9 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatKcal, formatMacro } from "@/entities/nutrition";
 import { PasskeySettings } from "@/features/browser-auth";
-import { cn } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import {
   ChartDoodle,
@@ -36,6 +35,7 @@ import {
   SettingsPrivacySkeleton,
   SettingsRemindersSkeleton,
 } from "./settings-loading-skeleton";
+import { SettingsPanelFrame } from "./settings-panel-frame";
 import { SettingsPauseSection } from "./settings-pause-section";
 import { SettingsRemindersSection } from "./settings-reminders-section";
 import { SettingsSyncFailures } from "./settings-sync-failures";
@@ -89,17 +89,6 @@ export function SettingsScreen() {
     setQuietHours,
   } = useSettingsScreen();
   const [now, setNow] = useState<Date | null>(null);
-  const prevPanelRef = useRef<SettingsPanel | null>(panel);
-  const panelAnimClass =
-    panel !== prevPanelRef.current
-      ? panel != null
-        ? "animate-panel-in"
-        : "animate-panel-back"
-      : undefined;
-
-  useEffect(() => {
-    prevPanelRef.current = panel;
-  }, [panel]);
 
   useEffect(() => {
     setNow(new Date());
@@ -125,13 +114,11 @@ export function SettingsScreen() {
         className={panel ? PANEL_HEADER_CLASS : undefined}
       />
 
-      <div
-        key={panel ?? "root"}
-        className={cn(
-          "screen-pad-x flex flex-col gap-5 pb-4",
-          panelAnimClass,
-          panel === "goals" && "pb-[var(--app-field-scroll-pad)]",
-        )}
+      <SettingsPanelFrame
+        panel={panel}
+        className={
+          panel === "goals" ? "pb-[var(--app-field-scroll-pad)]" : undefined
+        }
       >
         {!loading && error && !form ? (
           <ScreenError message={error} onRetry={() => void load()} />
@@ -294,7 +281,7 @@ export function SettingsScreen() {
             <SettingsContactSection />
           </>
         ) : null}
-      </div>
+      </SettingsPanelFrame>
     </div>
   );
 }

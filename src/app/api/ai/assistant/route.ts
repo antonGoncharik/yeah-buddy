@@ -4,20 +4,14 @@ import {
   ASSISTANT_ANSWER_MAX,
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
-  ReviewError,
-  reviewStatus,
 } from "@/entities/ai";
 import {
   assistantEventStream,
   openAssistantAnswer,
 } from "@/entities/ai/index.server";
 import { trackAiRequest } from "@/entities/growth/analytics/index.server";
-import {
-  failRoute,
-  jsonError,
-  parseJsonSchema,
-  rateLimitUser,
-} from "@/shared/api";
+import { whenReviewError } from "@/features/ai/index.server";
+import { failRoute, parseJsonSchema, rateLimitUser } from "@/shared/api";
 import { sessionRoute } from "@/shared/api/index.server";
 
 export const runtime = "nodejs";
@@ -77,13 +71,6 @@ export const POST = sessionRoute(async (session, request) => {
       return new NextResponse(null, { status: 204 });
     }
     await trackAiRequest(session.userId, "assistant", false);
-    return failRoute(error, [
-      (err) =>
-        err instanceof ReviewError
-          ? jsonError(err.message, reviewStatus(err.code), {
-              remaining: err.code === "QUOTA" ? 0 : undefined,
-            })
-          : null,
-    ]);
+    return failRoute(error, [whenReviewError]);
   }
 });

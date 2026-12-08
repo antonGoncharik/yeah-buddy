@@ -1,8 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   calendarToday,
   isIsoDate,
@@ -10,7 +9,6 @@ import {
   withDateQuery,
 } from "@/entities/day";
 import {
-  parseFoodList,
   type RecipeLine,
   readFoodPayload,
   recipeCookedGrams,
@@ -25,12 +23,17 @@ import {
   isDayType,
   isMealType,
 } from "@/entities/nutrition";
-import { cachedGet, postJson } from "@/shared/api";
+import { postJson } from "@/shared/api";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { addMealItemGrams } from "@/widgets/day";
 import { FoodFormShell } from "@/widgets/foods";
+import {
+  RecipePotLine,
+  RecipePotName,
+  RecipePotSearch,
+} from "./recipe-pot-fields";
 
 const SHRINK = [10, 20, 30] as const;
 const PORTIONS = [1, 2, 3, 4] as const;
@@ -50,9 +53,7 @@ export function RecipePotScreen() {
   const dayType = isDayType(dayTypeRaw) ? dayTypeRaw : undefined;
   const mealType = isMealType(mealTypeRaw) ? mealTypeRaw : undefined;
   const date = dateRaw && isIsoDate(dateRaw) ? dateRaw : null;
-  const [name, setName] = useState("");
-  const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<Food[]>([]);
+  const nameRef = useRef("");
   const [lines, setLines] = useState<PotLine[]>([]);
   const [cooked, setCooked] = useState("");
   const [shrink, setShrink] = useState<number | null>(null);
@@ -88,28 +89,6 @@ export function RecipePotScreen() {
   const portion =
     cookedGrams != null ? recipePortion(cookedGrams, portions) : null;
 
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setHits([]);
-      return;
-    }
-    const handle = window.setTimeout(() => {
-      void cachedGet(
-        `/api/foods?filter=all&q=${encodeURIComponent(trimmed)}`,
-        (data) => {
-          setHits(parseFoodList(data).slice(0, 8));
-          return true;
-        },
-      ).catch(() => {
-        setHits([]);
-      });
-    }, 300);
-    return () => {
-      window.clearTimeout(handle);
-    };
-  }, [query]);
-
   function addFood(food: Food) {
     haptic("tick");
     setLines((current) => {
@@ -119,9 +98,19 @@ export function RecipePotScreen() {
       }
       return [...current, { food, grams: "100" }];
     });
-    setQuery("");
-    setHits([]);
   }
+
+  const setLineGrams = useCallback((foodId: string, grams: string) => {
+    setLines((current) =>
+      current.map((item) =>
+        item.food.id === foodId ? { ...item, grams } : item,
+      ),
+    );
+  }, []);
+
+  const removeLine = useCallback((foodId: string) => {
+    setLines((current) => current.filter((item) => item.food.id !== foodId));
+  }, []);
 
   const backHref = mealId
     ? withDateQuery(`/today/meals/${mealId}/add`, date, calendarToday())
@@ -130,7 +119,7 @@ export function RecipePotScreen() {
       : "/foods";
 
   async function save(logPortion: boolean) {
-    const title = name.trim();
+    const title = nameRef.current.trim();
     if (title === "" || !per100 || saving) {
       haptic("warn");
       setError("Нужны название, ингредиенты и правдоподобный вес готового.");
@@ -204,92 +193,19 @@ export function RecipePotScreen() {
           Сложи сырые продукты и вес готового блюда. Кастрюля станет одним
           продуктом с КБЖУ на 100 г.
         </p>
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Сырники, суп, курица с рисом"
-          className="h-12 text-base"
-          maxLength={80}
-        />
-        <div className="relative">
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ингредиент"
-            className={
-              query.trim() === "" ? "h-12 text-base" : "h-12 pr-12 text-base"
-            }
-            inputMode="search"
-            enterKeyHint="search"
-          />
-          {query.trim() !== "" ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
-              aria-label="Очистить поиск"
-              onClick={() => {
-                setQuery("");
-                setHits([]);
-              }}
-            >
-              <X className="size-5" />
-            </Button>
-          ) : null}
-        </div>
-        {hits.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            {hits.map((food) => (
-              <Button
-                key={food.id}
-                type="button"
-                variant="outline"
-                className="h-12 justify-start text-base"
-                onClick={() => addFood(food)}
-              >
-                {food.name}
-              </Button>
-            ))}
-          </div>
-        ) : null}
+        <RecipePotName nameRef={nameRef} />
+        <RecipePotSearch onAdd={addFood} />
         {lines.length > 0 ? (
           <div className="card-surface divide-y divide-border/35 px-4 py-1">
             {lines.map((line) => (
-              <div key={line.food.id} className="flex items-center gap-2 py-2">
-                <p className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">
-                  {line.food.name}
-                </p>
-                <Input
-                  inputMode="decimal"
-                  value={line.grams}
-                  aria-label={`Граммы, ${line.food.name}`}
-                  className="h-10 w-22 text-right text-sm font-semibold"
-                  onChange={(event) =>
-                    setLines((current) =>
-                      current.map((item) =>
-                        item.food.id === line.food.id
-                          ? { ...item, grams: event.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
-                <span className="text-xs text-muted-foreground">г</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="rounded-lg text-xs text-muted-foreground"
-                  onClick={() =>
-                    setLines((current) =>
-                      current.filter((item) => item.food.id !== line.food.id),
-                    )
-                  }
-                >
-                  Убрать
-                </Button>
-              </div>
+              <RecipePotLine
+                key={line.food.id}
+                foodId={line.food.id}
+                name={line.food.name}
+                grams={line.grams}
+                onGrams={setLineGrams}
+                onRemove={removeLine}
+              />
             ))}
           </div>
         ) : null}

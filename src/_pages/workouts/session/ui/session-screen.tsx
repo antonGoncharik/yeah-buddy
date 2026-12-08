@@ -87,12 +87,14 @@ export function SessionScreen() {
       }
     }
     closing.current = true;
-    try {
-      rest.stop();
-      await complete();
-    } finally {
-      closing.current = false;
-    }
+    await Promise.resolve()
+      .then(() => {
+        rest.stop();
+        return complete();
+      })
+      .finally(() => {
+        closing.current = false;
+      });
   }
 
   return (

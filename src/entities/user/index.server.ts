@@ -12,6 +12,7 @@ export {
 export {
   disableReminders,
   getUserSettings,
+  type SettingsInput,
   saveUserSettings,
   settingsInputSchema,
 } from "./model/settings-entry";

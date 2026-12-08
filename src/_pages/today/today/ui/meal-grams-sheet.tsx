@@ -18,11 +18,11 @@ import { Button } from "@/shared/ui/button";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
 import {
   GramChips,
-  moveMealItemToMeal,
   PortionHistoryChips,
   saveMealItemGrams,
 } from "@/widgets/day";
 import { MealMoveButtons } from "./meal-move-buttons";
+import { moveOpenMealItem } from "./move-open-meal-item";
 
 export function MealGramsSheet({
   item,
@@ -274,21 +274,14 @@ export function MealGramsSheet({
           itemId={item.id}
           disabled={saving}
           onMove={(mealId) => {
-            void (async () => {
-              setSaving(true);
-              setError(null);
-              try {
-                await moveMealItemToMeal({ date, item, mealId });
-                haptic("commit");
-                onClose();
-              } catch (caught) {
-                setError(
-                  caught instanceof Error ? caught.message : "Не перенеслось.",
-                );
-              } finally {
-                setSaving(false);
-              }
-            })();
+            void moveOpenMealItem({
+              date,
+              item,
+              mealId,
+              setSaving,
+              setError,
+              onClose,
+            });
           }}
         />
       </div>

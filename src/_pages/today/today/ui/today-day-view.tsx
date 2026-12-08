@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DayWithMeals, MacroGoals } from "@/entities/day";
 import { clearTrainingFlip, readTrainingFlip } from "@/entities/day";
@@ -12,17 +11,15 @@ import type {
   MealType,
   NamedMealHint,
 } from "@/entities/nutrition";
-import { macroRoomGrams, todayStatusLine } from "@/entities/nutrition";
+import { todayStatusLine } from "@/entities/nutrition";
 import type {
   EarlyHabitSnapshot,
   HabitBridgeSnapshot,
 } from "@/entities/retention";
 import { ReviewCta } from "@/features/ai";
-import { haptic } from "@/shared/lib/telegram";
 import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { useUndoToast } from "@/shared/ui/undo-toast-provider";
 import { WeekProgressShare } from "@/widgets/share";
-import { ProteinCloseSheet } from "./protein-close-sheet";
 import { SaveDayTemplateButton } from "./save-day-template-button";
 import { TodayDayMeals } from "./today-day-meals";
 import { TodayDayStrip } from "./today-day-strip";
@@ -34,6 +31,7 @@ import { TodayExtrasSection } from "./today-extras-section";
 import { TodayGymAsk } from "./today-gym-ask";
 import { TodayHintSlot } from "./today-hint-slot";
 import { TodayNextSession } from "./today-next-session";
+import { MemoTodayProteinClose } from "./today-protein-close";
 import { useReviewOffer } from "./use-review-offer";
 import { useTodayDayDerived } from "./use-today-day-derived";
 import { useTodayWorkoutPeek } from "./use-today-workout-peek";
@@ -159,7 +157,6 @@ export function TodayDayView({
 }) {
   const undo = useUndoToast();
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [proteinSheetOpen, setProteinSheetOpen] = useState(false);
   const reviewOffer = useReviewOffer(reviewReady);
   const peek = useTodayWorkoutPeek(
     gymEnabled && date >= today && !viewOnly,
@@ -378,32 +375,17 @@ export function TodayDayView({
         />
         {scoreBlock}
         {canCloseProtein ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              haptic("tap");
-              setProteinSheetOpen(true);
-            }}
-            className="card-surface flex min-h-11 w-full items-center justify-between gap-2 border-primary/18 px-3.5 py-2 text-left transition-[transform,background-color] duration-150 hover:bg-primary/5 active:scale-[0.985] disabled:opacity-60"
-          >
-            <span className="flex min-w-0 items-center gap-2 text-sm">
-              <span
-                aria-hidden
-                className="size-2 shrink-0 rounded-full bg-[var(--macro-protein)]"
-              />
-              <span className="font-semibold text-foreground">
-                Добить белок
-              </span>
-              <span className="font-num truncate text-xs text-muted-foreground">
-                ещё {Math.round(remainingProtein)} г · из твоих продуктов
-              </span>
-            </span>
-            <ChevronRight
-              className="size-4 shrink-0 text-muted-foreground"
-              aria-hidden
-            />
-          </button>
+          <MemoTodayProteinClose
+            date={date}
+            today={today}
+            busy={busy}
+            remainingProtein={remainingProtein}
+            fact={fact}
+            shownDay={shownDay}
+            quickLogMeals={quickLogMeals}
+            proteinLogMealId={proteinLogMealId}
+            onMealId={setQuickMealChoice}
+          />
         ) : null}
         {hasNextSession ? (
           <TodayNextSession peek={peek} date={date} isFuture={date > today} />
@@ -464,22 +446,6 @@ export function TodayDayView({
         {!dayHasItems ? weekShare : null}
         {!dayHasItems ? reviewBlock : null}
       </div>
-
-      {proteinSheetOpen && canCloseProtein ? (
-        <ProteinCloseSheet
-          date={date}
-          today={today}
-          meals={quickLogMeals}
-          mealId={proteinLogMealId}
-          onMealId={setQuickMealChoice}
-          remainingProtein={remainingProtein}
-          remainingFat={macroRoomGrams(fact.fat, shownDay.target_fat)}
-          remainingCarbs={macroRoomGrams(fact.carbs, shownDay.target_carbs)}
-          remainingKcal={shownDay.target_kcal - fact.kcal}
-          busy={busy}
-          onClose={() => setProteinSheetOpen(false)}
-        />
-      ) : null}
     </div>
   );
 }

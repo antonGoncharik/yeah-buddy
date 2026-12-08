@@ -18,6 +18,7 @@ export {
 } from "./api-cache";
 export { ensureCacheOwner, readUserIdFromAuthBody } from "./cache-owner";
 export {
+  firstRecord,
   isRecord,
   mapRecordList,
   readKeyedRecord,

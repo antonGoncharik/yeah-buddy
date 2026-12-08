@@ -1,7 +1,11 @@
 import { isIsoDate } from "@/entities/day/@x/buddy";
+import {
+  readGrantClaim,
+  readGrantHome,
+  readGrantIssue,
+} from "@/entities/growth/grants/@x/buddy";
 import { isRecord } from "@/shared/api";
 import type {
-  BuddyAthleteView,
   BuddyGrantView,
   BuddyGymState,
   BuddyHome,
@@ -21,15 +25,7 @@ function isBuddyGymState(value: string): value is BuddyGymState {
 }
 
 export function readBuddyHome(data: unknown): BuddyHome | null {
-  if (!isRecord(data)) {
-    return null;
-  }
-  const outgoing = readGrantList(data.outgoing);
-  const athletes = readAthleteList(data.athletes);
-  if (!outgoing || !athletes) {
-    return null;
-  }
-  return { outgoing, athletes };
+  return readGrantHome(data);
 }
 
 export function readBuddyIssue(data: unknown): {
@@ -37,26 +33,11 @@ export function readBuddyIssue(data: unknown): {
   text: string;
   grant: BuddyGrantView;
 } | null {
-  if (!isRecord(data) || typeof data.url !== "string") {
-    return null;
-  }
-  const url = data.url.trim();
-  const grant = readGrant(data.grant);
-  if (url === "" || !grant) {
-    return null;
-  }
-  return {
-    url,
-    text: typeof data.text === "string" ? data.text : "",
-    grant,
-  };
+  return readGrantIssue(data);
 }
 
 export function readBuddyClaim(data: unknown): { id: string } | null {
-  if (!isRecord(data) || typeof data.id !== "string" || data.id === "") {
-    return null;
-  }
-  return { id: data.id };
+  return readGrantClaim(data);
 }
 
 export function readBuddyBoard(data: unknown): BuddyTodayBoard | null {
@@ -64,64 +45,6 @@ export function readBuddyBoard(data: unknown): BuddyTodayBoard | null {
     return null;
   }
   return readBoard(data.board);
-}
-
-function readGrantList(value: unknown): BuddyGrantView[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-  const grants: BuddyGrantView[] = [];
-  for (const item of value) {
-    const grant = readGrant(item);
-    if (!grant) {
-      return null;
-    }
-    grants.push(grant);
-  }
-  return grants;
-}
-
-function readGrant(value: unknown): BuddyGrantView | null {
-  if (!isRecord(value) || typeof value.id !== "string" || value.id === "") {
-    return null;
-  }
-  if (typeof value.expires_at !== "string" || value.expires_at === "") {
-    return null;
-  }
-  if (typeof value.claimed !== "boolean") {
-    return null;
-  }
-  return {
-    id: value.id,
-    expires_at: value.expires_at,
-    claimed: value.claimed,
-    person: typeof value.person === "string" ? value.person : null,
-  };
-}
-
-function readAthleteList(value: unknown): BuddyAthleteView[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-  const athletes: BuddyAthleteView[] = [];
-  for (const item of value) {
-    if (!isRecord(item) || typeof item.id !== "string" || item.id === "") {
-      return null;
-    }
-    if (
-      typeof item.expires_at !== "string" ||
-      typeof item.person !== "string" ||
-      item.person.trim() === ""
-    ) {
-      return null;
-    }
-    athletes.push({
-      id: item.id,
-      expires_at: item.expires_at,
-      person: item.person,
-    });
-  }
-  return athletes;
 }
 
 function readBoard(row: Record<string, unknown>): BuddyTodayBoard | null {

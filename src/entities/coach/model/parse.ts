@@ -1,7 +1,11 @@
 import { isIsoDate } from "@/entities/day/@x/coach";
+import {
+  readGrantClaim,
+  readGrantHome,
+  readGrantIssue,
+} from "@/entities/growth/grants/@x/coach";
 import { isRecord, toNullableNumber, toNumber } from "@/shared/api";
 import type {
-  CoachAthleteView,
   CoachBoard,
   CoachDay,
   CoachGrantView,
@@ -21,17 +25,7 @@ const GYM_TONES: readonly CoachGymTone[] = [
 ];
 
 export function readCoachHome(data: unknown): CoachHome | null {
-  if (!isRecord(data)) {
-    return null;
-  }
-
-  const outgoing = readGrantList(data.outgoing);
-  const athletes = readAthleteList(data.athletes);
-  if (!outgoing || !athletes) {
-    return null;
-  }
-
-  return { outgoing, athletes };
+  return readGrantHome(data);
 }
 
 export function readCoachIssue(data: unknown): {
@@ -39,29 +33,11 @@ export function readCoachIssue(data: unknown): {
   text: string;
   grant: CoachGrantView;
 } | null {
-  if (!isRecord(data) || typeof data.url !== "string") {
-    return null;
-  }
-
-  const url = data.url.trim();
-  const grant = readGrant(data.grant);
-  if (url === "" || !grant) {
-    return null;
-  }
-
-  return {
-    url,
-    text: typeof data.text === "string" ? data.text : "",
-    grant,
-  };
+  return readGrantIssue(data);
 }
 
 export function readCoachClaim(data: unknown): { id: string } | null {
-  if (!isRecord(data) || typeof data.id !== "string" || data.id === "") {
-    return null;
-  }
-
-  return { id: data.id };
+  return readGrantClaim(data);
 }
 
 export function readCoachBoard(data: unknown): CoachBoard | null {
@@ -70,69 +46,6 @@ export function readCoachBoard(data: unknown): CoachBoard | null {
   }
 
   return readBoard(data.board);
-}
-
-function readGrantList(value: unknown): CoachGrantView[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-
-  const grants: CoachGrantView[] = [];
-  for (const item of value) {
-    const grant = readGrant(item);
-    if (!grant) {
-      return null;
-    }
-    grants.push(grant);
-  }
-  return grants;
-}
-
-function readGrant(value: unknown): CoachGrantView | null {
-  if (!isRecord(value) || typeof value.id !== "string" || value.id === "") {
-    return null;
-  }
-  if (typeof value.expires_at !== "string" || value.expires_at === "") {
-    return null;
-  }
-  if (typeof value.claimed !== "boolean") {
-    return null;
-  }
-
-  return {
-    id: value.id,
-    expires_at: value.expires_at,
-    claimed: value.claimed,
-    person: typeof value.person === "string" ? value.person : null,
-  };
-}
-
-function readAthleteList(value: unknown): CoachAthleteView[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-
-  const athletes: CoachAthleteView[] = [];
-  for (const item of value) {
-    if (!isRecord(item) || typeof item.id !== "string" || item.id === "") {
-      return null;
-    }
-    if (
-      typeof item.expires_at !== "string" ||
-      typeof item.person !== "string"
-    ) {
-      return null;
-    }
-    if (item.person.trim() === "") {
-      return null;
-    }
-    athletes.push({
-      id: item.id,
-      expires_at: item.expires_at,
-      person: item.person,
-    });
-  }
-  return athletes;
 }
 
 function readBoard(row: Record<string, unknown>): CoachBoard | null {

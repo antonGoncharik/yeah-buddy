@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import {
-  landingCtaPath,
-  publicBotChatUrl,
-} from "@/features/telegram/index.server";
-import { getServerEnv } from "@/shared/config/index.server";
-import {
-  APP_DESCRIPTION,
-  APP_NAME,
-  APP_TITLE,
-  OPEN_VIA_BOT_FAQ,
-  siteOriginUrl,
-} from "@/shared/lib/core";
-import { OutsideTelegramScreen } from "@/widgets/day";
+import { LandingScreen } from "@/_pages/landing/index.server";
+import { APP_DESCRIPTION, APP_TITLE } from "@/shared/lib/core";
 
 export const revalidate = 86400;
 
@@ -32,54 +21,5 @@ export default function HomePage() {
     redirect("/today");
   }
 
-  const openUrl = landingCtaPath("hero");
-  let qrUrl: string | null = null;
-  try {
-    qrUrl = publicBotChatUrl(getServerEnv());
-  } catch {
-    qrUrl = null;
-  }
-  const origin = siteOriginUrl().origin;
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: APP_NAME,
-      url: origin,
-      description: APP_DESCRIPTION,
-      applicationCategory: "HealthApplication",
-      operatingSystem: "Telegram",
-      inLanguage: "ru",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "RUB",
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: OPEN_VIA_BOT_FAQ.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.answer,
-        },
-      })),
-    },
-  ];
-
-  return (
-    <main className="app-viewport-min flex flex-col items-center overflow-y-auto px-6 pt-[var(--app-safe-top)] pb-[var(--app-safe-bottom)]">
-      {jsonLd.map((block) => (
-        <script key={block["@type"]} type="application/ld+json">
-          {JSON.stringify(block)}
-        </script>
-      ))}
-      <div className="my-auto w-full max-w-5xl py-10 sm:py-14">
-        <OutsideTelegramScreen openUrl={openUrl} qrUrl={qrUrl} />
-      </div>
-    </main>
-  );
+  return <LandingScreen />;
 }
