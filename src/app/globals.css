@@ -1521,12 +1521,12 @@ html[data-density="compact"]:not(:has([data-onboarding-ui])) .px-6 {
 /* Compact remaps h-10…h-14, and .text-* resets line-height. Follow the
    used control height so glyphs stay in the vertical middle. */
 html[data-density="compact"]:not(:has([data-onboarding-ui]))
-:is(input.field-control.h-8, input.field-control:not([class*="h-"])):not(
-  [type="checkbox"],
-  [type="radio"],
-  [type="file"],
-  [type="range"]
-) {
+  :is(input.field-control.h-8, input.field-control:not([class*="h-"])):not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="file"],
+    [type="range"]
+  ) {
   line-height: calc(2rem - 2px);
 }
 
@@ -1573,7 +1573,7 @@ html[data-density="compact"]:not(:has([data-onboarding-ui]))
 /* Основные тап-цели в дневнике — не меньше 44 px (UX-03).
    В компактном режиме чуть ниже: 36 px на все кнопки. */
 [data-diary-compact-scope]
-[data-slot="button"]:not([class*="h-6"]):not([class*="size-6"]) {
+  [data-slot="button"]:not([class*="h-6"]):not([class*="size-6"]) {
   min-height: 2.75rem;
 }
 

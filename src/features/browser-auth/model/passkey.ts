@@ -1,6 +1,5 @@
 import type {
   AuthenticationResponseJSON,
-  AuthenticatorTransportFuture,
   RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import {
@@ -39,7 +38,7 @@ import {
   PASSKEY_TOO_MANY,
 } from "@/shared/lib/core";
 
-const TRANSPORTS: readonly AuthenticatorTransportFuture[] = [
+const TRANSPORTS = [
   "ble",
   "cable",
   "hybrid",
@@ -47,7 +46,7 @@ const TRANSPORTS: readonly AuthenticatorTransportFuture[] = [
   "nfc",
   "smart-card",
   "usb",
-];
+] as const;
 
 export class BrowserAuthError extends Error {
   readonly status: number;
@@ -267,13 +266,12 @@ function partyFrom(request: Request) {
 
 function knownTransports(
   values: readonly string[] | undefined,
-): AuthenticatorTransportFuture[] | undefined {
+): string[] | undefined {
   if (!values) {
     return undefined;
   }
-  const transports = values.filter(
-    (value): value is AuthenticatorTransportFuture =>
-      (TRANSPORTS as readonly string[]).includes(value),
+  const transports = values.filter((value) =>
+    (TRANSPORTS as readonly string[]).includes(value),
   );
   return transports.length > 0 ? transports : undefined;
 }
