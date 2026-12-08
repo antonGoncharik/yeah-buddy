@@ -2,7 +2,6 @@ import { onboardingAgeDays, pauseCovers } from "@/entities/retention";
 import {
   encodeMuscleWeekCard,
   loadMuscleWeekCard,
-  muscleWeekCardCaption,
   renderShareCardJpeg,
 } from "@/entities/share/index.server";
 import {
@@ -42,7 +41,7 @@ export interface ScheduledNoticeResult {
 const NOTICE_PAGE = 100;
 
 /** A weigh-in nudge after this many full days without a logged weight. */
-export const WEIGH_IN_AFTER_DAYS = 4;
+export const WEIGH_IN_AFTER_DAYS = 7;
 /** Local hour for the morning plan notice. Same clock as the weigh-in. */
 export const MORNING_SESSION_HOUR = 8;
 /** A gym nudge once the break reaches this many days. One message, not daily. */
@@ -86,7 +85,7 @@ export function morningPlanSessionName(
 }
 
 export function morningSessionText(name: string): string {
-  return `Сегодня «${name}».`;
+  return `☀️ Сегодня «${name}».`;
 }
 
 export async function runScheduledNotices(
@@ -201,7 +200,7 @@ async function deliverScheduledNotice(
       async () => {
         const card = await loadMuscleWeekCard(userId);
         const line = card
-          ? `${muscleWeekCardCaption(card)}\nМесяц начался — карта мышц за последнюю неделю.`
+          ? "🗓 Месяц начался. Карта мышц за последнюю неделю."
           : "Месяц начался. Открой «Как прошло», чтобы увидеть вес и приверженность.";
         if (card) {
           const env = getServerEnv();
@@ -232,7 +231,7 @@ async function deliverScheduledNotice(
         "weigh_in",
         clock.date,
         async () =>
-          `${ago} без веса. Одно взвешивание — и расход посчитается точнее.`,
+          `⚖️ ${ago} без веса. Одно взвешивание, и расход посчитается точнее.`,
       );
     }
   }
@@ -269,7 +268,7 @@ async function deliverScheduledNotice(
           telegramId,
           "gym",
           clock.date,
-          async () => `${ago} без зала. Дальше «${name}».`,
+          async () => `💪 ${ago} без зала. Дальше «${name}».`,
         );
       }
     }
@@ -292,7 +291,7 @@ async function deliverScheduledNotice(
         telegramId,
         "streak",
         clock.date,
-        async () => `Серия ${days} — запиши хоть один приём, пока она идёт.`,
+        async () => `🔥 Серия ${days}. Запиши хоть один приём, пока она идёт.`,
       );
     }
   }

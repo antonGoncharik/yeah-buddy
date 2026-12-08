@@ -296,24 +296,25 @@ export const MEAL_TEMPLATE_FILL_PROMPT =
 export const MEAL_TEMPLATE_FILL_CONFIRM = "Подставить";
 export const MEAL_TEMPLATE_FILL_SKIP = "Сам заполню";
 export const BOT_REMINDER_FOOD =
-  "Еда за сегодня ещё пустая. Открой дневник — пока помнишь, что ел.";
-export const BOT_REMINDER_FOOD_EARLY =
-  "Еда за сегодня ещё пустая. Запиши пару приёмов — завтра будет что повторить.";
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.";
+export const BOT_REMINDER_FOOD_EARLY = BOT_REMINDER_FOOD;
 export const BOT_YEAH_BUDDY = "Yeah buddy.";
-export const BOT_REMINDER_DONE = "День в порядке. На сегодня хватит.";
 export const BOT_MIDDAY_REMINDER_FOOD =
-  "День ещё пустой. Одна запись сейчас — и серия на Сегодня не оборвётся.";
+  "🍽 День ещё пустой. Одна запись, и серия не оборвётся.";
 export function botMiddayReminderGym(name: string): string {
-  return `Тренировка «${name}» открыта — допиши, когда будешь готов.`;
+  return `🏋️ Тренировка «${name}» открыта. Допиши, когда будешь готов.`;
 }
 export function botMiddayReminderProtein(remaining: string): string {
-  return `Ещё ${remaining} г белка до цели.`;
+  return `🥩 Ещё ${remaining} г белка до цели.`;
+}
+export function botMiddayReminderStreak(countLabel: string): string {
+  return `🔥 ${countLabel} с едой в дневнике. Сегодня ещё пусто.`;
 }
 export const EARLY_HABIT_REMINDER_NOTE =
   "В первые две недели, если день пустой, бот напомнит днём (около 13:00) и вечером (около 21:00).";
 
 export function botReminderGym(name: string): string {
-  return `Тренировка «${name}» ещё не закрыта. Штанга подождёт — допиши сейчас или оставь на завтра.`;
+  return `🏋️ Тренировка «${name}» ещё не закрыта. Допиши сейчас или оставь на завтра.`;
 }
 export const EXERCISES_EMPTY =
   "Пока пусто. Добавь упражнение — штанга сама не встанет.";

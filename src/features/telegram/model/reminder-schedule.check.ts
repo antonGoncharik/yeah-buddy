@@ -11,7 +11,7 @@ import {
   WEIGH_IN_AFTER_DAYS,
 } from "./reminder-schedule";
 
-assert.equal(WEIGH_IN_AFTER_DAYS, 4, "weigh-in waits four full days");
+assert.equal(WEIGH_IN_AFTER_DAYS, 7, "weigh-in waits seven full days");
 assert.equal(GYM_NUDGE_AFTER_DAYS, 6, "gym nudge waits six days");
 
 assert.equal(noticeHourDue(9, 9), true, "fires on the due hour");
@@ -42,7 +42,7 @@ assert.equal(
 assert.equal(isReminderExtraKind("gym"), true, "gap nudge stays its own kind");
 assert.equal(
   morningSessionText("Верх А"),
-  "Сегодня «Верх А».",
+  "☀️ Сегодня «Верх А».",
   "morning copy names the session",
 );
 assert.equal(

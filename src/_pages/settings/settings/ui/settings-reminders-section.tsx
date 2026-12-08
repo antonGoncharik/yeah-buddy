@@ -103,7 +103,7 @@ export function SettingsRemindersSection({
       />
       <NoticeSwitch
         label="Взвешивание"
-        hint="8:00, если 4 дня без веса"
+        hint="8:00, если 7 дней без веса"
         on={form.weigh_in_enabled}
         onChange={onWeighIn}
       />

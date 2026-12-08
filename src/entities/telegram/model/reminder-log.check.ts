@@ -19,6 +19,7 @@ const digest = weeklyDigestText({
   weightDelta: -0.4,
   records: 1,
 });
+assert(digest.startsWith("📅 Неделя:"), "digest keeps the week numbers");
 assert(digest.includes("5/7"), "digest counts protein days");
 assert(
   digest.includes("на прошлой неделе 4"),

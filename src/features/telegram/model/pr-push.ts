@@ -57,7 +57,7 @@ export function prPushLine(names: string[]): string | null {
     return null;
   }
   if (names.length === 1) {
-    return `Новый рекорд в «${first}». Карточку можно отправить из дневника.`;
+    return `🏆 Новый рекорд в «${first}». Карточку можно отправить из дневника.`;
   }
   return `Новые рекорды: ${names.slice(0, 3).join(", ")}.`;
 }
