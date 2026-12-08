@@ -14,6 +14,7 @@ export {
   revokePack,
   savePackCopy,
 } from "./model/packs";
+export { postPreparedCardShare } from "./model/prepared-card";
 export {
   FeaturedProgramNotFoundError,
   loadFeaturedProgramDetail,

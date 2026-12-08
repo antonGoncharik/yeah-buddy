@@ -1,5 +1,5 @@
 import { isMealType, type Macros } from "@/entities/nutrition/@x/ai";
-import { isRecord } from "@/shared/api";
+import { isRecord, toNullableNumber, toNumber } from "@/shared/api";
 import type {
   ReviewAverages,
   ReviewBrief,
@@ -10,26 +10,14 @@ import type {
   ReviewWeekTonnage,
 } from "./types";
 
+export { toNullableNumber, toNumber };
+
 export function stringList(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
   }
 
   return value.filter((item): item is string => typeof item === "string");
-}
-
-export function toNumber(value: unknown): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-export function toNullableNumber(value: unknown): number | null {
-  if (value == null || value === "") {
-    return null;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export function toCoverage(value: unknown): "empty" | "thin" | "ok" {

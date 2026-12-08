@@ -4,34 +4,23 @@ import {
   BUDDY_LINK_OWN,
   BUDDY_LINK_TAKEN,
   BUDDY_LINK_UNAVAILABLE,
+  messageErrorClass,
 } from "@/shared/lib/core";
 
-export class BuddyNotFoundError extends Error {
-  constructor() {
-    super(BUDDY_LINK_DEAD);
-  }
-}
-
-export class BuddyTakenError extends Error {
-  constructor() {
-    super(BUDDY_LINK_TAKEN);
-  }
-}
-
-export class BuddyOwnError extends Error {
-  constructor() {
-    super(BUDDY_LINK_OWN);
-  }
-}
-
-export class BuddyLimitError extends Error {
-  constructor() {
-    super(BUDDY_LINK_LIMIT);
-  }
-}
-
-export class BuddyShareError extends Error {
-  constructor() {
-    super(BUDDY_LINK_UNAVAILABLE);
-  }
-}
+export const BuddyNotFoundError = messageErrorClass(
+  "BuddyNotFoundError",
+  BUDDY_LINK_DEAD,
+);
+export const BuddyTakenError = messageErrorClass(
+  "BuddyTakenError",
+  BUDDY_LINK_TAKEN,
+);
+export const BuddyOwnError = messageErrorClass("BuddyOwnError", BUDDY_LINK_OWN);
+export const BuddyLimitError = messageErrorClass(
+  "BuddyLimitError",
+  BUDDY_LINK_LIMIT,
+);
+export const BuddyShareError = messageErrorClass(
+  "BuddyShareError",
+  BUDDY_LINK_UNAVAILABLE,
+);

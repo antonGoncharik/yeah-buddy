@@ -1,13 +1,10 @@
 import { z } from "zod";
-import { ReviewError, reviewStatus } from "@/entities/ai";
 import {
   createReview,
   getReviewSnapshot,
   parseReviewRange,
 } from "@/entities/ai/index.server";
-
-import { trackAiRequest } from "@/entities/growth/analytics/index.server";
-
+import { runTrackedAi } from "@/features/ai/index.server";
 import {
   failRoute,
   jsonError,
@@ -54,21 +51,7 @@ export const POST = sessionRoute(async (session, request) => {
     return parsed.response;
   }
 
-  try {
-    const snapshot = await createReview(session.userId, parsed.data.days);
-    await trackAiRequest(session.userId, "review", true);
-    return jsonOk(snapshot);
-  } catch (error) {
-    await trackAiRequest(session.userId, "review", false);
-    return failRoute(error, [
-      (err) =>
-        err instanceof ReviewError
-          ? jsonError(
-              err.message,
-              reviewStatus(err.code),
-              err.code === "QUOTA" ? { remaining: 0 } : undefined,
-            )
-          : null,
-    ]);
-  }
+  return runTrackedAi(session.userId, "review", () =>
+    createReview(session.userId, parsed.data.days),
+  );
 });

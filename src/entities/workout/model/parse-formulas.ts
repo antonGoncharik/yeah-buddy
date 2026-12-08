@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import { isRecord } from "@/shared/api";
+import { isUuid } from "@/shared/lib/core";
 import {
   convertLegacyKind,
   hydrateCyclePhases,
@@ -89,9 +90,6 @@ function stripLegacyCableShort(value: unknown): unknown {
   return { ...row, warmups: nextWarmups };
 }
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 export function parseSkipTemplateIds(row: Record<string, unknown>): string[] {
   if ("skip_template_ids" in row) {
     return parseUuidList(row.skip_template_ids);
@@ -131,9 +129,7 @@ function parseUuidList(value: unknown): string[] {
 
   return [
     ...new Set(
-      value.filter(
-        (id): id is string => typeof id === "string" && UUID_PATTERN.test(id),
-      ),
+      value.filter((id): id is string => typeof id === "string" && isUuid(id)),
     ),
   ];
 }

@@ -25,6 +25,14 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** First object in a list, or the object itself. */
+export function firstRecord(value: unknown): Record<string, unknown> | null {
+  if (Array.isArray(value)) {
+    return isRecord(value[0]) ? value[0] : null;
+  }
+  return isRecord(value) ? value : null;
+}
+
 export function readRecord(value: unknown): Record<string, unknown> | null {
   return isRecord(value) ? value : null;
 }

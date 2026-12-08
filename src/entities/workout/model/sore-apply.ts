@@ -1,3 +1,4 @@
+import { firstRecord, isRecord } from "@/shared/api";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 import { loadExerciseMuscleMeta } from "./muscle-load";
@@ -103,17 +104,6 @@ export async function easeSoreSession(
 
   const detail = await loadSessionDetail(userId, session);
   return { ...detail, easedSets };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function firstRecord(value: unknown): Record<string, unknown> | null {
-  if (Array.isArray(value)) {
-    return isRecord(value[0]) ? value[0] : null;
-  }
-  return isRecord(value) ? value : null;
 }
 
 function readFormulaPreset(value: unknown): FormulaPreset {

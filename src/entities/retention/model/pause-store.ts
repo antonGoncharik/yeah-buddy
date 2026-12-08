@@ -6,6 +6,7 @@ import { getUserSettings } from "@/entities/user/@x/retention/index.server";
 
 import { getSessionOnDate } from "@/entities/workout/@x/retention/index.server";
 
+import { firstRecord, isRecord } from "@/shared/api";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 import {
@@ -146,15 +147,4 @@ export function readPauseDays(value: unknown): PauseDays | null | undefined {
     return value;
   }
   return undefined;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function firstRecord(value: unknown): Record<string, unknown> | null {
-  if (Array.isArray(value)) {
-    return isRecord(value[0]) ? value[0] : null;
-  }
-  return isRecord(value) ? value : null;
 }
