@@ -54,7 +54,7 @@ export function RestLoadGame({ targetKg }: { targetKg: number }) {
           setPlates([]);
         }}
       >
-        <LoadBar plates={plates} over={status === "over"} />
+        <LoadBar plates={plates} over={status === "over"} className="h-16" />
         <p
           className={cn(
             "text-sm font-medium",
@@ -68,13 +68,13 @@ export function RestLoadGame({ targetKg }: { targetKg: number }) {
           {line}
         </p>
       </button>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-4 gap-2">
         {SIDE_PLATES.map((plate) => (
           <Button
             key={plate}
             type="button"
             variant="outline"
-            className="font-num h-11 gap-1.5 px-1.5 text-sm font-semibold"
+            className="font-num h-16 gap-1.5 px-1.5 text-base font-semibold"
             onClick={() => setNext(addSidePlate(plates, plate))}
           >
             <span
@@ -88,7 +88,7 @@ export function RestLoadGame({ targetKg }: { targetKg: number }) {
         <Button
           type="button"
           variant="ghost"
-          className="h-11 px-1.5 text-base"
+          className="h-16 px-1.5 text-lg"
           disabled={plates.length === 0}
           onClick={() => setNext(undoSidePlate(plates))}
         >

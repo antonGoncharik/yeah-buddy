@@ -7,9 +7,11 @@ import { cn } from "@/shared/lib/core";
 export function LoadBar({
   plates,
   over,
+  className,
 }: {
   plates: ReadonlyArray<number>;
   over: boolean;
+  className?: string;
 }) {
   const sleeve = 9.2;
   const gap = 0.35;
@@ -30,6 +32,7 @@ export function LoadBar({
       className={cn(
         "h-11 w-full text-foreground",
         over && "animate-dumbbell-wiggle",
+        className,
       )}
     >
       <rect

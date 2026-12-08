@@ -246,7 +246,7 @@ export {
 export { MUSCLE_IDS, MUSCLE_LABELS } from "./model/muscle-taxonomy";
 export { VOLUME_BAND_LABELS } from "./model/muscle-volume";
 export { muscleVolumeLandmarkLine } from "./model/muscle-volume-landmarks";
-export { upcomingWorkLine } from "./model/next-load";
+export { upcomingWorkLine, upcomingWorkPlates } from "./model/next-load";
 export {
   formatSeconds,
   formatSignedPercent,

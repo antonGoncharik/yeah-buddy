@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { cn } from "@/shared/lib/core";
 
@@ -7,14 +7,17 @@ export function StickyActions({
   className,
   withNav = true,
   overlay = true,
+  ref,
 }: {
   children: ReactNode;
   className?: string;
   withNav?: boolean;
   overlay?: boolean;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
     <div
+      ref={ref}
       className={cn(
         "app-sticky-actions pointer-events-none fixed inset-x-0 z-[20]",
         overlay &&

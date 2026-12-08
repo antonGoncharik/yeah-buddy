@@ -1,7 +1,12 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import type { SessionDetail } from "@/entities/workout";
-import { formatRestClock, upcomingWorkLine } from "@/entities/workout";
+import {
+  formatRestClock,
+  upcomingWorkLine,
+  upcomingWorkPlates,
+} from "@/entities/workout";
 import { Button } from "@/shared/ui/button";
 import { StickyActions } from "@/shared/ui/sticky-actions";
 import { RestBar } from "./rest-bar";
@@ -45,26 +50,50 @@ export function SessionScreenStickyFooter({
 }) {
   const planned = detail.session.status === "planned";
   const showRestButton = canRest && restLeft == null && focusExerciseId != null;
+  const shown = restLeft != null || showRestButton || showCompleteButton;
+  const footerRef = useRef<HTMLDivElement>(null);
 
-  if (restLeft == null && !showRestButton && !showCompleteButton) {
+  useLayoutEffect(() => {
+    const node = footerRef.current;
+    if (!shown || !node) {
+      document.documentElement.style.removeProperty("--session-sticky-height");
+      return;
+    }
+
+    const write = () => {
+      document.documentElement.style.setProperty(
+        "--session-sticky-height",
+        `${node.offsetHeight}px`,
+      );
+    };
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--session-sticky-height");
+    };
+  }, [shown]);
+
+  if (!shown) {
     return null;
   }
 
+  const upcoming = detail.exercises.map((item) => ({
+    name: item.exercise.short_name || item.exercise.name,
+    sets: item.sets,
+  }));
+
   return (
-    <StickyActions className="[&>div]:gap-2">
+    <StickyActions ref={footerRef} className="[&>div]:gap-2">
       {restLeft != null ? (
-        <div data-keyboard-secondary>
+        <div data-keyboard-secondary data-rest-timer>
           <RestBar
             away={restFinishedAway}
             left={restLeft}
             targetKg={loadTarget}
-            nextLine={upcomingWorkLine(
-              detail.exercises.map((item) => ({
-                name: item.exercise.short_name || item.exercise.name,
-                sets: item.sets,
-              })),
-              openSetIds,
-            )}
+            plates={upcomingWorkPlates(upcoming, openSetIds)}
+            nextLine={upcomingWorkLine(upcoming, openSetIds)}
             round={restRound}
             onAdd={onRestAdd}
             onSubtract={onRestSubtract}
@@ -77,10 +106,11 @@ export function SessionScreenStickyFooter({
         <Button
           type="button"
           variant="secondary"
-          className="h-11 w-full text-sm font-semibold"
+          className="h-20 w-full text-2xl font-semibold"
           onClick={() => onRestStart(focusExerciseId)}
         >
-          Отдых {formatRestClock(lastRestSeconds)}
+          Отдых{" "}
+          <span className="font-num">{formatRestClock(lastRestSeconds)}</span>
         </Button>
       ) : null}
       {showCompleteButton ? (

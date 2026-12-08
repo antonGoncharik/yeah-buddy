@@ -1,18 +1,36 @@
 "use client";
 
-import { Disc3, X } from "lucide-react";
-import { useState } from "react";
+import { Disc3 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { REST_DONE_LABEL } from "@/entities/nutrition";
 import { formatRestClock } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
+import { BarSleevePreview } from "./bar-sleeve-preview";
 import { RestLoadGame } from "./rest-load-game";
+import { RestPlate } from "./rest-plate";
+
+/** Longest countdown in this round, so adding time refills the plate. */
+function heldRestSpan(
+  memory: { round: number; span: number },
+  round: number,
+  left: number,
+): { round: number; span: number } {
+  if (memory.round !== round) {
+    return { round, span: Math.max(left, 1) };
+  }
+  if (left > memory.span) {
+    return { round, span: left };
+  }
+  return memory;
+}
 
 export function RestBar({
   left,
   targetKg,
+  plates = null,
   nextLine = null,
   round,
   onAdd,
@@ -23,6 +41,7 @@ export function RestBar({
 }: {
   left: number;
   targetKg: number;
+  plates?: readonly number[] | null;
   nextLine?: string | null;
   round: number;
   onAdd: () => void;
@@ -32,103 +51,132 @@ export function RestBar({
   away?: boolean;
 }) {
   const [gameOpen, setGameOpen] = useState(false);
+  const gameRef = useRef<HTMLDivElement>(null);
+  const spanMemory = useRef({ round: -1, span: 1 });
+  spanMemory.current = heldRestSpan(spanMemory.current, round, left);
+  useEffect(() => {
+    if (!gameOpen) {
+      return;
+    }
+    const id = window.setTimeout(() => {
+      const node = gameRef.current;
+      const scroller = node?.closest("[data-rest-scroll]");
+      if (scroller instanceof HTMLElement) {
+        scroller.scrollTo({ top: scroller.scrollHeight });
+      }
+    }, 320);
+    return () => window.clearTimeout(id);
+  }, [gameOpen]);
 
-  if (left === 0) {
-    return (
-      <div className="card-surface flex animate-recap-glow items-center justify-between gap-2.5 border-primary/25 px-3.5 py-2.5">
-        <p className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight">
-          {away ? "Отдых закончился" : REST_DONE_LABEL}
-        </p>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            className="h-9 px-3 text-sm"
-            onClick={onRestart}
-          >
-            Ещё раз
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-9"
-            aria-label="Скрыть"
-            onClick={onStop}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const plateKg = plates?.[0] ?? 20;
+  const done = left === 0;
+  const phrase = away ? "Отдых закончился" : REST_DONE_LABEL;
 
   return (
-    <div className="card-surface flex w-full flex-col gap-1.5 px-3 py-2.5">
-      <div className="flex items-center gap-1.5">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="font-num h-9 shrink-0 px-2.5 text-xs font-semibold"
-          onClick={onSubtract}
-        >
-          −30с
-        </Button>
-        <p className="font-num min-w-0 flex-1 text-center text-2xl font-bold leading-none">
-          {formatRestClock(left)}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="font-num h-9 shrink-0 px-2.5 text-xs font-semibold"
-          onClick={onAdd}
-        >
-          +30с
-        </Button>
-        {targetKg > 20 ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Собрать блины на штангу"
-            aria-expanded={gameOpen}
-            className={cn(
-              "size-9 shrink-0",
-              gameOpen && "bg-primary/12 text-primary",
-            )}
-            onClick={() => {
-              haptic("tick");
-              setGameOpen((open) => !open);
-            }}
-          >
-            <Disc3 className="size-4" aria-hidden />
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-9 shrink-0"
-          aria-label="Стоп"
-          onClick={onStop}
-        >
-          <X className="size-4" aria-hidden />
-        </Button>
-      </div>
-      {nextLine ? (
-        <p className="truncate px-0.5 text-xs leading-snug text-muted-foreground">
-          {nextLine}
-        </p>
-      ) : null}
-      {targetKg > 20 ? (
-        <SmoothCollapse open={gameOpen}>
-          <div className="pt-1">
-            <RestLoadGame key={round} targetKg={targetKg} />
+    <div className="card-surface flex h-[calc(100dvh-var(--app-bottom-nav-block)-6.5rem)] w-full flex-col overflow-hidden">
+      <div
+        data-rest-scroll
+        className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-4 pt-4 pb-1"
+      >
+        <RestPlate
+          label={done ? phrase : formatRestClock(left)}
+          fraction={done ? 0 : left / spanMemory.current.span}
+          plateKg={plateKg}
+          numeric={!done}
+        />
+        {plates && plates.length > 0 ? (
+          <div className="flex w-full shrink-0 justify-center">
+            <BarSleevePreview
+              plates={plates}
+              tight
+              className="h-20 w-auto max-w-full text-foreground"
+            />
           </div>
-        </SmoothCollapse>
-      ) : null}
+        ) : null}
+        {nextLine ? (
+          <p className="line-clamp-3 w-full shrink-0 text-center text-base leading-snug font-medium text-muted-foreground">
+            {nextLine}
+          </p>
+        ) : null}
+        {targetKg > 20 ? (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label="Собрать блины на штангу"
+              aria-expanded={gameOpen}
+              className={cn(
+                "h-auto min-h-14 w-full shrink-0 py-3 text-base font-semibold whitespace-normal",
+                gameOpen && "bg-primary/12 text-primary",
+              )}
+              onClick={() => {
+                haptic("tick");
+                setGameOpen((open) => !open);
+              }}
+            >
+              <Disc3 className="size-6" aria-hidden />
+              Собрать блины на штангу
+            </Button>
+            <SmoothCollapse open={gameOpen} className="w-full">
+              <div ref={gameRef} className="w-full pb-1">
+                <RestLoadGame key={round} targetKg={targetKg} />
+              </div>
+            </SmoothCollapse>
+          </>
+        ) : null}
+      </div>
+      <div className="flex shrink-0 flex-col gap-3 border-t border-border/40 px-4 pt-3 pb-4">
+        {done ? (
+          <>
+            <Button
+              type="button"
+              className="h-20 w-full text-2xl font-semibold"
+              onClick={onRestart}
+            >
+              Ещё раз
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-20 w-full text-2xl font-semibold"
+              aria-label="Скрыть"
+              onClick={onStop}
+            >
+              Скрыть
+            </Button>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="font-num h-20 text-2xl font-semibold"
+                onClick={onSubtract}
+              >
+                −30с
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="font-num h-20 text-2xl font-semibold"
+                onClick={onAdd}
+              >
+                +30с
+              </Button>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-20 w-full text-2xl font-semibold"
+              aria-label="Стоп"
+              onClick={onStop}
+            >
+              Стоп
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
