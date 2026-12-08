@@ -37,6 +37,7 @@ import {
   readWeightSteady,
   readYesterdayExists,
   readYesterdayMealTypes,
+  rememberDay,
   subscribeDayCache,
 } from "@/entities/day";
 import type {
@@ -111,7 +112,7 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
           current == null || nextToday >= current ? nextToday : current,
         );
       }
-      setDay(readDay(data));
+      setDay(rememberDay(requestedDate, readDay(data)));
       setYesterdayExists(readYesterdayExists(data));
       setYesterdayMealTypes(readYesterdayMealTypes(data));
       setCopyDays(readCopyDays(data));

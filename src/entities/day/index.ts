@@ -17,6 +17,7 @@ export {
   peekFood,
   peekTemplate,
   readCachedDay,
+  rememberDay,
   subscribeDayCache,
   targetsFromCache,
   withDayOptimistic,

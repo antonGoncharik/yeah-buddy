@@ -34,6 +34,16 @@ import { syncWeekCache } from "./week-cache";
 type DayListener = (date: string, day: DayWithMeals | null) => void;
 
 const listeners = new Set<DayListener>();
+const liveDays = new Map<string, DayWithMeals | null>();
+
+/** Keep the day object the screen already renders, so a later edit can share it. */
+export function rememberDay(
+  date: string,
+  day: DayWithMeals | null,
+): DayWithMeals | null {
+  liveDays.set(date, day);
+  return day;
+}
 
 export function daysUrl(date: string): string {
   return `/api/days?date=${encodeURIComponent(date)}`;
@@ -47,7 +57,12 @@ export function subscribeDayCache(listener: DayListener): () => void {
 }
 
 export function readCachedDay(date: string): DayWithMeals | null {
-  return readDay(peekJson(daysUrl(date)));
+  if (liveDays.has(date)) {
+    return liveDays.get(date) ?? null;
+  }
+  const day = readDay(peekJson(daysUrl(date)));
+  liveDays.set(date, day);
+  return day;
 }
 
 export function writeCachedDay(date: string, day: DayWithMeals | null): void {
@@ -234,6 +249,7 @@ export function applyRemainingFromCache(
 }
 
 function emit(date: string, day: DayWithMeals | null): void {
+  liveDays.set(date, day);
   for (const listener of listeners) {
     listener(date, day);
   }
