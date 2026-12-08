@@ -1,6 +1,12 @@
 import { ReviewError } from "../errors";
+import {
+  assistantFoodQuery,
+  assistantHistoryDays,
+  logFoodCardCopy,
+  parseProposedAction,
+  readModelActions,
+} from "./actions-public";
 import { runAssistant } from "./run";
-import { assistantFoodSearchQuery } from "./tools";
 
 function assertEqual(actual: unknown, expected: unknown, label: string) {
   const left = JSON.stringify(actual);
@@ -17,20 +23,54 @@ function assert(condition: boolean, label: string) {
 }
 
 export default (async () => {
+  assertEqual(assistantHistoryDays("месяц"), 14, "unknown window is 14 days");
+  assertEqual(assistantHistoryDays(30), 30, "exact window stays");
+  assertEqual(assistantHistoryDays(80), 90, "long window is 90 days");
+  assertEqual(assistantFoodQuery(" т "), null, "food query needs two letters");
   assertEqual(
-    assistantFoodSearchQuery("Какая следующая тренировка?"),
+    assistantFoodQuery(" творог "),
+    "творог",
+    "food query is trimmed",
+  );
+  assertEqual(
+    parseProposedAction({ kind: "log_food", grams: 200.4 }),
     null,
-    "workout question does not search foods",
+    "log without a food id is dropped",
+  );
+  const foodId = "11111111-1111-4111-8111-111111111111";
+  const proposed = readModelActions([
+    {
+      kind: "log_food",
+      date: "2026-12-08",
+      meal_type: "dinner",
+      food_id: foodId,
+      grams: 199.6,
+    },
+    { kind: "nope" },
+  ]);
+  assertEqual(
+    proposed,
+    [
+      {
+        kind: "log_food",
+        date: "2026-12-08",
+        meal_type: "dinner",
+        food_id: foodId,
+        grams: 200,
+      },
+    ],
+    "grams round and unknown kinds drop",
   );
   assertEqual(
-    assistantFoodSearchQuery("Что из творога добавить на ужин?"),
-    "что творога добавить",
-    "food question keeps three tokens",
+    logFoodCardCopy({ grams: 200, name: "Творог", mealLabel: "Ужин" }).title,
+    "200 г Творог в ужин",
+    "diary card names the portion",
   );
   assertEqual(
-    assistantFoodSearchQuery("Сколько калорий в твороге?"),
-    "сколько калорий твороге",
-    "calorie question searches foods",
+    logFoodCardCopy({ grams: 200, name: "Творог", mealLabel: "Ужин" })
+      .confirmLabel,
+    "Записать",
+    "diary card asks to confirm",
   );
 
   try {

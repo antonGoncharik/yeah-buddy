@@ -325,6 +325,32 @@ function geminiFailureTags(
   return tags;
 }
 
+export type GeminiToolDeclaration = {
+  name: string;
+  description: string;
+  parameters: {
+    type: "object";
+    properties: Record<string, unknown>;
+    required?: string[];
+  };
+};
+
+/** One turn. Model parts are echoed raw, including thought signatures. */
+export type GeminiContent = {
+  role: "user" | "model";
+  parts: object[];
+};
+
+export type GeminiFunctionCall = {
+  name: string;
+  args: Record<string, unknown>;
+};
+
+export type GeminiModelTurn = {
+  role: "model";
+  parts: object[];
+};
+
 export type GeminiGenerateOptions = {
   keys: string[];
   system: string;
@@ -339,33 +365,59 @@ export type GeminiGenerateOptions = {
   thinkingLevel?: "minimal" | "low" | "medium" | "high";
   purpose?: GeminiPurpose;
   signal?: AbortSignal;
+  /** When set, replaces the single user turn built from `parts`. */
+  contents?: GeminiContent[];
+  tools?: GeminiToolDeclaration[];
+  /** AUTO lets the model call tools. NONE, or no tools, forces the JSON schema. */
+  toolMode?: "AUTO" | "NONE";
 };
 
+function toolsEnabled(options: GeminiGenerateOptions): boolean {
+  return (options.tools?.length ?? 0) > 0 && options.toolMode !== "NONE";
+}
+
 function geminiGenerateBody(options: GeminiGenerateOptions): string {
-  return JSON.stringify({
+  const calling = toolsEnabled(options);
+  const generationConfig: Record<string, unknown> = {
+    temperature: options.temperature,
+    maxOutputTokens: options.maxOutputTokens,
+    ...(options.thinkingLevel
+      ? {
+          thinkingConfig: {
+            thinkingLevel: options.thinkingLevel.toUpperCase(),
+          },
+        }
+      : {}),
+  };
+  if (!calling) {
+    generationConfig.responseMimeType = "application/json";
+    generationConfig.responseSchema = options.schema;
+  }
+
+  const body: Record<string, unknown> = {
     systemInstruction: {
       parts: [{ text: options.system }],
     },
-    contents: [
+    contents: options.contents ?? [
       {
         role: "user",
         parts: options.parts,
       },
     ],
-    generationConfig: {
-      temperature: options.temperature,
-      maxOutputTokens: options.maxOutputTokens,
-      responseMimeType: "application/json",
-      responseSchema: options.schema,
-      ...(options.thinkingLevel
-        ? {
-            thinkingConfig: {
-              thinkingLevel: options.thinkingLevel.toUpperCase(),
-            },
-          }
-        : {}),
-    },
-  });
+    generationConfig,
+  };
+  if (calling && options.tools) {
+    body.tools = [{ functionDeclarations: options.tools }];
+    body.toolConfig = {
+      functionCallingConfig: { mode: "AUTO" },
+    };
+  }
+  return JSON.stringify(body);
+}
+
+/** Request JSON for tests. Keys stay on the fetch, not in this body. */
+export function geminiRequestBody(options: GeminiGenerateOptions): unknown {
+  return JSON.parse(geminiGenerateBody(options));
 }
 
 async function fetchGemini(
@@ -496,6 +548,106 @@ export async function openGeminiTextStream(
   options: GeminiGenerateOptions,
 ): Promise<Response> {
   return fetchGemini(options, true);
+}
+
+export type GeminiTurn = {
+  text: string | null;
+  calls: GeminiFunctionCall[];
+  modelTurn: GeminiModelTurn | null;
+};
+
+/**
+ * One non-streaming turn. Function-call rounds omit the JSON schema so the
+ * model can return `functionCall` parts. The model turn is raw and must be
+ * sent back unchanged.
+ */
+export async function generateGeminiTurn(
+  options: GeminiGenerateOptions,
+): Promise<GeminiTurn> {
+  const response = await fetchGemini(options, false);
+  const payload: unknown = await response.json().catch(() => null);
+  const calls = readGeminiFunctionCalls(payload);
+  const modelTurn = readGeminiModelTurn(payload);
+  const text = readCandidateText(payload);
+  if (calls.length === 0 && !text) {
+    const failure = summarizeGeminiFailure(payload);
+    console.error("gemini empty candidate", failure);
+    captureServerError(new Error("gemini empty candidate"), {
+      ...geminiFailureTags(payload, options.purpose),
+      reason: "empty_candidate",
+    });
+    throw new ReviewError("GEMINI", options.failedMessage);
+  }
+  return { text, calls, modelTurn };
+}
+
+function candidateParts(payload: unknown): Array<Record<string, unknown>> {
+  if (!payload || typeof payload !== "object") {
+    return [];
+  }
+  const candidates = Reflect.get(payload, "candidates");
+  if (!Array.isArray(candidates)) {
+    return [];
+  }
+  const first = candidates[0];
+  if (!first || typeof first !== "object") {
+    return [];
+  }
+  const content = Reflect.get(first, "content");
+  if (!content || typeof content !== "object") {
+    return [];
+  }
+  const parts = Reflect.get(content, "parts");
+  if (!Array.isArray(parts)) {
+    return [];
+  }
+  return parts.filter(
+    (part): part is Record<string, unknown> =>
+      part != null && typeof part === "object" && !Array.isArray(part),
+  );
+}
+
+export function readGeminiFunctionCalls(
+  payload: unknown,
+): GeminiFunctionCall[] {
+  const calls: GeminiFunctionCall[] = [];
+  for (const part of candidateParts(payload)) {
+    if (part.thought === true) {
+      continue;
+    }
+    const call = part.functionCall;
+    if (!call || typeof call !== "object" || Array.isArray(call)) {
+      continue;
+    }
+    const name = Reflect.get(call, "name");
+    if (typeof name !== "string" || name.length === 0) {
+      continue;
+    }
+    calls.push({ name, args: readCallArgs(Reflect.get(call, "args")) });
+  }
+  return calls;
+}
+
+export function readGeminiModelTurn(payload: unknown): GeminiModelTurn | null {
+  const parts = candidateParts(payload);
+  if (parts.length === 0) {
+    return null;
+  }
+  return { role: "model", parts };
+}
+
+function readCallArgs(value: unknown): Record<string, unknown> {
+  if (typeof value === "string") {
+    try {
+      return readCallArgs(JSON.parse(value));
+    } catch {
+      return {};
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  return value as Record<string, unknown>;
 }
 
 export async function writeReview(

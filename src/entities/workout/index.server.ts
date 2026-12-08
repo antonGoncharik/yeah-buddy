@@ -49,6 +49,7 @@ export {
   resolveScheduledDayPlan,
   upsertScheduleOverride,
 } from "./model/schedule-store";
+export { readSessionBrief } from "./model/session-brief";
 export { loadWorkBySession } from "./model/session-log-load";
 export { sessionMaxesSchema, setSessionMaxes } from "./model/session-maxes";
 export { templateNamesById } from "./model/session-names";
@@ -105,6 +106,11 @@ export {
   keepSwapInTemplate,
   templateSlotSwapSchema,
 } from "./model/template-slot-swap";
+export {
+  readSlotWork,
+  replaceSlotWork,
+  saveTemplateSlotWork,
+} from "./model/template-slot-work";
 export {
   applyProgramPreset,
   createTemplate,

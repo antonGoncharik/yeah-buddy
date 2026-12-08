@@ -1,8 +1,14 @@
+import type { AssistantActionCard } from "./actions-public";
 import { ASSISTANT_FAILED } from "./copy";
 
 export type AssistantStreamEvent =
   | { type: "delta"; text: string }
-  | { type: "done"; answer: string; remaining: number | null }
+  | {
+      type: "done";
+      answer: string;
+      remaining: number | null;
+      actions: AssistantActionCard[];
+    }
   | { type: "error"; message: string };
 
 export function encodeAssistantStreamEvent(
@@ -17,7 +23,45 @@ export function encodeAssistantStreamEvent(
   return `event: done\ndata: ${JSON.stringify({
     answer: event.answer,
     remaining: event.remaining,
+    actions: event.actions,
   })}\n\n`;
+}
+
+function isActionCard(value: unknown): value is AssistantActionCard {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  if (
+    !("payload" in value) ||
+    !value.payload ||
+    typeof value.payload !== "object"
+  ) {
+    return false;
+  }
+  const payload = value.payload;
+  return (
+    "id" in value &&
+    typeof value.id === "string" &&
+    value.id.length > 0 &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "detail" in value &&
+    typeof value.detail === "string" &&
+    "confirmLabel" in value &&
+    typeof value.confirmLabel === "string" &&
+    "kind" in payload &&
+    typeof payload.kind === "string"
+  );
+}
+
+function readActions(payload: object): AssistantActionCard[] {
+  if (!("actions" in payload) || payload.actions == null) {
+    return [];
+  }
+  if (!Array.isArray(payload.actions) || !payload.actions.every(isActionCard)) {
+    throw new Error(ASSISTANT_FAILED);
+  }
+  return payload.actions;
 }
 
 function readEvent(
@@ -52,6 +96,7 @@ function readEvent(
       type: "done",
       answer: payload.answer,
       remaining: payload.remaining,
+      actions: readActions(payload),
     };
   }
   if (name === "delta" || name === "error" || name === "done") {
@@ -130,6 +175,7 @@ export function createAssistantSseParser() {
 export function takeAssistantResult(events: AssistantStreamEvent[]): {
   answer: string;
   remaining: number | null;
+  actions: AssistantActionCard[];
 } {
   for (const event of events) {
     if (event.type === "error") {
@@ -138,7 +184,11 @@ export function takeAssistantResult(events: AssistantStreamEvent[]): {
     }
   }
 
-  let result: { answer: string; remaining: number | null } | null = null;
+  let result: {
+    answer: string;
+    remaining: number | null;
+    actions: AssistantActionCard[];
+  } | null = null;
   for (const event of events) {
     if (event.type !== "done") {
       continue;
@@ -146,7 +196,11 @@ export function takeAssistantResult(events: AssistantStreamEvent[]): {
     if (event.answer.trim().length === 0) {
       throw new Error(ASSISTANT_FAILED);
     }
-    result = { answer: event.answer, remaining: event.remaining };
+    result = {
+      answer: event.answer,
+      remaining: event.remaining,
+      actions: event.actions,
+    };
   }
   if (!result) {
     throw new Error(ASSISTANT_FAILED);
