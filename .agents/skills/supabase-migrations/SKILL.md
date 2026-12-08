@@ -1,9 +1,10 @@
 ---
+
 name: supabase-migrations
 description: >-
-  Add a Yeah Buddy Postgres migration under supabase/migrations.
-  Use when changing tables, columns, indexes, RLS, functions, or views,
-  or when a reminder or analytics query needs a new column.
+Add a Yeah Buddy Postgres migration under supabase/migrations.
+Use when changing tables, columns, indexes, RLS, functions, or views,
+or when a reminder or analytics query needs a new column.
 ---
 
 # Supabase migrations

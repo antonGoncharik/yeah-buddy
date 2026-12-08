@@ -3,7 +3,6 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
   schedule:
     - cron: "0 6 * * *"
 
@@ -17,6 +16,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: checks stay on the verify path
+        run: node scripts/assert-verify-wired.mjs
       - run: npm run verify
       - run: npm audit --omit=dev --audit-level=high
 
@@ -38,6 +39,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - run: node scripts/assert-verify-wired.mjs
+      - run: npm run verify
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e:smoke

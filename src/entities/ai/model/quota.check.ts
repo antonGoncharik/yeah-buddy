@@ -1,4 +1,8 @@
-import { AI_DICTATE_QUOTA, AI_PLATE_QUOTA } from "@/shared/lib/core";
+import {
+  AI_DICTATE_QUOTA,
+  AI_PLATE_QUOTA,
+  AI_TEXT_MEAL_QUOTA,
+} from "@/shared/lib/core";
 import {
   availableGeminiKeys,
   geminiCooldownUntil,
@@ -192,10 +196,21 @@ assertEqual(
 );
 
 assertEqual(textMealRemainingLine(null), null, "text untracked");
+assertEqual(textMealRemainingLine(0), AI_TEXT_MEAL_QUOTA, "text exhausted");
+assertEqual(
+  textMealRemainingLine(1),
+  "Ещё одна строка сегодня.",
+  "text one left",
+);
 assertEqual(
   textMealRemainingLine(3),
   "Ещё 3 строки сегодня.",
   "text three left",
+);
+assertEqual(
+  textMealRemainingLine(11),
+  "Ещё 11 строк сегодня.",
+  "text teen uses many",
 );
 
 assertEqual(isGeminiLimit(429, null), true, "http 429 is limit");

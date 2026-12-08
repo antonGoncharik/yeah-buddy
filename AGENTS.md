@@ -16,14 +16,14 @@ Stack: Next.js 16, React 19, TypeScript (`strict`), Tailwind, Biome, Steiger. Po
 
 ## Layout
 
-| Path | What belongs there |
-| --- | --- |
-| `src/app` | App Router pages and route handlers. Steiger ignores this tree. |
-| `src/_pages` | Screens. The underscore keeps Next from treating the folder as the Pages Router. |
-| `src/_app` | Shell: nav, Telegram boot, outbox sync. |
-| `src/widgets`, `src/features`, `src/entities`, `src/shared` | FSD layers, top to bottom after the screens. |
-| `supabase/migrations` | Numbered SQL, applied in filename order. |
-| `.agents/skills/<name>/SKILL.md` | `fsd-layers`, `telegram-bot`, `telegram-reminders`, `supabase-migrations`, `verify`. |
+| Path                                                        | What belongs there                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `src/app`                                                   | App Router pages and route handlers. Steiger ignores this tree.                      |
+| `src/_pages`                                                | Screens. The underscore keeps Next from treating the folder as the Pages Router.     |
+| `src/_app`                                                  | Shell: nav, Telegram boot, outbox sync.                                              |
+| `src/widgets`, `src/features`, `src/entities`, `src/shared` | FSD layers, top to bottom after the screens.                                         |
+| `supabase/migrations`                                       | Numbered SQL, applied in filename order.                                             |
+| `.agents/skills/<name>/SKILL.md`                            | `fsd-layers`, `telegram-bot`, `telegram-reminders`, `supabase-migrations`, `verify`. |
 
 Imports use `@/*` → `src/*`. A route file such as `src/app/(app)/today/page.tsx` renders a screen from `@/_pages/...`. It does not own the screen.
 

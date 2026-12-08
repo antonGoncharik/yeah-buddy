@@ -1,9 +1,10 @@
 ---
+
 name: fsd-layers
 description: >-
-  Place and import Yeah Buddy modules under Feature-Sliced Design.
-  Use when adding or moving code under src, fixing a Steiger violation,
-  wiring a screen to a route, or crossing slice boundaries with @x.
+Place and import Yeah Buddy modules under Feature-Sliced Design.
+Use when adding or moving code under src, fixing a Steiger violation,
+wiring a screen to a route, or crossing slice boundaries with @x.
 ---
 
 # FSD layers

@@ -45,3 +45,20 @@ assertEqual(
   "half the pot",
 );
 assertEqual(recipePortion(400, 0), null, "no empty servings");
+assertEqual(recipePortion(400, 5), null, "more than four servings");
+assertEqual(
+  recipePortion(400, 1),
+  { grams: 400, label: "1 порция" },
+  "one serving",
+);
+assertEqual(
+  recipeCookedGrams({ rawGrams: 0, cookedGrams: 100, shrinkPercent: null }),
+  null,
+  "empty pot",
+);
+assertEqual(
+  recipeCookedGrams({ rawGrams: 250, cookedGrams: null, shrinkPercent: 80 }),
+  250,
+  "eighty percent shrink is not a fry",
+);
+assertEqual(recipePer100(lines, 0), null, "no cooked weight");

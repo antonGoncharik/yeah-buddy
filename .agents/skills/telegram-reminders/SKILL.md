@@ -1,9 +1,10 @@
 ---
+
 name: telegram-reminders
 description: >-
-  Change Yeah Buddy Telegram reminders without breaking the cron, the send
-  gate, or the fail pause. Use when editing evening, midday, or scheduled
-  notices, reminder copy, sharding, CRON_SECRET, or Bot API sends.
+Change Yeah Buddy Telegram reminders without breaking the cron, the send
+gate, or the fail pause. Use when editing evening, midday, or scheduled
+notices, reminder copy, sharding, CRON_SECRET, or Bot API sends.
 ---
 
 # Telegram reminders
@@ -18,17 +19,17 @@ Vercel cron hits `GET` and `POST` `/api/cron/reminders` (`src/app/api/cron/remin
 
 The handler calls `runRemindersCronAll` from `@/features/telegram/index.server`.
 
-| Piece | File |
-| --- | --- |
-| Cron entry | `src/app/api/cron/reminders/route.ts` |
-| Evening and midday runs, claim/revert, sharding | `src/features/telegram/model/reminder-run.ts` |
-| Morning session, weigh-in, streak, digest, quiet hours, pause | `src/features/telegram/model/reminder-schedule.ts` (`runScheduledNotices`) |
-| Timezone batch of day food, macros, sessions | `src/entities/telegram/model/reminder-evening-batch.ts` |
-| Copy | `src/entities/telegram/model/reminder-text.ts`, `reminder-midday.ts`, `reminder-recap.ts` |
-| Send gate (5) | `src/shared/lib/telegram/telegram-send-gate.ts` (`withTelegramSendSlot`) |
-| One retry on 429 or 5xx | `src/shared/lib/telegram/telegram-retry.ts` (`withTelegramRetry`) |
-| Bot API wrappers | `src/features/telegram/model/bot.ts` |
-| Five failures then off | `src/entities/telegram/model/reminder-fail-count.ts` |
+| Piece                                                         | File                                                                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Cron entry                                                    | `src/app/api/cron/reminders/route.ts`                                                     |
+| Evening and midday runs, claim/revert, sharding               | `src/features/telegram/model/reminder-run.ts`                                             |
+| Morning session, weigh-in, streak, digest, quiet hours, pause | `src/features/telegram/model/reminder-schedule.ts` (`runScheduledNotices`)                |
+| Timezone batch of day food, macros, sessions                  | `src/entities/telegram/model/reminder-evening-batch.ts`                                   |
+| Copy                                                          | `src/entities/telegram/model/reminder-text.ts`, `reminder-midday.ts`, `reminder-recap.ts` |
+| Send gate (5)                                                 | `src/shared/lib/telegram/telegram-send-gate.ts` (`withTelegramSendSlot`)                  |
+| One retry on 429 or 5xx                                       | `src/shared/lib/telegram/telegram-retry.ts` (`withTelegramRetry`)                         |
+| Bot API wrappers                                              | `src/features/telegram/model/bot.ts`                                                      |
+| Five failures then off                                        | `src/entities/telegram/model/reminder-fail-count.ts`                                      |
 
 `bot.ts` wraps each send as `withTelegramSendSlot(() => withTelegramRetry(() => ...))`. Keep that order. 429 waits `retry_after` seconds, capped at 30, then retries once. 5xx waits 1 second and retries once. Other errors are not retried.
 
