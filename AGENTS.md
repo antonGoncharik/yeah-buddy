@@ -24,7 +24,6 @@ Stack: Next.js 16, React 19, TypeScript (`strict`), Tailwind, Biome, Steiger. Po
 | `src/widgets`, `src/features`, `src/entities`, `src/shared` | FSD layers, top to bottom after the screens. |
 | `supabase/migrations` | Numbered SQL, applied in filename order. |
 | `.agents/skills/<name>/SKILL.md` | `fsd-layers`, `telegram-bot`, `telegram-reminders`, `supabase-migrations`, `verify`. |
-| `.cursor/rules/*.mdc` | File-scoped checks. They attach when those files are open. |
 
 Imports use `@/*` → `src/*`. A route file such as `src/app/(app)/today/page.tsx` renders a screen from `@/_pages/...`. It does not own the screen.
 
@@ -36,11 +35,11 @@ Before committing `.ts`, `.tsx`, or a config that Biome, Steiger, or `tsc` reads
 
 ## Rules
 
-1. Before editing Next.js APIs, read the matching page under `node_modules/next/dist/docs/`. This app is Next 16. `.cursor/rules/next-app.mdc` repeats that while `src/app` is open.
-2. Import only from a lower layer or from the same slice. Another slice on the same layer is reached through its `@x` public entry. Steiger is `npm run lint:fsd`. Follow `.agents/skills/fsd-layers/SKILL.md`. `.cursor/rules/fsd.mdc` attaches on `src/**/*.ts` and `src/**/*.tsx`.
+1. Before editing Next.js APIs, read the matching page under `node_modules/next/dist/docs/`. This app is Next 16.
+2. Import only from a lower layer or from the same slice. Another slice on the same layer is reached through its `@x` public entry. Steiger is `npm run lint:fsd`. Follow `.agents/skills/fsd-layers/SKILL.md`.
 3. Authenticated route handlers use `sessionRoute` from `@/shared/api/index.server`. A missing session is 401.
 4. Database access is `createSupabaseServerClient()` from `@/shared/lib/supabase/index.server` (service role). `src/shared/lib/supabase/index.ts` is empty on purpose. Do not add a browser Supabase client. Schema changes are a new file under `supabase/migrations/`. Follow `.agents/skills/supabase-migrations/SKILL.md`.
-5. The bot webhook is `POST /api/telegram/webhook`. Reminders are `GET` and `POST` `/api/cron/reminders`. Bot API sends go through `withTelegramSendSlot` (5 in flight) and `withTelegramRetry` (one retry on 429 or 5xx). Follow `.agents/skills/telegram-bot/SKILL.md` and `.agents/skills/telegram-reminders/SKILL.md`. `.cursor/rules/telegram.mdc` attaches on those trees.
+5. The bot webhook is `POST /api/telegram/webhook`. Reminders are `GET` and `POST` `/api/cron/reminders`. Bot API sends go through `withTelegramSendSlot` (5 in flight) and `withTelegramRetry` (one retry on 429 or 5xx). Follow `.agents/skills/telegram-bot/SKILL.md` and `.agents/skills/telegram-reminders/SKILL.md`.
 6. A behavior change gets a colocated `*.check.ts` with top-level asserts. `npm test` (`tsx scripts/run-checks.ts`) imports every `src/**/*.check.ts`.
 7. User-facing copy is Russian. `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `SESSION_SECRET`, `CRON_SECRET`, and the Gemini keys stay on the server and out of git.
 
