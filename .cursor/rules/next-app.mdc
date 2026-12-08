@@ -1,0 +1,13 @@
+---
+description: Read the installed Next.js 16 docs before editing App Router files
+globs: src/app/**/*.ts,src/app/**/*.tsx
+alwaysApply: false
+---
+
+# Next.js 16
+
+This repo is Next 16. Before writing a page, layout, route handler, or `next.config` API, open the matching guide in `node_modules/next/dist/docs/` and follow it. Training-data Next.js is wrong here.
+
+Keep `src/app` thin. Screens live in `src/_pages` and are imported from the page. Authenticated handlers use `sessionRoute` from `@/shared/api/index.server`.
+
+Leave the `nextjs-agent-rules` block in `AGENTS.md` in place. `next dev` rewrites it.

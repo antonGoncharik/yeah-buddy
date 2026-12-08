@@ -1,0 +1,15 @@
+---
+description: Telegram webhook auth, reminder cron, and the Bot API send gate
+globs: src/app/api/telegram/**/*.ts,src/app/api/cron/**/*.ts,src/features/telegram/**/*.ts,src/entities/telegram/**/*.ts,src/shared/lib/telegram/**/*.ts
+alwaysApply: false
+---
+
+# Telegram
+
+Webhook `POST /api/telegram/webhook`: reject a wrong `x-telegram-bot-api-secret-token` with 401. After that, answer 200 `{ ok: true }`, including handler errors. Dedup `update_id` before `createBot().handleUpdate`.
+
+Reminder cron: `Authorization: Bearer CRON_SECRET` via `isCronAuthorized`. An empty secret is 401. Do not run `runScheduledNotices` once per shard.
+
+Every Bot API send is `withTelegramSendSlot(() => withTelegramRetry(() => ...))`. Do not call `grammy` around that.
+
+Procedures: `.agents/skills/telegram-bot/SKILL.md` and `.agents/skills/telegram-reminders/SKILL.md`.
