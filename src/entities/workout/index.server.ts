@@ -46,6 +46,7 @@ export {
   listScheduleOverridesInRange,
   loadProjectedScheduleRange,
   postponeScheduledWorkout,
+  readTodayScheduleDay,
   resolveScheduledDayPlan,
   upsertScheduleOverride,
 } from "./model/schedule-store";

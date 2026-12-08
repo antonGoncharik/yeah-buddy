@@ -2,6 +2,7 @@ import { shiftIsoDate, weekStartMonday } from "@/shared/lib/calendar";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/index.server";
 
 import { getCurrentMacroState } from "./macros";
+import { parseSkipTemplateIds, parseTrainingWeekdays } from "./parse-formulas";
 import { getLastTemplateId } from "./rotation";
 import {
   buildDateRange,
@@ -248,4 +249,82 @@ export async function resolveScheduledDayPlan(
     isTraining: target.isTraining,
     templateId: target.templateId,
   };
+}
+
+/**
+ * Today's projected plan, read-only. Does not create workout settings:
+ * a missing row is an empty rhythm, not a default insert.
+ */
+export async function readTodayScheduleDay(
+  userId: string,
+  date: string,
+): Promise<ProjectedScheduleDay | null> {
+  const supabase = createSupabaseServerClient();
+  const [settings, templatesResult, overrides, sessions, phase] =
+    await Promise.all([
+      supabase
+        .from("workout_settings")
+        .select("training_weekdays, skip_template_ids, formulas")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("workout_templates")
+        .select("id, name, is_active")
+        .eq("user_id", userId)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true }),
+      listScheduleOverridesInRange(userId, date, date),
+      listSessionsStatusInRange(userId, date, date),
+      supabase
+        .from("workout_phases")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("status", "current")
+        .maybeSingle(),
+    ]);
+
+  if (settings.error) {
+    throw settings.error;
+  }
+  if (templatesResult.error) {
+    throw templatesResult.error;
+  }
+  if (phase.error) {
+    throw phase.error;
+  }
+
+  const settingsRow =
+    settings.data && typeof settings.data === "object"
+      ? (settings.data as Record<string, unknown>)
+      : null;
+  const templates = (templatesResult.data ?? []).flatMap((row) => {
+    if (typeof row.id !== "string" || typeof row.name !== "string") {
+      return [];
+    }
+    return [
+      {
+        id: row.id,
+        name: row.name,
+        active: Boolean(row.is_active),
+      },
+    ];
+  });
+  const phaseId =
+    phase.data && typeof phase.data.id === "string" ? phase.data.id : null;
+  const lastCompletedTemplateId = await getLastTemplateId(userId, phaseId);
+  const [day] = projectWorkoutSchedule({
+    dates: [date],
+    today: date,
+    trainingWeekdays: settingsRow ? parseTrainingWeekdays(settingsRow) : [],
+    overrides,
+    sessions,
+    activeTemplates: templates
+      .filter((item) => item.active)
+      .map((item) => ({ id: item.id, name: item.name })),
+    allTemplateNames: new Map(templates.map((item) => [item.id, item.name])),
+    skipTemplateIds: settingsRow ? parseSkipTemplateIds(settingsRow) : [],
+    lastCompletedTemplateId,
+  });
+
+  return day ?? null;
 }
