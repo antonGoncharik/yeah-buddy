@@ -3,6 +3,7 @@ import { ApiError } from "@/shared/api";
 import { outboxWithoutId, splitSessionCreateDependents } from "./outbox-flush";
 import {
   classifyOutboxFlushError,
+  earlierFlushDueAt,
   MAX_OUTBOX_RETRY_ATTEMPTS,
   outboxBackoffMs,
 } from "./outbox-flush-policy";
@@ -37,6 +38,16 @@ assert(
 assert(outboxBackoffMs(1) === 1_000, "backoff start");
 assert(outboxBackoffMs(5) === 16_000, "backoff grows");
 assert(outboxBackoffMs(20) === 30_000, "backoff cap");
+assert(earlierFlushDueAt(null, 1_000, 500) === 1_500, "arm when idle");
+assert(
+  earlierFlushDueAt(5_000, 1_000, 500) === 1_500,
+  "shorten a waiting flush",
+);
+assert(
+  earlierFlushDueAt(1_500, 1_000, 5_000) === null,
+  "keep the sooner flush",
+);
+assert(earlierFlushDueAt(2_000, 1_000, 1_000) === null, "equal due time stays");
 
 const poison: OutboxOp = {
   id: "op:bad",

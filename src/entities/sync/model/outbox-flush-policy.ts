@@ -33,6 +33,22 @@ export function outboxBackoffMs(attempt: number): number {
   return Math.min(OUTBOX_BACKOFF_MAX_MS, scaled);
 }
 
+/**
+ * A flush is already waiting. Return the due time to arm when `delayMs` is
+ * sooner, or null to keep the timer that fires first.
+ */
+export function earlierFlushDueAt(
+  pendingDueAt: number | null,
+  now: number,
+  delayMs: number,
+): number | null {
+  const dueAt = now + delayMs;
+  if (pendingDueAt != null && pendingDueAt <= dueAt) {
+    return null;
+  }
+  return dueAt;
+}
+
 export function readFlushErrorMeta(error: unknown): {
   status: number | null;
   message: string;

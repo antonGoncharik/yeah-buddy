@@ -40,6 +40,7 @@ export function ShellCache() {
 
     return () => {
       cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", warm);
     };
   }, []);
 

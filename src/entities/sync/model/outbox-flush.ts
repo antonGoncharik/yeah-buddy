@@ -41,6 +41,7 @@ import {
 } from "@/shared/api";
 import {
   classifyOutboxFlushError,
+  earlierFlushDueAt,
   MAX_OUTBOX_RETRY_ATTEMPTS,
   outboxBackoffMs,
   readFlushErrorMeta,
@@ -68,13 +69,20 @@ interface RetryState {
 
 const retryByOpId = new Map<string, RetryState>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let flushDueAt: number | null = null;
 
 function scheduleFlush(delayMs: number): void {
-  if (flushTimer != null) {
+  const dueAt = earlierFlushDueAt(flushDueAt, Date.now(), delayMs);
+  if (dueAt == null) {
     return;
   }
+  if (flushTimer != null) {
+    clearTimeout(flushTimer);
+  }
+  flushDueAt = dueAt;
   flushTimer = setTimeout(() => {
     flushTimer = null;
+    flushDueAt = null;
     void flushOutbox();
   }, delayMs);
 }
