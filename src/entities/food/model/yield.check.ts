@@ -1,7 +1,10 @@
 import {
   convertYieldGrams,
   formatYieldGrams,
+  isYieldSourceState,
   parseFoodYield,
+  parseGramsInput,
+  parseYieldPair,
   stepYieldGrams,
   switchGramsMode,
   toCookedGrams,
@@ -57,5 +60,11 @@ assertEqual(
   null,
   "incomplete pair",
 );
+
+assertEqual(isYieldSourceState("dry"), true, "dry is a yield source");
+assertEqual(isYieldSourceState("cooked"), false, "cooked is not a source");
+assertEqual(parseGramsInput("1,5"), 1.5, "a comma gram input");
+assertEqual(parseGramsInput("0"), null, "zero grams are empty");
+assertEqual(parseYieldPair(100, 0), null, "a zero cooked side drops");
 
 console.log("food yield ok");

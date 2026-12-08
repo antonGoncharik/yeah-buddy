@@ -8,6 +8,8 @@ import {
   sessionCloseKind,
   sessionCloseKindShort,
   setCopiedFromPlan,
+  setWasWritten,
+  workMeetsPlan,
 } from "./session-format";
 import type { WorkoutSet } from "./types/session";
 
@@ -183,6 +185,28 @@ assertEqual(
   ])?.set_number,
   2,
   "same weight tie goes to later set",
+);
+
+assertEqual(
+  workMeetsPlan(workSet({ set_type: "warmup" })),
+  null,
+  "a warmup is not scored",
+);
+assertEqual(
+  workMeetsPlan(workSet({ actual_weight: 70 })),
+  false,
+  "lighter than the plan misses",
+);
+assertEqual(workMeetsPlan(workSet()), true, "the plan is met");
+assertEqual(
+  workMeetsPlan(workSet({ actual_weight: null, actual_reps: null })),
+  null,
+  "nothing logged is not a miss",
+);
+assertEqual(
+  setWasWritten(workSet({ logged: true })),
+  true,
+  "a written set counts",
 );
 
 console.log("session format close kind ok");
