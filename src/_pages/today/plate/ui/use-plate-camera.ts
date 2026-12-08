@@ -22,6 +22,8 @@ export function usePlateCamera({
   const watchRef = useRef(0);
   const htmlFallbackRef = useRef(false);
   const shotRef = useRef(false);
+  const aliveRef = useRef(true);
+  const liveGen = useRef(0);
   const [liveCamera, setLiveCamera] = useState(false);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
 
@@ -30,8 +32,12 @@ export function usePlateCamera({
   }, [liveStream]);
 
   useEffect(() => {
+    aliveRef.current = true;
     return () => {
+      aliveRef.current = false;
+      liveGen.current += 1;
       stopMedia(liveStreamRef.current);
+      liveStreamRef.current = null;
     };
   }, []);
 
@@ -46,7 +52,7 @@ export function usePlateCamera({
       input.click();
     }
     const result = await pending;
-    if (watch !== watchRef.current) {
+    if (!aliveRef.current || watch !== watchRef.current) {
       return;
     }
     if (result instanceof File) {
@@ -65,18 +71,28 @@ export function usePlateCamera({
     haptic("tap");
     htmlFallbackRef.current = false;
     shotRef.current = false;
+    const gen = ++liveGen.current;
     try {
       const stream = await openLiveStream();
+      if (!aliveRef.current || gen !== liveGen.current) {
+        stopMedia(stream);
+        return;
+      }
+      stopMedia(liveStreamRef.current);
       liveStreamRef.current = stream;
       setLiveStream(stream);
       setLiveCamera(true);
     } catch {
+      if (!aliveRef.current || gen !== liveGen.current) {
+        return;
+      }
       htmlFallbackRef.current = true;
       void startCamera(true);
     }
   }
 
   function closeLiveCamera() {
+    liveGen.current += 1;
     stopMedia(liveStreamRef.current);
     liveStreamRef.current = null;
     setLiveStream(null);

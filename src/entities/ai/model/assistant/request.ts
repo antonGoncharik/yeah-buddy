@@ -16,6 +16,7 @@ export async function requestAssistantReply(
   handlers: {
     onOpen?: () => void;
     onDelta: (text: string) => void;
+    signal?: AbortSignal;
   },
 ): Promise<{
   answer: string;
@@ -30,6 +31,7 @@ export async function requestAssistantReply(
     },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: handlers.signal,
   });
 
   if (!response.ok) {
@@ -50,8 +52,11 @@ export async function requestAssistantReply(
   try {
     return await consumeAssistantStream(response.body, handlers.onDelta);
   } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw error;
+    }
     if (error instanceof Error && error.message.trim().length > 0) {
-      if (error.name === "AbortError" || error.name === "TimeoutError") {
+      if (error.name === "TimeoutError") {
         throw new Error(ASSISTANT_FAILED);
       }
       throw error;

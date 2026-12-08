@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ExerciseWithMax, SlotLoad } from "@/entities/workout";
 import {
   formatRepsRange,
@@ -27,6 +27,30 @@ export function loadHint(load: SlotLoad, exercise: ExerciseWithMax): string {
   return SLOT_LOAD_HINTS[load.type];
 }
 
+/** Commit only a finished draft. «8-1» is the start of «8-12», not 8 reps. */
+export function repsDraftToCommit(
+  raw: string,
+): { reps: number; reps_to: number | null } | null {
+  const parsed = parseRepsRange(raw);
+  if (!parsed) {
+    return null;
+  }
+  const normalized = raw.trim().replace(/\s+/g, "").replace(/[-—]/g, "–");
+  if (normalized !== formatRepsRange(parsed.reps, parsed.reps_to)) {
+    return null;
+  }
+  return parsed;
+}
+
+/** «12.» and «12,» are still being typed. */
+export function numericDraftSettled(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (trimmed === "" || trimmed === "-" || trimmed === "+") {
+    return false;
+  }
+  return !/[.,]$/.test(trimmed);
+}
+
 export function RepsField({
   reps,
   repsTo,
@@ -38,7 +62,11 @@ export function RepsField({
 }) {
   const external = formatRepsRange(reps, repsTo);
   const [text, setText] = useState(external);
+  const focusedRef = useRef(false);
   useEffect(() => {
+    if (focusedRef.current) {
+      return;
+    }
     setText(external);
   }, [external]);
 
@@ -53,10 +81,17 @@ export function RepsField({
         placeholder="6–8"
         className="h-11 min-w-0 text-base tabular-nums"
         onKeyDown={handleNumericEnter}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
+        onBlur={() => {
+          focusedRef.current = false;
+          setText(external);
+        }}
         onChange={(event) => {
           const next = event.target.value;
           setText(next);
-          const parsed = parseRepsRange(next);
+          const parsed = repsDraftToCommit(next);
           if (parsed) {
             onCommit(parsed.reps, parsed.reps_to);
           }
@@ -83,7 +118,11 @@ export function NumField({
 }) {
   const external = value == null ? "" : formatWeight(value);
   const [text, setText] = useState(external);
+  const focusedRef = useRef(false);
   useEffect(() => {
+    if (focusedRef.current) {
+      return;
+    }
     setText(external);
   }, [external]);
 
@@ -97,9 +136,19 @@ export function NumField({
         value={text}
         className="h-11 min-w-0 text-base tabular-nums"
         onKeyDown={handleNumericEnter}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
+        onBlur={() => {
+          focusedRef.current = false;
+          setText(external);
+        }}
         onChange={(event) => {
           const next = event.target.value;
           setText(next);
+          if (!numericDraftSettled(next)) {
+            return;
+          }
           const parsed = parseSigned(next, allowNegative);
           if (parsed == null) {
             return;

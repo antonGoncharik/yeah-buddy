@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ExerciseWithMax } from "@/entities/workout";
 import { BAR_KG_FIELD, formatExerciseTrackDraft } from "@/entities/workout";
 import { sanitizeDecimalDraft } from "@/shared/lib/form";
@@ -20,8 +20,12 @@ export function ExerciseTrackEmbeddedCard({
   const [weightText, setWeightText] = useState(() =>
     formatExerciseTrackDraft(exercise.track),
   );
+  const focusedRef = useRef(false);
 
   useEffect(() => {
+    if (focusedRef.current) {
+      return;
+    }
     setWeightText(formatExerciseTrackDraft(mutations.track));
   }, [mutations.track]);
 
@@ -48,10 +52,16 @@ export function ExerciseTrackEmbeddedCard({
         enterKeyHint="done"
         className={EXERCISE_LOAD_INPUT_CLASS}
         disabled={mutations.busy}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
         onChange={(event) =>
           setWeightText(sanitizeDecimalDraft(event.target.value))
         }
-        onBlur={() => void commit()}
+        onBlur={() => {
+          focusedRef.current = false;
+          void commit();
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             event.preventDefault();

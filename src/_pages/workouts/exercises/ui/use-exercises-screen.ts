@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ExerciseWithMax,
   MuscleId,
@@ -42,11 +42,17 @@ export function useExercisesScreen() {
   const { loading, begin, done } = useFirstLoad();
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const loadGen = useRef(0);
 
   const load = useCallback(async () => {
+    const gen = ++loadGen.current;
     begin();
     setError(null);
-    const showCached = () => done(true);
+    const showCached = () => {
+      if (gen === loadGen.current) {
+        done(true);
+      }
+    };
 
     const exercisesPath =
       muscleFilter != null
@@ -57,6 +63,9 @@ export function useExercisesScreen() {
       cachedGet(
         exercisesPath,
         (data) => {
+          if (gen !== loadGen.current) {
+            return true;
+          }
           setExercises(readExercises(data));
           return true;
         },
@@ -68,6 +77,9 @@ export function useExercisesScreen() {
       cachedGet(
         "/api/templates",
         (data) => {
+          if (gen !== loadGen.current) {
+            return true;
+          }
           setTemplates(readTemplates(data));
           return true;
         },
@@ -77,6 +89,10 @@ export function useExercisesScreen() {
         () => false,
       ),
     ]);
+
+    if (gen !== loadGen.current) {
+      return;
+    }
 
     if (!exercisesOk) {
       setError(LOAD_FAILED);

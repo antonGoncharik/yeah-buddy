@@ -56,6 +56,7 @@ export function useSessionScreen() {
   const [correcting, setCorrecting] = useState(false);
   const detailRef = useRef<SessionDetail | null>(null);
   detailRef.current = detail;
+  const loadGen = useRef(0);
 
   const sessionUrl = `/api/sessions/${params.id}`;
 
@@ -96,6 +97,7 @@ export function useSessionScreen() {
   }, []);
 
   const load = useCallback(async () => {
+    const gen = ++loadGen.current;
     begin();
     setError(null);
     clearFollowUp();
@@ -104,6 +106,9 @@ export function useSessionScreen() {
       await cachedGet(
         sessionUrl,
         (data) => {
+          if (gen !== loadGen.current) {
+            return true;
+          }
           const next = readSessionDetail(data);
           if (!next) {
             return false;
@@ -116,10 +121,20 @@ export function useSessionScreen() {
           }
           return true;
         },
-        () => done(true),
+        () => {
+          if (gen === loadGen.current) {
+            done(true);
+          }
+        },
       );
+      if (gen !== loadGen.current) {
+        return;
+      }
       done(true);
     } catch {
+      if (gen !== loadGen.current) {
+        return;
+      }
       setError(LOAD_FAILED);
       setDetail(null);
       done(false);

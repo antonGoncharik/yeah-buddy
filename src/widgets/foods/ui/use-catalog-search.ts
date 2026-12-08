@@ -35,25 +35,36 @@ export function useCatalogSearch(query: string): {
 
     const requestId = ++requestIdRef.current;
     const delay = ean ? 400 : 200;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           const found = ean
-            ? await loadBarcode(ean)
-            : { foods: await loadNameSearch(needle), missed: false };
-          if (requestId !== requestIdRef.current) {
+            ? await loadBarcode(ean, controller.signal)
+            : {
+                foods: await loadNameSearch(needle, controller.signal),
+                missed: false,
+              };
+          if (requestId !== requestIdRef.current || controller.signal.aborted) {
             return;
           }
           setFoods(found.foods);
           setMissedCode(found.missed);
-        } catch {
-          if (requestId !== requestIdRef.current) {
+        } catch (error) {
+          if (
+            requestId !== requestIdRef.current ||
+            controller.signal.aborted ||
+            isAbortError(error)
+          ) {
             return;
           }
           setFoods([]);
           setMissedCode(false);
         } finally {
-          if (requestId === requestIdRef.current) {
+          if (
+            requestId === requestIdRef.current &&
+            !controller.signal.aborted
+          ) {
             setLoadedNeedle(needle);
           }
         }
@@ -62,6 +73,7 @@ export function useCatalogSearch(query: string): {
 
     return () => {
       window.clearTimeout(timer);
+      controller.abort();
     };
   }, [ean, needle, searching]);
 
@@ -78,9 +90,13 @@ export function useCatalogSearch(query: string): {
   };
 }
 
-async function loadNameSearch(needle: string): Promise<CatalogFood[]> {
+async function loadNameSearch(
+  needle: string,
+  signal: AbortSignal,
+): Promise<CatalogFood[]> {
   const response = await fetch(
     `/api/catalog-foods?q=${encodeURIComponent(needle)}`,
+    { signal },
   );
   if (!response.ok) {
     throw new Error("load failed");
@@ -90,8 +106,9 @@ async function loadNameSearch(needle: string): Promise<CatalogFood[]> {
 
 async function loadBarcode(
   ean: string,
+  signal: AbortSignal,
 ): Promise<{ foods: CatalogFood[]; missed: boolean }> {
-  const response = await fetch(`/api/catalog-foods/barcode/${ean}`);
+  const response = await fetch(`/api/catalog-foods/barcode/${ean}`, { signal });
   if (response.status === 404) {
     return { foods: [], missed: true };
   }
@@ -100,4 +117,8 @@ async function loadBarcode(
   }
   const food = parseCatalogFoodPayload(await response.json());
   return { foods: food ? [food] : [], missed: !food };
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
 }

@@ -33,9 +33,11 @@ export function useCursorHistory<T>(
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const loadGen = useRef(0);
 
   const load = useCallback(
     async (before?: string) => {
+      const gen = ++loadGen.current;
       const appending = Boolean(before);
       if (appending) {
         setLoadingMore(true);
@@ -51,26 +53,40 @@ export function useCursorHistory<T>(
         const url = `${path}${query}`;
         if (appending) {
           const data = await fetchJson(url);
+          if (gen !== loadGen.current) {
+            return;
+          }
           const page = readCursorPage(data, parseRef.current);
           setItems((current) => [...current, ...page.items]);
           setNextBefore(page.next_before);
         } else {
           await cachedGet(url, (data) => {
+            if (gen !== loadGen.current) {
+              return true;
+            }
             const page = readCursorPage(data, parseRef.current);
             setItems(page.items);
             setNextBefore(page.next_before);
             return true;
           });
+          if (gen !== loadGen.current) {
+            return;
+          }
         }
       } catch {
+        if (gen !== loadGen.current) {
+          return;
+        }
         setError(LOAD_FAILED);
         if (!appending) {
           setItems([]);
           setNextBefore(null);
         }
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (gen === loadGen.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [path],

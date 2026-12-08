@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useRef } from "react";
 import type { ExerciseProgress, StrengthProgress } from "@/entities/workout";
 import { isNewPeak } from "@/entities/workout";
 
@@ -20,6 +21,12 @@ export function ProgressExerciseList({
   hiddenCount: number;
   onShowRest: () => void;
 }) {
+  const onToggleOpenRef = useRef(onToggleOpen);
+  onToggleOpenRef.current = onToggleOpen;
+  const onToggle = useCallback((exerciseId: string) => {
+    onToggleOpenRef.current(exerciseId);
+  }, []);
+
   if (shown.length === 0 && hiddenCount === 0) {
     return null;
   }
@@ -37,7 +44,7 @@ export function ProgressExerciseList({
                 item={item}
                 record={lifetime ? isNewPeak(lifetime, item) : false}
                 open={openId === item.exercise_id}
-                onToggle={() => onToggleOpen(item.exercise_id)}
+                onToggle={onToggle}
               />
             </li>
           );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ASSISTANT_HISTORY_TURNS,
   type AssistantActionCard,
@@ -31,7 +31,14 @@ export function AssistantScreen() {
   >({});
   const [hiddenActions, setHiddenActions] = useState<Record<string, true>>({});
   const endRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const busyRef = useRef(false);
+  const confirmingRef = useRef(new Set<string>());
   const writing = turns.some((turn) => turn.pending && turn.text.length > 0);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
   function followReply() {
     requestAnimationFrame(() => {
@@ -41,9 +48,13 @@ export function AssistantScreen() {
 
   async function ask(text: string, clearDraft: () => void): Promise<boolean> {
     const trimmed = text.trim();
-    if (busy || trimmed.length < 2) {
+    if (busyRef.current || trimmed.length < 2) {
       return false;
     }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     const history = turns
@@ -68,6 +79,7 @@ export function AssistantScreen() {
       const result = await requestAssistantReply(
         { message: trimmed, history },
         {
+          signal: controller.signal,
           onOpen() {
             opened = true;
             userTurn = turnId();
@@ -107,14 +119,25 @@ export function AssistantScreen() {
       clearDraft();
       sent = true;
     } catch (caught) {
+      if (
+        controller.signal.aborted ||
+        (caught instanceof Error && caught.name === "AbortError")
+      ) {
+        dropOpen();
+        return false;
+      }
       dropOpen();
       if (caught instanceof ApiError && typeof caught.message === "string") {
         setError(caught.message);
       } else {
         setError(caught instanceof Error ? caught.message : LOAD_FAILED);
       }
+    } finally {
+      if (abortRef.current === controller) {
+        busyRef.current = false;
+        setBusy(false);
+      }
     }
-    setBusy(false);
     return sent;
   }
 
@@ -129,12 +152,14 @@ export function AssistantScreen() {
   async function confirmCard(turnId: string, action: AssistantActionCard) {
     const key = `${turnId}:${action.id}`;
     if (
+      confirmingRef.current.has(key) ||
       actionState[key]?.status === "pending" ||
       actionState[key]?.status === "done" ||
       hiddenActions[key]
     ) {
       return;
     }
+    confirmingRef.current.add(key);
     setActionState((current) => ({
       ...current,
       [key]: { status: "pending" },
@@ -146,6 +171,7 @@ export function AssistantScreen() {
         [key]: { status: "done", message: result.message },
       }));
     } catch (caught) {
+      confirmingRef.current.delete(key);
       const message =
         caught instanceof ApiError || caught instanceof Error
           ? caught.message

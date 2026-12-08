@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { trackClientEvent } from "@/entities/growth/analytics";
 import type {
@@ -23,8 +23,10 @@ export function useMuscleScreen() {
   const [selectedId, setSelectedId] = useState<MuscleId | null>(null);
   const { loading, begin, done } = useFirstLoad();
   const [error, setError] = useState<string | null>(null);
+  const loadGen = useRef(0);
 
   const load = useCallback(async () => {
+    const gen = ++loadGen.current;
     begin();
     setError(null);
     const path =
@@ -36,6 +38,9 @@ export function useMuscleScreen() {
       await cachedGet(
         path,
         (data) => {
+          if (gen !== loadGen.current) {
+            return true;
+          }
           const next = parseMuscleSnapshot(data);
           if (!next) {
             return false;
@@ -49,10 +54,20 @@ export function useMuscleScreen() {
           });
           return true;
         },
-        () => done(true),
+        () => {
+          if (gen === loadGen.current) {
+            done(true);
+          }
+        },
       );
+      if (gen !== loadGen.current) {
+        return;
+      }
       done(true);
     } catch {
+      if (gen !== loadGen.current) {
+        return;
+      }
       setError(LOAD_FAILED);
       setSnapshot(null);
       done(false);

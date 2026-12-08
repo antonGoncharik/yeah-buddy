@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 import {
   formatBodyWeight,
   formatIsoDate,
@@ -19,7 +20,7 @@ import { DayTypeMark } from "@/shared/ui/day-type-mark";
 import { MarkBadge } from "@/shared/ui/mark-badge";
 import { MeterBar } from "@/shared/ui/meter-bar";
 
-export function NutritionHistoryDayRow({
+export const NutritionHistoryDayRow = memo(function NutritionHistoryDayRow({
   item,
   fromSettings,
 }: {
@@ -102,7 +103,7 @@ export function NutritionHistoryDayRow({
       />
     </Link>
   );
-}
+});
 
 function MiniBar({
   fact,

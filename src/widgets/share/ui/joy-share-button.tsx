@@ -58,9 +58,15 @@ export function JoyShareButton({
       });
   }, []);
 
+  const kgFocusedRef = useRef(false);
+  const liftKg = lift?.kg;
+
   useEffect(() => {
-    setKgDraft(lift == null ? "" : formatWeight(lift.kg));
-  }, [lift]);
+    if (kgFocusedRef.current) {
+      return;
+    }
+    setKgDraft(liftKg == null ? "" : formatWeight(liftKg));
+  }, [liftKg]);
 
   if (!inTelegram) {
     return null;
@@ -162,6 +168,12 @@ export function JoyShareButton({
             inputMode="decimal"
             aria-label="кг"
             value={kgDraft}
+            onFocus={() => {
+              kgFocusedRef.current = true;
+            }}
+            onBlur={() => {
+              kgFocusedRef.current = false;
+            }}
             onChange={(event) => setKgDraft(event.target.value)}
             className="h-9 w-[4.5rem] px-2 text-right text-base font-semibold tabular-nums md:text-base"
           />

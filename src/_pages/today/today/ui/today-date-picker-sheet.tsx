@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Dumbbell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   canShiftYearMonthForward,
   clampYearMonth,
@@ -51,13 +51,18 @@ export function TodayDatePickerSheet({
 
   const firstCell = cells[0]?.date;
   const lastCell = cells.at(-1)?.date;
+  const scheduleRequestRef = useRef(0);
 
   useEffect(() => {
     if (!gymEnabled || !firstCell || !lastCell) {
       return;
     }
+    const requestId = ++scheduleRequestRef.current;
     const url = `/api/workout-schedule?start=${encodeURIComponent(firstCell)}&end=${encodeURIComponent(lastCell)}`;
     void cachedGet(url, (payload) => {
+      if (requestId !== scheduleRequestRef.current) {
+        return true;
+      }
       const days = readScheduleDays(payload);
       const map: Record<string, ProjectedScheduleDay> = {};
       for (const item of days) {

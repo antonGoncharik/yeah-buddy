@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ExerciseWithMax } from "@/entities/workout";
 import {
   formatExerciseTrackDraft,
@@ -22,8 +22,12 @@ export function SlotPlanTrackWorkingField({
   const [text, setText] = useState(formatExerciseTrackDraft(exercise.track));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const focusedRef = useRef(false);
 
   useEffect(() => {
+    if (focusedRef.current) {
+      return;
+    }
     setText(formatExerciseTrackDraft(exercise.track));
   }, [exercise.track]);
 
@@ -60,8 +64,14 @@ export function SlotPlanTrackWorkingField({
         disabled={busy}
         value={text}
         className={EXERCISE_LOAD_INPUT_CLASS}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
         onChange={(event) => setText(sanitizeDecimalDraft(event.target.value))}
-        onBlur={() => void commit()}
+        onBlur={() => {
+          focusedRef.current = false;
+          void commit();
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             event.preventDefault();

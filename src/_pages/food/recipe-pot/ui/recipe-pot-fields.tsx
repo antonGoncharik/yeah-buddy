@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { parseFoodList } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { cachedGet } from "@/shared/api";
@@ -67,28 +67,43 @@ export const RecipePotLine = memo(function RecipePotLine({
 export function RecipePotSearch({ onAdd }: { onAdd: (food: Food) => void }) {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Food[]>([]);
+  const [loadedQuery, setLoadedQuery] = useState("");
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
+      requestIdRef.current += 1;
       setHits([]);
+      setLoadedQuery("");
       return;
     }
+    const requestId = ++requestIdRef.current;
     const handle = window.setTimeout(() => {
       void cachedGet(
         `/api/foods?filter=all&q=${encodeURIComponent(trimmed)}`,
         (data) => {
+          if (requestId !== requestIdRef.current) {
+            return true;
+          }
           setHits(parseFoodList(data).slice(0, 8));
+          setLoadedQuery(trimmed);
           return true;
         },
       ).catch(() => {
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
         setHits([]);
+        setLoadedQuery(trimmed);
       });
     }, 300);
     return () => {
       window.clearTimeout(handle);
     };
   }, [query]);
+
+  const visibleHits = loadedQuery === query.trim() ? hits : [];
 
   return (
     <>
@@ -111,17 +126,19 @@ export function RecipePotSearch({ onAdd }: { onAdd: (food: Food) => void }) {
             className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
             aria-label="Очистить поиск"
             onClick={() => {
+              requestIdRef.current += 1;
               setQuery("");
               setHits([]);
+              setLoadedQuery("");
             }}
           >
             <X className="size-5" />
           </Button>
         ) : null}
       </div>
-      {hits.length > 0 ? (
+      {visibleHits.length > 0 ? (
         <div className="flex flex-col gap-2">
-          {hits.map((food) => (
+          {visibleHits.map((food) => (
             <Button
               key={food.id}
               type="button"
@@ -129,8 +146,10 @@ export function RecipePotSearch({ onAdd }: { onAdd: (food: Food) => void }) {
               className="h-12 justify-start text-base"
               onClick={() => {
                 onAdd(food);
+                requestIdRef.current += 1;
                 setQuery("");
                 setHits([]);
+                setLoadedQuery("");
               }}
             >
               {food.name}

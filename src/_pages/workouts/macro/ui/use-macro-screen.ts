@@ -32,10 +32,15 @@ export function useMacroScreen() {
   const [advanceStep, setAdvanceStep] = useState<MacroAdvanceStep | null>(null);
   const [justClosed, setJustClosed] = useState(false);
 
-  const applyState = useCallback((next: CurrentMacroState) => {
-    setState(next);
-    setDrafts({});
-  }, []);
+  const applyState = useCallback(
+    (next: CurrentMacroState, resetDrafts = false) => {
+      setState(next);
+      if (resetDrafts) {
+        setDrafts({});
+      }
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     begin();
@@ -148,7 +153,7 @@ export function useMacroScreen() {
       writeJson(SETTINGS_URL, next);
       haptic("success");
       setJustClosed(closingMacro);
-      applyState(next);
+      applyState(next, true);
       setPreview(null);
     } catch (caught) {
       haptic("error");

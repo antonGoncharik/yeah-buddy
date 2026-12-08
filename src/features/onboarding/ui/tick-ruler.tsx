@@ -47,6 +47,7 @@ export function TickRuler({
   const placedRef = useRef(false);
   const gestureStartRef = useRef<number | null>(null);
   const scrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressTimerRef = useRef<number | null>(null);
   const lastEmittedRef = useRef(value);
   const suppressRef = useRef(false);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -77,7 +78,11 @@ export function TickRuler({
       }
       suppressRef.current = true;
       el.scrollTo({ left: (next - min) * ITEM_WIDTH_PX, behavior });
-      window.setTimeout(() => {
+      if (suppressTimerRef.current != null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+      suppressTimerRef.current = window.setTimeout(() => {
+        suppressTimerRef.current = null;
         suppressRef.current = false;
       }, 50);
     },
@@ -184,6 +189,9 @@ export function TickRuler({
     return () => {
       if (scrollEndTimerRef.current != null) {
         clearTimeout(scrollEndTimerRef.current);
+      }
+      if (suppressTimerRef.current != null) {
+        window.clearTimeout(suppressTimerRef.current);
       }
     };
   }, []);

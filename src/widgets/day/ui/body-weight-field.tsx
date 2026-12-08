@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatBodyWeight, parseBodyWeight } from "@/entities/day";
 import { parseDecimal } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
@@ -37,8 +37,12 @@ export function BodyWeightField({
     value == null ? "" : format(value),
   );
   const [invalid, setInvalid] = useState(false);
+  const focusedRef = useRef(false);
 
   useEffect(() => {
+    if (focusedRef.current) {
+      return;
+    }
     setDraft(value == null ? "" : format(value));
     setInvalid(false);
   }, [format, value]);
@@ -117,11 +121,17 @@ export function BodyWeightField({
           disabled={disabled}
           value={draft}
           placeholder={placeholder != null ? format(placeholder) : "—"}
+          onFocus={() => {
+            focusedRef.current = true;
+          }}
           onChange={(event) => {
             setDraft(sanitizeDecimalDraft(event.target.value));
             setInvalid(false);
           }}
-          onBlur={() => void commit()}
+          onBlur={() => {
+            focusedRef.current = false;
+            void commit();
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.currentTarget.blur();

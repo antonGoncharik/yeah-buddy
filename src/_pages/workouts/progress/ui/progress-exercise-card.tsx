@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { ExerciseProgress, WorkoutKind } from "@/entities/workout";
 import {
   formatSeconds,
@@ -26,7 +26,7 @@ import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { ProgressChart } from "./progress-chart";
 import { ProgressSparkline } from "./progress-sparkline";
 
-export function ProgressExerciseCard({
+export const ProgressExerciseCard = memo(function ProgressExerciseCard({
   item,
   open,
   onToggle,
@@ -34,7 +34,7 @@ export function ProgressExerciseCard({
 }: {
   item: ExerciseProgress;
   open: boolean;
-  onToggle: () => void;
+  onToggle: (exerciseId: string) => void;
   record?: boolean;
 }) {
   const kinds = progressKinds(item.points);
@@ -76,7 +76,7 @@ export function ProgressExerciseCard({
         className="flex w-full items-start gap-3 text-left"
         onClick={() => {
           haptic("tick");
-          onToggle();
+          onToggle(item.exercise_id);
         }}
         aria-expanded={open}
       >
@@ -127,7 +127,7 @@ export function ProgressExerciseCard({
       </SmoothCollapse>
     </article>
   );
-}
+});
 
 const RELATIVE_GAP = 2;
 
