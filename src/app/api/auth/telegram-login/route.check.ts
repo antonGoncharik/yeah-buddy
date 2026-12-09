@@ -1,4 +1,9 @@
-import { CHECK_FIELDS, LOAD_FAILED } from "@/shared/lib/core";
+import { getServerEnv } from "@/shared/config/index.server";
+import {
+  BROWSER_SIGN_IN_FAILED,
+  CHECK_FIELDS,
+  LOAD_FAILED,
+} from "@/shared/lib/core";
 
 import { POST } from "./route";
 
@@ -7,6 +12,15 @@ function assertEqual(actual: unknown, expected: unknown, label: string) {
   const right = JSON.stringify(expected);
   if (left !== right) {
     throw new Error(`${label}: got ${left}, expected ${right}`);
+  }
+}
+
+function loginEnvConfigured(): boolean {
+  try {
+    getServerEnv();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -38,6 +52,15 @@ export default (async () => {
       }),
     ),
   );
-  assertEqual(shaped.status, 500, "login without server env");
-  assertEqual(await shaped.json(), { error: LOAD_FAILED }, "login env copy");
+  if (loginEnvConfigured()) {
+    assertEqual(shaped.status, 401, "shaped login rejected");
+    assertEqual(
+      await shaped.json(),
+      { error: BROWSER_SIGN_IN_FAILED },
+      "shaped login copy",
+    );
+  } else {
+    assertEqual(shaped.status, 500, "login without server env");
+    assertEqual(await shaped.json(), { error: LOAD_FAILED }, "login env copy");
+  }
 })();
