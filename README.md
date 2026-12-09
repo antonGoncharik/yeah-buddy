@@ -60,6 +60,6 @@ npm install
 npm run dev
 ```
 
-Required keys are the Supabase URL and service role, the bot token, and a session secret. Optional keys (Gemini, Sentry, cron, inbox) are listed in `.env.example`. Apply `supabase/migrations/` in order. How auth, offline sync, and reminders fit together is in `docs/architecture.md`.
+Required keys are the Supabase URL and service role, the bot token, and a session secret. Optional keys (Gemini, Sentry, cron, inbox) are listed in `.env.example`. Apply `supabase/migrations/` in order.
 
 `npm run dev` · `build` · `verify` (lint, tests, types) · `test` · `e2e`.

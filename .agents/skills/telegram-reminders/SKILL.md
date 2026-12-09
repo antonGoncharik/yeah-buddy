@@ -11,7 +11,7 @@ notices, reminder copy, sharding, CRON_SECRET, or Bot API sends.
 
 ## When to use
 
-Any edit to who gets a bot nudge, when it sends, or how the send is retried. Read `docs/architecture.md` (Reminders) first. The webhook and commands are `.agents/skills/telegram-bot/SKILL.md`.
+Any edit to who gets a bot nudge, when it sends, or how the send is retried. The webhook and commands are `.agents/skills/telegram-bot/SKILL.md`.
 
 ## Path
 

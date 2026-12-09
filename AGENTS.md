@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Yeah Buddy
 
-Telegram Mini App: a food diary and a gym log in one Next.js App Router app (UI, HTTP API, and bot). Read `docs/architecture.md` before changing auth, the offline shell, or reminders. Product behavior is in `README.md`.
+Telegram Mini App: a food diary and a gym log in one Next.js App Router app (UI, HTTP API, and bot). Product behavior is in `README.md`.
 
 Stack: Next.js 16, React 19, TypeScript (`strict`), Tailwind, Biome, Steiger. Postgres is Supabase, reached only with the service role. Tests are colocated `src/**/*.check.ts` files, not a Jest or Vitest suite.
 
