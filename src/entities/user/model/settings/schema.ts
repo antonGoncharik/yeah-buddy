@@ -44,6 +44,8 @@ export const settingsInputSchema = z.union([
   z.object({ pr_push_enabled: z.boolean() }),
   z.object({ weigh_in_enabled: z.boolean() }),
   z.object({ streak_reminder_enabled: z.boolean() }),
+  z.object({ morning_session_enabled: z.boolean() }),
+  z.object({ gym_nudge_enabled: z.boolean() }),
   z.object({
     pause_days: z.union([z.literal(3), z.literal(7), z.literal(14), z.null()]),
   }),

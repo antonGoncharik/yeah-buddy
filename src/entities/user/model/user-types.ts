@@ -50,6 +50,10 @@ export interface UserSettings {
   pr_push_enabled: boolean;
   weigh_in_enabled: boolean;
   streak_reminder_enabled: boolean;
+  /** 08:00 notice when today has a planned session. */
+  morning_session_enabled: boolean;
+  /** 18:00 nudge after a short gym gap. */
+  gym_nudge_enabled: boolean;
   quiet_from: number | null;
   quiet_to: number | null;
   review_cooldown_until: string | null;

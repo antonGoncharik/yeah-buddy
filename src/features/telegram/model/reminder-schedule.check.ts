@@ -8,8 +8,17 @@ import {
   morningPlanSessionName,
   morningSessionText,
   noticeHourDue,
+  noticeToggleOn,
   WEIGH_IN_AFTER_DAYS,
 } from "./reminder-schedule";
+
+assert.equal(noticeToggleOn(false), false, "a saved off notice stays off");
+assert.equal(noticeToggleOn(true), true, "a saved on notice stays on");
+assert.equal(
+  noticeToggleOn(undefined),
+  true,
+  "a row saved before the column still sends",
+);
 
 assert.equal(WEIGH_IN_AFTER_DAYS, 7, "weigh-in waits seven full days");
 assert.equal(GYM_NUDGE_AFTER_DAYS, 6, "gym nudge waits six days");

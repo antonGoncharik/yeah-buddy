@@ -73,6 +73,54 @@ const settings = mapSettings(row);
 assertEqual(settings.sex, "male", "map sex");
 assertEqual(settings.goal, "keep", "map goal");
 assertEqual(settings.training_age, "year", "map training_age");
+assertEqual(
+  settings.morning_session_enabled,
+  true,
+  "a morning plan saved before the column stays on",
+);
+assertEqual(
+  settings.gym_nudge_enabled,
+  true,
+  "a gym nudge saved before the column stays on",
+);
+const noticesOff = mapSettings({
+  ...row,
+  weekly_digest_enabled: false,
+  monthly_report_enabled: false,
+  pr_push_enabled: false,
+  weigh_in_enabled: false,
+  streak_reminder_enabled: false,
+  morning_session_enabled: false,
+  gym_nudge_enabled: false,
+});
+assertEqual(
+  noticesOff.weekly_digest_enabled,
+  false,
+  "monday digest can be off",
+);
+assertEqual(
+  noticesOff.monthly_report_enabled,
+  false,
+  "monthly report can be off",
+);
+assertEqual(
+  noticesOff.pr_push_enabled,
+  false,
+  "post-workout record can be off",
+);
+assertEqual(noticesOff.weigh_in_enabled, false, "weigh-in can be off");
+assertEqual(
+  noticesOff.streak_reminder_enabled,
+  false,
+  "food streak can be off",
+);
+assertEqual(
+  noticesOff.morning_session_enabled,
+  false,
+  "morning plan can be off",
+);
+assertEqual(noticesOff.gym_nudge_enabled, false, "gym nudge can be off");
+assertEqual(noticesOff.reminders_enabled, true, "evening notice stays on");
 
 const form = toFormState(settings);
 assertEqual(form.sex, "male", "form sex");

@@ -25,6 +25,8 @@ export function SettingsRemindersSection({
   onPrPush,
   onWeighIn,
   onStreak,
+  onMorningSession,
+  onGymNudge,
   onQuietHours,
 }: {
   form: SettingsFormState;
@@ -39,6 +41,8 @@ export function SettingsRemindersSection({
   onPrPush: (enabled: boolean) => void;
   onWeighIn: (enabled: boolean) => void;
   onStreak: (enabled: boolean) => void;
+  onMorningSession: (enabled: boolean) => void;
+  onGymNudge: (enabled: boolean) => void;
   onQuietHours: (from: number | null, to: number | null) => void;
 }) {
   const zoneLabel = now
@@ -112,6 +116,18 @@ export function SettingsRemindersSection({
         hint="20:00, если неделю записывал и сегодня пусто. Не придёт, если вечернее стоит на 20:00 или раньше"
         on={form.streak_reminder_enabled}
         onChange={onStreak}
+      />
+      <NoticeSwitch
+        label="Утренний план"
+        hint="8:00, если на сегодня есть тренировка"
+        on={form.morning_session_enabled}
+        onChange={onMorningSession}
+      />
+      <NoticeSwitch
+        label="Перерыв в зале"
+        hint="18:00, если 6–8 дней без тренировки"
+        on={form.gym_nudge_enabled}
+        onChange={onGymNudge}
       />
       <details className="group border-t border-border/70 pt-3">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">

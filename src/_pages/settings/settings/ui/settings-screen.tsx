@@ -260,6 +260,12 @@ export function SettingsScreen() {
                 onStreak={(enabled) =>
                   void setNoticeFlag("streak_reminder_enabled", enabled)
                 }
+                onMorningSession={(enabled) =>
+                  void setNoticeFlag("morning_session_enabled", enabled)
+                }
+                onGymNudge={(enabled) =>
+                  void setNoticeFlag("gym_nudge_enabled", enabled)
+                }
                 onQuietHours={(from, to) => void setQuietHours(from, to)}
               />
             ) : null}

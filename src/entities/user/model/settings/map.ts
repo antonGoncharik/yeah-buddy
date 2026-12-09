@@ -56,6 +56,8 @@ export function mapSettings(row: Record<string, unknown>): UserSettings {
     pr_push_enabled: row.pr_push_enabled !== false,
     weigh_in_enabled: row.weigh_in_enabled !== false,
     streak_reminder_enabled: row.streak_reminder_enabled !== false,
+    morning_session_enabled: row.morning_session_enabled !== false,
+    gym_nudge_enabled: row.gym_nudge_enabled !== false,
     quiet_from: parseQuietHour(row.quiet_from),
     quiet_to: parseQuietHour(row.quiet_to),
     review_cooldown_until:

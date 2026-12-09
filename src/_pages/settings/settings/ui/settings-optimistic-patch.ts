@@ -13,7 +13,9 @@ type PatchableKey =
   | "monthly_report_enabled"
   | "pr_push_enabled"
   | "weigh_in_enabled"
-  | "streak_reminder_enabled";
+  | "streak_reminder_enabled"
+  | "morning_session_enabled"
+  | "gym_nudge_enabled";
 
 export async function patchSettingsField<K extends PatchableKey>(input: {
   form: SettingsFormState;

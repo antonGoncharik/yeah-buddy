@@ -52,6 +52,14 @@ const GYM_NUDGE_MAX_DAYS = 8;
 const NOTICE_CATCHUP_HOURS = 3;
 
 /**
+ * A stored false stays off. A missing value stays on, so a row saved before
+ * the column existed still receives the notice it was already getting.
+ */
+export function noticeToggleOn(flag: unknown): boolean {
+  return flag !== false;
+}
+
+/**
  * True during the due hour and a short catch-up after it, so a late cron tick
  * or a quiet-hours overlap does not drop the notice for the whole day.
  */
@@ -98,7 +106,7 @@ export async function runScheduledNotices(
     const page = await supabase
       .from("user_settings")
       .select(
-        "user_id, timezone, onboarding_completed_at, quiet_from, quiet_to, weekly_digest_enabled, monthly_report_enabled, weigh_in_enabled, streak_reminder_enabled, reminders_enabled, pause_from, pause_until, users!inner(telegram_id, is_active)",
+        "user_id, timezone, onboarding_completed_at, quiet_from, quiet_to, weekly_digest_enabled, monthly_report_enabled, weigh_in_enabled, streak_reminder_enabled, morning_session_enabled, gym_nudge_enabled, reminders_enabled, pause_from, pause_until, users!inner(telegram_id, is_active)",
       )
       .eq("reminders_enabled", true)
       .not("onboarding_completed_at", "is", null)
@@ -135,6 +143,8 @@ async function deliverScheduledNotice(
     monthly_report_enabled: unknown;
     weigh_in_enabled: unknown;
     streak_reminder_enabled: unknown;
+    morning_session_enabled: unknown;
+    gym_nudge_enabled: unknown;
     pause_from: unknown;
     pause_until: unknown;
     users: unknown;
@@ -172,7 +182,7 @@ async function deliverScheduledNotice(
       : null;
 
   if (
-    row.weekly_digest_enabled !== false &&
+    noticeToggleOn(row.weekly_digest_enabled) &&
     isoWeekdaySun0(clock.date) === 1 &&
     noticeHourDue(clock.hour, 9)
   ) {
@@ -187,7 +197,7 @@ async function deliverScheduledNotice(
   }
 
   if (
-    row.monthly_report_enabled !== false &&
+    noticeToggleOn(row.monthly_report_enabled) &&
     clock.date.endsWith("-01") &&
     noticeHourDue(clock.hour, 9)
   ) {
@@ -220,7 +230,7 @@ async function deliverScheduledNotice(
     );
   }
 
-  if (row.weigh_in_enabled !== false && noticeHourDue(clock.hour, 8)) {
+  if (noticeToggleOn(row.weigh_in_enabled) && noticeHourDue(clock.hour, 8)) {
     const missing = await daysSinceWeight(userId, clock.date);
     if (missing != null && missing >= WEIGH_IN_AFTER_DAYS) {
       const ago = `${missing} ${pluralDays(missing)}`;
@@ -236,7 +246,10 @@ async function deliverScheduledNotice(
     }
   }
 
-  if (noticeHourDue(clock.hour, MORNING_SESSION_HOUR)) {
+  if (
+    noticeToggleOn(row.morning_session_enabled) &&
+    noticeHourDue(clock.hour, MORNING_SESSION_HOUR)
+  ) {
     const name = morningPlanSessionName(
       await readTodayScheduleDay(userId, clock.date),
     );
@@ -252,7 +265,7 @@ async function deliverScheduledNotice(
     }
   }
 
-  if (noticeHourDue(clock.hour, 18)) {
+  if (noticeToggleOn(row.gym_nudge_enabled) && noticeHourDue(clock.hour, 18)) {
     const gap = await daysSinceGym(userId, clock.date);
     if (
       gap != null &&
@@ -276,7 +289,7 @@ async function deliverScheduledNotice(
 
   const age = onboardingAgeDays(onboarded, clock.date, timezone);
   if (
-    row.streak_reminder_enabled !== false &&
+    noticeToggleOn(row.streak_reminder_enabled) &&
     noticeHourDue(clock.hour, 20) &&
     age != null &&
     age >= 14

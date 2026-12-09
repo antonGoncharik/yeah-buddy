@@ -38,6 +38,8 @@ export interface SettingsFormState {
   pr_push_enabled: boolean;
   weigh_in_enabled: boolean;
   streak_reminder_enabled: boolean;
+  morning_session_enabled: boolean;
+  gym_nudge_enabled: boolean;
   quiet_from: number | null;
   quiet_to: number | null;
 }
@@ -58,6 +60,8 @@ export type MacroFieldKey = Exclude<
   | "pr_push_enabled"
   | "weigh_in_enabled"
   | "streak_reminder_enabled"
+  | "morning_session_enabled"
+  | "gym_nudge_enabled"
   | "quiet_from"
   | "quiet_to"
 >;
@@ -89,6 +93,8 @@ export function toFormState(
     pr_push_enabled: settings.pr_push_enabled,
     weigh_in_enabled: settings.weigh_in_enabled,
     streak_reminder_enabled: settings.streak_reminder_enabled,
+    morning_session_enabled: settings.morning_session_enabled,
+    gym_nudge_enabled: settings.gym_nudge_enabled,
     quiet_from: settings.quiet_from,
     quiet_to: settings.quiet_to,
   };
