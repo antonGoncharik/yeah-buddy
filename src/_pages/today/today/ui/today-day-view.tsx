@@ -285,14 +285,8 @@ export function TodayDayView({
       dayHasItems={dayHasItems}
       viewOnly={viewOnly}
       date={date}
-      shownDay={shownDay}
-      fact={fact}
-      quickLogMeals={quickLogMeals}
       quickLogMealId={quickLogMealId}
-      proteinLogMealId={proteinLogMealId}
-      remainingProtein={remainingProtein}
       muscleNutritionHint={summaryOpen ? muscleNutritionHint : null}
-      showProtein={summaryOpen}
       onQuickMealChange={setQuickMealChoice}
       busy={busy}
       visibleMeals={visibleMeals}
