@@ -58,6 +58,47 @@ assertEqual(fromSupabase.date, "2026-09-09", "date trimmed");
 assertEqual(fromSupabase.body_weight, 81.5, "body weight");
 assertEqual(fromSupabase.caught_up, false, "caught up defaults false");
 assertEqual(fromSupabase.meals[0]?.items.length, 1, "supabase meal_items");
+assertEqual(
+  fromSupabase.meals[0]?.items[0]?.default_portion_g,
+  undefined,
+  "portion stays unset without a food",
+);
+
+const withPiece = mapDayWithMeals({
+  ...dayBase,
+  meals: [
+    {
+      id: "meal-1",
+      user_id: "user-1",
+      day_id: "day-1",
+      meal_type: "breakfast",
+      sort_order: 1,
+      created_at: "2026-09-09T07:00:00.000Z",
+      meal_items: [
+        {
+          ...item,
+          grams: 90,
+          foods: { default_portion_g: 30, default_portion_label: "1 шт" },
+        },
+      ],
+    },
+  ],
+});
+assertEqual(withPiece.meals[0]?.items[0]?.grams, 90, "piece row grams");
+assertEqual(withPiece.meals[0]?.items[0]?.default_portion_g, 30, "piece grams");
+assertEqual(
+  withPiece.meals[0]?.items[0]?.default_portion_label,
+  "1 шт",
+  "piece label",
+);
+const remappedPiece = mapDayWithMeals(
+  withPiece as unknown as Record<string, unknown>,
+);
+assertEqual(
+  remappedPiece.meals[0]?.items[0]?.default_portion_g,
+  30,
+  "piece grams survive remap",
+);
 
 const remapped = mapDayWithMeals(
   fromSupabase as unknown as Record<string, unknown>,

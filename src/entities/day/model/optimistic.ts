@@ -32,10 +32,11 @@ export function mealItemFromFood({
     | "fat_per_100"
     | "carbs_per_100"
     | "kcal_per_100"
-  >;
+  > &
+    Partial<Pick<Food, "default_portion_g" | "default_portion_label">>;
   grams: number;
 }): MealItem {
-  return mealItemFromMacros({
+  const item = mealItemFromMacros({
     mealId,
     foodId: food.id,
     name: food.name,
@@ -47,6 +48,17 @@ export function mealItemFromFood({
       kcal: food.kcal_per_100,
     },
   });
+  if (
+    food.default_portion_g === undefined &&
+    food.default_portion_label === undefined
+  ) {
+    return item;
+  }
+  return {
+    ...item,
+    default_portion_g: food.default_portion_g ?? null,
+    default_portion_label: food.default_portion_label ?? null,
+  };
 }
 
 export function mealItemFromLump(
@@ -217,11 +229,12 @@ export function withReplacedItem(
   next: MealItem,
 ): DayWithMeals {
   return mapMealsWithItem(day, itemId, (items, index) => {
-    if (items[index] === next) {
+    const merged = retainFoodPortion(items[index], next);
+    if (items[index] === merged) {
       return items;
     }
     const copy = items.slice();
-    copy[index] = next;
+    copy[index] = merged;
     return copy;
   });
 }
@@ -239,11 +252,15 @@ export function withReplacedItems(
     for (let index = 0; index < meal.items.length; index += 1) {
       const item = meal.items[index];
       const next = item ? replacements.get(item.id) : undefined;
-      if (next == null || next === item) {
+      if (next == null) {
+        continue;
+      }
+      const merged = retainFoodPortion(item, next);
+      if (merged === item) {
         continue;
       }
       nextItems ??= meal.items.slice();
-      nextItems[index] = next;
+      nextItems[index] = merged;
     }
     if (nextItems == null) {
       return meal;
@@ -311,6 +328,36 @@ export function withUpdatedLump(
     };
     return copy;
   });
+}
+
+function retainFoodPortion(
+  previous: MealItem | undefined,
+  next: MealItem,
+): MealItem {
+  if (
+    previous == null ||
+    previous.food_id == null ||
+    previous.food_id !== next.food_id
+  ) {
+    return next;
+  }
+  if (
+    next.default_portion_g !== undefined ||
+    next.default_portion_label !== undefined
+  ) {
+    return next;
+  }
+  if (
+    previous.default_portion_g === undefined &&
+    previous.default_portion_label === undefined
+  ) {
+    return next;
+  }
+  return {
+    ...next,
+    default_portion_g: previous.default_portion_g ?? null,
+    default_portion_label: previous.default_portion_label ?? null,
+  };
 }
 
 /** Meals that do not hold `itemId` keep their object identity. */

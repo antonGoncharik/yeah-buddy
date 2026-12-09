@@ -16,6 +16,7 @@ export {
   optimisticCreatedDay,
   peekFood,
   peekTemplate,
+  previewMealItemGrams,
   readCachedDay,
   rememberDay,
   subscribeDayCache,

@@ -12,6 +12,7 @@ import type {
 import { MealGramsSheet } from "./meal-grams-sheet";
 import { MealLumpSheet } from "./meal-lump-sheet";
 import { DayProteinShareProvider, MemoTodayMealCard } from "./today-meal-card";
+import { usePieceStep } from "./use-piece-step";
 
 function useStableHandler<Args extends unknown[], Result>(
   fn: (...args: Args) => Result,
@@ -99,6 +100,7 @@ export function TodayDayMeals({
   const shareThisNamed = useStableOptional(shareNamedMeal);
   const removeNamed = useStableHandler(deleteNamedMeal);
   const removeItem = useStableHandler(deleteItem);
+  const stepPiece = usePieceStep(date, removeItem);
   const editItem = useCallback((row: MealItem) => {
     if (isTempId(row.id)) {
       return;
@@ -152,6 +154,7 @@ export function TodayDayMeals({
           deleteNamedMeal={removeNamed}
           deleteItem={removeItem}
           onEditItem={editItem}
+          onStepPiece={stepPiece}
         />
       ))}
       {portion ? (

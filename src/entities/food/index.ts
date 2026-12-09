@@ -72,6 +72,10 @@ export {
 
 export { appendFoodHrefSegment } from "./model/paths";
 
+export {
+  gramsAfterPieceStep,
+  namedPieceCount,
+} from "./model/portions";
 export { quickAddGrams, quickAddPortionLabel } from "./model/quick-add";
 export type { RationId } from "./model/ration";
 export {

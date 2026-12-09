@@ -49,6 +49,7 @@ export function MealCard({
   logBusy = false,
   onDeleteItem,
   onEditItemGrams,
+  onStepPiece,
   onReorderItems,
   date,
   copyDays,
@@ -81,6 +82,7 @@ export function MealCard({
   logBusy?: boolean;
   onDeleteItem?: (item: MealLine) => void;
   onEditItemGrams?: (item: MealLine) => void;
+  onStepPiece?: (item: MealLine, direction: -1 | 1) => void;
   onReorderItems?: (next: MealLine[]) => void;
   date?: string;
   copyDays?: CopyDayHint[];
@@ -296,6 +298,11 @@ export function MealCard({
               onEditGrams={
                 onEditItemGrams ? () => onEditItemGrams(item) : undefined
               }
+              onStepPiece={
+                onStepPiece
+                  ? (direction) => onStepPiece(item, direction)
+                  : undefined
+              }
             />
           )}
         />
@@ -314,6 +321,11 @@ export function MealCard({
                 readOnly || !onEditItemGrams
                   ? undefined
                   : () => onEditItemGrams(item)
+              }
+              onStepPiece={
+                readOnly || !onStepPiece
+                  ? undefined
+                  : (direction) => onStepPiece(item, direction)
               }
             />
           ))}

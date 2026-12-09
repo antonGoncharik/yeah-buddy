@@ -81,6 +81,7 @@ function TodayMealCard({
   deleteNamedMeal,
   deleteItem,
   onEditItem,
+  onStepPiece,
 }: {
   meal: Meal;
   index: number;
@@ -112,6 +113,7 @@ function TodayMealCard({
   deleteNamedMeal: (namedMealId: string, name: string) => Promise<void>;
   deleteItem: (item: MealItem) => Promise<void>;
   onEditItem: (item: MealItem) => void;
+  onStepPiece?: (item: MealItem, direction: -1 | 1) => void;
 }) {
   const locked = viewOnly || isTempId(meal.id);
   const mealProtein = sumMealItems(meal.items).protein;
@@ -131,6 +133,8 @@ function TodayMealCard({
         carbs: item.carbs,
         kcal: item.kcal,
         lump: item.food_id == null,
+        pieceGrams: item.food_id ? (item.default_portion_g ?? null) : null,
+        pieceLabel: item.food_id ? (item.default_portion_label ?? null) : null,
       }))}
       itemHref={
         viewOnly
@@ -214,6 +218,16 @@ function TodayMealCard({
               const row = meal.items.find((entry) => entry.id === item.id);
               if (row) {
                 onEditItem(row);
+              }
+            }
+      }
+      onStepPiece={
+        viewOnly || !onStepPiece
+          ? undefined
+          : (item, direction) => {
+              const row = meal.items.find((entry) => entry.id === item.id);
+              if (row?.food_id) {
+                onStepPiece(row, direction);
               }
             }
       }

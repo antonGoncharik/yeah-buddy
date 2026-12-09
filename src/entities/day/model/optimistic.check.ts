@@ -1,4 +1,8 @@
-import type { Food, MealTemplateDetail } from "@/entities/nutrition/@x/day";
+import type {
+  Food,
+  MealItem,
+  MealTemplateDetail,
+} from "@/entities/nutrition/@x/day";
 import {
   cloneItemsToMeal,
   copyMealsFrom,
@@ -16,6 +20,7 @@ import {
   withDayType,
   withMovedItem,
   withRemovedItem,
+  withReplacedItem,
   withUpdatedItemGrams,
   zipClientIds,
 } from "./optimistic";
@@ -92,6 +97,17 @@ const lunchBefore = withItem.meals.find((meal) => meal.meal_type === "lunch");
 const bumped = withUpdatedItemGrams(withItem, added.id, 100);
 assertEqual(bumped.meals[0]?.items[0]?.grams, 100, "grams updated");
 assertEqual(bumped.meals[0]?.items[0]?.protein, 10, "protein scaled");
+assertEqual(added.default_portion_g, 50, "new line keeps the food piece");
+const savedWithoutPiece: MealItem = { ...added, grams: 80 };
+delete savedWithoutPiece.default_portion_g;
+delete savedWithoutPiece.default_portion_label;
+const keptPiece = withReplacedItem(withItem, added.id, savedWithoutPiece);
+assertEqual(
+  keptPiece.meals[0]?.items[0]?.default_portion_g,
+  50,
+  "a gram save keeps the piece size",
+);
+assertEqual(keptPiece.meals[0]?.items[0]?.grams, 80, "saved grams replace");
 assert(
   bumped.meals.find((meal) => meal.meal_type === "lunch") === lunchBefore,
   "gram edit keeps other meals",

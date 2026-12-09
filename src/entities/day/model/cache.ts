@@ -26,7 +26,11 @@ import {
 import { haptic } from "@/shared/lib/telegram";
 import { calendarToday, isCatchUpWindowDate } from "./dates";
 import type { DayWithMeals } from "./map";
-import { bumpOrAddFood, dayFromTemplate } from "./optimistic";
+import {
+  bumpOrAddFood,
+  dayFromTemplate,
+  withUpdatedItemGrams,
+} from "./optimistic";
 import { remainingFills } from "./remaining";
 import { readDay, readRecipes } from "./today-payload";
 import { syncWeekCache } from "./week-cache";
@@ -54,6 +58,22 @@ export function subscribeDayCache(listener: DayListener): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+export function previewMealItemGrams(
+  date: string,
+  itemId: string,
+  grams: number,
+): void {
+  const day = readCachedDay(date);
+  if (!day) {
+    return;
+  }
+  const next = withUpdatedItemGrams(day, itemId, grams);
+  if (next === day) {
+    return;
+  }
+  writeCachedDay(date, next);
 }
 
 export function readCachedDay(date: string): DayWithMeals | null {

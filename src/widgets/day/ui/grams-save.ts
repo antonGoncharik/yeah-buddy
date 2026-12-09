@@ -100,6 +100,12 @@ export async function saveMealItemGrams({
       const saved = readMealItemPayload(data);
       const latest = readCachedDay(date);
       if (saved && latest) {
+        const live = latest.meals
+          .flatMap((meal) => meal.items)
+          .find((row) => row.id === item.id);
+        if (live == null || live.grams !== grams) {
+          return latest;
+        }
         return withReplacedItem(latest, item.id, saved);
       }
       return latest ?? "keep";

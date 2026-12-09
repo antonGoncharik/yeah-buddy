@@ -1,11 +1,12 @@
 "use client";
 
-import { Camera, Mic, Plus, Scale } from "lucide-react";
+import { Camera, Mic, Minus, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { lumpHref } from "@/entities/day";
+import { namedPieceCount } from "@/entities/food";
 import { formatGrams, formatKcal, formatMacro } from "@/entities/nutrition";
-import { cn } from "@/shared/lib/core";
+import { cn, useRepeatPress } from "@/shared/lib/core";
 import { buttonVariants } from "@/shared/ui/button";
 import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { SwipeToDeleteRow } from "@/shared/ui/swipe-to-delete";
@@ -24,6 +25,8 @@ export interface MealLine {
   carbs: number;
   kcal: number;
   lump?: boolean;
+  pieceGrams?: number | null;
+  pieceLabel?: string | null;
 }
 
 export function MealItemRow({
@@ -31,6 +34,7 @@ export function MealItemRow({
   href,
   onDelete,
   onEditGrams,
+  onStepPiece,
   wrapName = false,
 }: {
   item: MealLine;
@@ -38,6 +42,8 @@ export function MealItemRow({
   onDelete?: () => void;
   /** Open the portion sheet, or the calorie editor for a lump. */
   onEditGrams?: () => void;
+  /** Add or remove one named piece. Zero is the caller's delete. */
+  onStepPiece?: (direction: -1 | 1) => void;
   /** Show the full product name (multi-line); default is one truncated line. */
   wrapName?: boolean;
 }) {
@@ -45,6 +51,10 @@ export function MealItemRow({
   const macros = `Б ${formatMacro(item.protein)} · Ж ${formatMacro(item.fat)} · У ${formatMacro(item.carbs)}`;
   const showMacros = macrosOpen || Boolean(item.lump);
   const gramsLabel = item.grams > 0 ? `${formatGrams(item.grams)} г` : null;
+  const pieceCount =
+    item.lump || !onStepPiece || !onEditGrams
+      ? null
+      : namedPieceCount(item.grams, item.pieceGrams, item.pieceLabel);
   const nameClassName = cn(
     "block min-w-0 rounded-xl px-1 py-2 text-[0.9375rem] font-medium leading-snug",
     wrapName ? "break-words" : "truncate",
@@ -69,7 +79,13 @@ export function MealItemRow({
         ) : (
           <p className={nameClassName}>{item.name}</p>
         )}
-        {gramsLabel ? (
+        {pieceCount != null && onStepPiece && onEditGrams ? (
+          <PieceStepper
+            count={pieceCount}
+            onEdit={onEditGrams}
+            onStep={onStepPiece}
+          />
+        ) : gramsLabel ? (
           onEditGrams ? (
             <button
               type="button"
@@ -113,6 +129,50 @@ export function MealItemRow({
         </p>
       </SmoothCollapse>
     </SwipeToDeleteRow>
+  );
+}
+
+function PieceStepper({
+  count,
+  onEdit,
+  onStep,
+}: {
+  count: number;
+  onEdit: () => void;
+  onStep: (direction: -1 | 1) => void;
+}) {
+  const less = useRepeatPress(() => onStep(-1));
+  const more = useRepeatPress(() => onStep(1));
+  return (
+    <div
+      className="flex items-stretch overflow-hidden rounded-xl bg-muted/65"
+      onTouchStart={(event) => event.stopPropagation()}
+    >
+      <button
+        type="button"
+        aria-label="На порцию меньше"
+        className="inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+        {...less}
+      >
+        <Minus className="size-4" aria-hidden />
+      </button>
+      <button
+        type="button"
+        className="font-num inline-flex h-11 min-w-10 items-center justify-center px-1 text-sm font-semibold text-foreground"
+        aria-label={`${count}, изменить граммы`}
+        onClick={onEdit}
+      >
+        {count}
+      </button>
+      <button
+        type="button"
+        aria-label="На порцию больше"
+        className="inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+        {...more}
+      >
+        <Plus className="size-4" aria-hidden />
+      </button>
+    </div>
   );
 }
 

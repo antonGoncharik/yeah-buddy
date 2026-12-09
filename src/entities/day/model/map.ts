@@ -103,7 +103,7 @@ export function parseDayHistoryPayload(
 }
 
 export function mapMealItem(row: Record<string, unknown>): MealItem {
-  return {
+  return withFoodPortion(row, {
     id: String(row.id),
     user_id: String(row.user_id),
     meal_id: String(row.meal_id),
@@ -117,7 +117,36 @@ export function mapMealItem(row: Record<string, unknown>): MealItem {
     per_100_snapshot: mapPer100(row.per_100_snapshot),
     created_at: String(row.created_at),
     updated_at: String(row.updated_at),
-  };
+  });
+}
+
+function withFoodPortion(
+  row: Record<string, unknown>,
+  item: MealItem,
+): MealItem {
+  const embedded = row.foods;
+  if (isRecord(embedded)) {
+    return {
+      ...item,
+      default_portion_g: toNullableNumber(embedded.default_portion_g),
+      default_portion_label: toNullableString(embedded.default_portion_label),
+    };
+  }
+  if ("foods" in row) {
+    return {
+      ...item,
+      default_portion_g: null,
+      default_portion_label: null,
+    };
+  }
+  if ("default_portion_g" in row || "default_portion_label" in row) {
+    return {
+      ...item,
+      default_portion_g: toNullableNumber(row.default_portion_g),
+      default_portion_label: toNullableString(row.default_portion_label),
+    };
+  }
+  return item;
 }
 
 function mapMeal(row: Record<string, unknown>): Meal & { items: MealItem[] } {

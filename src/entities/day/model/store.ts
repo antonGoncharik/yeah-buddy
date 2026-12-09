@@ -14,7 +14,13 @@ export async function getDayByDate(
       *,
       meals (
         *,
-        meal_items (*)
+        meal_items (
+          *,
+          foods (
+            default_portion_g,
+            default_portion_label
+          )
+        )
       )
     `,
     )

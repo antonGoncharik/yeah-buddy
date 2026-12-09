@@ -103,3 +103,59 @@ function namedPiece(label: string | null | undefined): string | null {
   }
   return piece;
 }
+
+const MAX_LOGGED_GRAMS = 999_999.99;
+
+function roundLoggedGrams(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/** How many named pieces fit `grams`, when the fit is exact. */
+export function namedPieceCount(
+  grams: number,
+  pieceGrams: number | null | undefined,
+  pieceLabel: string | null | undefined,
+): number | null {
+  if (namedPiece(pieceLabel) == null) {
+    return null;
+  }
+  if (
+    pieceGrams == null ||
+    !(pieceGrams > 0) ||
+    !Number.isFinite(pieceGrams) ||
+    !(grams > 0) ||
+    !Number.isFinite(grams)
+  ) {
+    return null;
+  }
+  const count = Math.round(grams / pieceGrams);
+  if (count < 1 || !sameGrams(count * pieceGrams, grams)) {
+    return null;
+  }
+  return count;
+}
+
+/**
+ * Grams after adding or removing one named piece.
+ * `0` means the line is empty. Null keeps the gram chip.
+ */
+export function gramsAfterPieceStep(
+  grams: number,
+  pieceGrams: number | null | undefined,
+  pieceLabel: string | null | undefined,
+  direction: -1 | 1,
+): number | null {
+  const count = namedPieceCount(grams, pieceGrams, pieceLabel);
+  if (count == null || pieceGrams == null) {
+    return null;
+  }
+  const nextCount = count + direction;
+  if (nextCount <= 0) {
+    return 0;
+  }
+  const next = roundLoggedGrams(nextCount * pieceGrams);
+  if (!(next > 0) || next > MAX_LOGGED_GRAMS) {
+    return null;
+  }
+  return next;
+}

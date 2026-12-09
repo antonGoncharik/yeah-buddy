@@ -76,6 +76,9 @@ export interface MealItem {
   };
   created_at: string;
   updated_at: string;
+  /** Food piece size for the Today row. Not a meal_items column. */
+  default_portion_g?: number | null;
+  default_portion_label?: string | null;
 }
 
 export interface MealTemplate {
