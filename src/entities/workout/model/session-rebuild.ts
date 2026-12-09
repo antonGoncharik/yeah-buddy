@@ -330,7 +330,7 @@ export async function rebuildUnstartedPlannedSessions(
   const supabase = createSupabaseServerClient();
   const listed = await supabase
     .from("workout_sessions")
-    .select("id")
+    .select("*")
     .eq("user_id", userId)
     .eq("status", "planned");
 
@@ -339,10 +339,7 @@ export async function rebuildUnstartedPlannedSessions(
   }
 
   for (const row of listed.data ?? []) {
-    const session = await getSession(userId, String(row.id));
-    if (!session) {
-      continue;
-    }
+    const session = mapWorkoutSession(row as Record<string, unknown>);
     const aligned = await retargetPlannedSessionPhase(userId, session);
     await rebuildPlannedSession(userId, aligned.id);
   }

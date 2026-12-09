@@ -27,27 +27,36 @@ export function useCatalogExerciseSearch(query: string): {
     }
 
     const requestId = ++requestIdRef.current;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           const response = await fetch(
             `/api/catalog-exercises?q=${encodeURIComponent(needle)}`,
+            { signal: controller.signal },
           );
           if (!response.ok) {
             throw new Error("load failed");
           }
           const hits = parseCatalogExerciseList(await response.json());
-          if (requestId !== requestIdRef.current) {
+          if (requestId !== requestIdRef.current || controller.signal.aborted) {
             return;
           }
           setExercises(hits);
-        } catch {
-          if (requestId !== requestIdRef.current) {
+        } catch (error) {
+          if (
+            requestId !== requestIdRef.current ||
+            controller.signal.aborted ||
+            (error instanceof Error && error.name === "AbortError")
+          ) {
             return;
           }
           setExercises([]);
         } finally {
-          if (requestId === requestIdRef.current) {
+          if (
+            requestId === requestIdRef.current &&
+            !controller.signal.aborted
+          ) {
             setLoadedNeedle(needle);
           }
         }
@@ -56,6 +65,7 @@ export function useCatalogExerciseSearch(query: string): {
 
     return () => {
       window.clearTimeout(timer);
+      controller.abort();
     };
   }, [needle, searching]);
 

@@ -1,6 +1,12 @@
 "use client";
 
-import { memo } from "react";
+import {
+  createContext,
+  memo,
+  type ReactNode,
+  useContext,
+  useMemo,
+} from "react";
 import type { DayWithMeals } from "@/entities/day";
 import { isTempId, withDateQuery } from "@/entities/day";
 import type {
@@ -11,6 +17,40 @@ import type {
 } from "@/entities/nutrition";
 import { mealProteinShareLine, sumMealItems } from "@/entities/nutrition";
 import { MealCard } from "@/widgets/day";
+
+const DayProteinShareContext = createContext({
+  dayProtein: 0,
+  mealsWithProtein: 0,
+});
+
+export function DayProteinShareProvider({
+  dayProtein,
+  mealsWithProtein,
+  children,
+}: {
+  dayProtein: number;
+  mealsWithProtein: number;
+  children: ReactNode;
+}) {
+  const value = useMemo(
+    () => ({ dayProtein, mealsWithProtein }),
+    [dayProtein, mealsWithProtein],
+  );
+  return (
+    <DayProteinShareContext.Provider value={value}>
+      {children}
+    </DayProteinShareContext.Provider>
+  );
+}
+
+function MealProteinShare({ mealProtein }: { mealProtein: number }) {
+  const { dayProtein, mealsWithProtein } = useContext(DayProteinShareContext);
+  const line = mealProteinShareLine(mealProtein, dayProtein, mealsWithProtein);
+  if (!line) {
+    return null;
+  }
+  return <p className="text-xs text-muted-foreground tabular-nums">{line}</p>;
+}
 
 type Meal = DayWithMeals["meals"][number];
 
@@ -25,9 +65,7 @@ function TodayMealCard({
   today,
   viewOnly,
   foldEmpty,
-  remainingMealTypes,
-  dayProtein,
-  proteinMealCount,
+  canFillTemplate,
   copyDays,
   namedMeals,
   busy,
@@ -50,9 +88,7 @@ function TodayMealCard({
   today: string;
   viewOnly: boolean;
   foldEmpty: boolean;
-  remainingMealTypes: ReadonlySet<MealType>;
-  dayProtein: number;
-  proteinMealCount: number;
+  canFillTemplate: boolean;
   copyDays: CopyDayHint[];
   namedMeals: NamedMealHint[];
   busy: boolean;
@@ -78,6 +114,7 @@ function TodayMealCard({
   onEditItem: (item: MealItem) => void;
 }) {
   const locked = viewOnly || isTempId(meal.id);
+  const mealProtein = sumMealItems(meal.items).protein;
   const addPath = `/today/meals/${meal.id}/add`;
   const addHref = locked ? undefined : withDateQuery(addPath, date, today);
 
@@ -151,17 +188,13 @@ function TodayMealCard({
           : (namedMealId, name) => void deleteNamedMeal(namedMealId, name)
       }
       onFillTemplate={
-        viewOnly || !remainingMealTypes.has(meal.meal_type)
+        viewOnly || !canFillTemplate
           ? undefined
           : () => void fillMealFromTemplate(meal.id)
       }
       copyBusy={busy}
       readOnly={viewOnly}
-      proteinShare={mealProteinShareLine(
-        sumMealItems(meal.items).protein,
-        dayProtein,
-        proteinMealCount,
-      )}
+      proteinShare={<MealProteinShare mealProtein={mealProtein} />}
       className="animate-rise"
       style={{ animationDelay: `${80 + index * 50}ms` }}
       onDeleteItem={

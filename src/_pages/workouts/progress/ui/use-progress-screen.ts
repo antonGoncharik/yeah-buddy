@@ -58,7 +58,11 @@ export function useProgressScreen() {
   }, [load]);
 
   useEffect(() => {
+    let cancelled = false;
     void cachedGet("/api/templates", (data) => {
+      if (cancelled) {
+        return true;
+      }
       const ids: string[] = [];
       const templates = readTemplates(data)
         .filter((template) => template.is_active)
@@ -73,6 +77,9 @@ export function useProgressScreen() {
       setProgramIds(ids);
       return true;
     });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const viewed = useMemo(

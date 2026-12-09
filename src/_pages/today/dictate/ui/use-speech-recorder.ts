@@ -56,6 +56,11 @@ export function useSpeechRecorder() {
       return false;
     }
 
+    if (!liveRef.current) {
+      stopTracks(stream);
+      return false;
+    }
+
     const mime = recorderMime();
     let recorder: MediaRecorder;
     try {
@@ -64,6 +69,11 @@ export function useSpeechRecorder() {
         : new MediaRecorder(stream);
     } catch {
       liveRef.current = false;
+      stopTracks(stream);
+      return false;
+    }
+
+    if (!liveRef.current) {
       stopTracks(stream);
       return false;
     }

@@ -20,26 +20,18 @@ export function useTodayMuscleNutritionHint(input: {
     }
 
     let cancelled = false;
-    void cachedGet(
-      "/api/muscles?days=14",
-      (data) => {
-        if (cancelled) {
-          return true;
-        }
-        const snapshot = parseMuscleSnapshot(data);
-        setLine(
-          snapshot
-            ? todayMuscleProteinHint(snapshot, input.remainingProtein)
-            : null,
-        );
+    void cachedGet("/api/muscles?days=14", (data) => {
+      if (cancelled) {
         return true;
-      },
-      () => {
-        if (!cancelled) {
-          setLine(null);
-        }
-      },
-    ).catch(() => {
+      }
+      const snapshot = parseMuscleSnapshot(data);
+      setLine(
+        snapshot
+          ? todayMuscleProteinHint(snapshot, input.remainingProtein)
+          : null,
+      );
+      return true;
+    }).catch(() => {
       if (!cancelled) {
         setLine(null);
       }

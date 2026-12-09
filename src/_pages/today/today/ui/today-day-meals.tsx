@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { DayWithMeals } from "@/entities/day";
 import { isTempId, withDateQuery } from "@/entities/day";
 import type {
@@ -11,7 +11,30 @@ import type {
 } from "@/entities/nutrition";
 import { MealGramsSheet } from "./meal-grams-sheet";
 import { MealLumpSheet } from "./meal-lump-sheet";
-import { MemoTodayMealCard } from "./today-meal-card";
+import { DayProteinShareProvider, MemoTodayMealCard } from "./today-meal-card";
+
+function useStableHandler<Args extends unknown[], Result>(
+  fn: (...args: Args) => Result,
+): (...args: Args) => Result {
+  const ref = useRef(fn);
+  ref.current = fn;
+  return useCallback((...args: Args) => ref.current(...args), []);
+}
+
+function useStableOptional<Args extends unknown[], Result>(
+  fn: ((...args: Args) => Result) | undefined,
+): ((...args: Args) => Result) | undefined {
+  const ref = useRef(fn);
+  ref.current = fn;
+  const stable = useCallback((...args: Args) => {
+    const current = ref.current;
+    if (!current) {
+      return undefined as Result;
+    }
+    return current(...args);
+  }, []);
+  return fn ? stable : undefined;
+}
 
 export function TodayDayMeals({
   date,
@@ -68,6 +91,14 @@ export function TodayDayMeals({
 }) {
   const [portion, setPortion] = useState<MealItem | null>(null);
   const [lump, setLump] = useState<MealItem | null>(null);
+  const fillFromTemplate = useStableHandler(fillMealFromTemplate);
+  const copyFromDate = useStableHandler(copyMealFromDate);
+  const applyNamed = useStableHandler(applyNamedMeal);
+  const saveNamed = useStableHandler(saveNamedMeal);
+  const shareThisMeal = useStableOptional(shareMeal);
+  const shareThisNamed = useStableOptional(shareNamedMeal);
+  const removeNamed = useStableHandler(deleteNamedMeal);
+  const removeItem = useStableHandler(deleteItem);
   const editItem = useCallback((row: MealItem) => {
     if (isTempId(row.id)) {
       return;
@@ -90,7 +121,10 @@ export function TodayDayMeals({
       : [];
 
   return (
-    <>
+    <DayProteinShareProvider
+      dayProtein={dayProtein}
+      mealsWithProtein={proteinMealCount}
+    >
       {visibleMeals.map((meal, index) => (
         <MemoTodayMealCard
           key={meal.id}
@@ -102,23 +136,21 @@ export function TodayDayMeals({
           foldEmpty={
             !viewOnly && meal.items.length === 0 && meal.id !== firstEmptyMealId
           }
-          remainingMealTypes={remainingMealTypes}
-          dayProtein={dayProtein}
-          proteinMealCount={proteinMealCount}
+          canFillTemplate={remainingMealTypes.has(meal.meal_type)}
           copyDays={copyDays}
           namedMeals={namedMeals}
           busy={busy}
           aiCapture={aiCapture}
           aiText={aiText}
           logBusy={logBusy}
-          fillMealFromTemplate={fillMealFromTemplate}
-          copyMealFromDate={copyMealFromDate}
-          applyNamedMeal={applyNamedMeal}
-          saveNamedMeal={saveNamedMeal}
-          shareMeal={shareMeal}
-          shareNamedMeal={shareNamedMeal}
-          deleteNamedMeal={deleteNamedMeal}
-          deleteItem={deleteItem}
+          fillMealFromTemplate={fillFromTemplate}
+          copyMealFromDate={copyFromDate}
+          applyNamedMeal={applyNamed}
+          saveNamedMeal={saveNamed}
+          shareMeal={shareThisMeal}
+          shareNamedMeal={shareThisNamed}
+          deleteNamedMeal={removeNamed}
+          deleteItem={removeItem}
           onEditItem={editItem}
         />
       ))}
@@ -139,6 +171,6 @@ export function TodayDayMeals({
           onClose={() => setLump(null)}
         />
       ) : null}
-    </>
+    </DayProteinShareProvider>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { calendarToday, readDay, readLastBodyWeight } from "@/entities/day";
 import type { OnboardingGoal, OnboardingSex } from "@/entities/nutrition";
 import type {
@@ -29,6 +29,11 @@ export function useSettingsScreen() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showGoals, setShowGoals] = useState(false);
+  const editGen = useRef(0);
+
+  function touchForm() {
+    editGen.current += 1;
+  }
 
   const loadWeight = useCallback(async () => {
     try {
@@ -42,6 +47,7 @@ export function useSettingsScreen() {
   }, []);
 
   const load = useCallback(async () => {
+    const gen = editGen.current;
     begin();
     setError(null);
     setSaved(false);
@@ -50,6 +56,9 @@ export function useSettingsScreen() {
       await cachedGet(
         "/api/settings",
         (data) => {
+          if (editGen.current !== gen) {
+            return true;
+          }
           const settings = readSettings(data);
           if (!settings) {
             return false;
@@ -94,6 +103,7 @@ export function useSettingsScreen() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    touchForm();
     if (!form) {
       return;
     }
@@ -125,11 +135,13 @@ export function useSettingsScreen() {
   }
 
   function updateField(key: MacroFieldKey, value: string) {
+    touchForm();
     setSaved(false);
     setForm((current) => (current ? { ...current, [key]: value } : current));
   }
 
   function updateSex(value: OnboardingSex) {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) => {
@@ -145,6 +157,7 @@ export function useSettingsScreen() {
   }
 
   function updateGoal(value: OnboardingGoal) {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) => {
@@ -164,6 +177,7 @@ export function useSettingsScreen() {
   }
 
   function updateTrainingAge(value: UserTrainingAge) {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) =>
@@ -172,6 +186,7 @@ export function useSettingsScreen() {
   }
 
   function updateActivity(value: UserActivityLevel) {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) =>
@@ -180,6 +195,7 @@ export function useSettingsScreen() {
   }
 
   function updateGoalPace(value: UserGoalPace | null) {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) =>
@@ -188,6 +204,7 @@ export function useSettingsScreen() {
   }
 
   function onRecount() {
+    touchForm();
     setSaved(false);
     setError(null);
     setForm((current) => {
@@ -199,6 +216,7 @@ export function useSettingsScreen() {
   }
 
   async function setReminders(enabled: boolean) {
+    touchForm();
     if (!form) {
       return;
     }
@@ -212,6 +230,7 @@ export function useSettingsScreen() {
   }
 
   async function setGymEnabled(enabled: boolean) {
+    touchForm();
     if (!form) {
       return;
     }
@@ -233,6 +252,7 @@ export function useSettingsScreen() {
       | "streak_reminder_enabled",
     enabled: boolean,
   ) {
+    touchForm();
     if (!form) {
       return;
     }
@@ -246,6 +266,7 @@ export function useSettingsScreen() {
   }
 
   async function setQuietHours(from: number | null, to: number | null) {
+    touchForm();
     if (!form) {
       return;
     }
@@ -281,6 +302,7 @@ export function useSettingsScreen() {
   }
 
   async function setReminderHour(hour: number) {
+    touchForm();
     if (!form) {
       return;
     }
@@ -294,6 +316,7 @@ export function useSettingsScreen() {
   }
 
   async function setTimezone(timezone: string) {
+    touchForm();
     if (!form) {
       return;
     }

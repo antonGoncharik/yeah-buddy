@@ -88,9 +88,18 @@ assertEqual(added.carbs, 30, "oats carbs");
 const withItem = withAddedItem(day, breakfast.id, added);
 assertEqual(withItem.meals[0]?.items.length, 1, "item added");
 
+const lunchBefore = withItem.meals.find((meal) => meal.meal_type === "lunch");
 const bumped = withUpdatedItemGrams(withItem, added.id, 100);
 assertEqual(bumped.meals[0]?.items[0]?.grams, 100, "grams updated");
 assertEqual(bumped.meals[0]?.items[0]?.protein, 10, "protein scaled");
+assert(
+  bumped.meals.find((meal) => meal.meal_type === "lunch") === lunchBefore,
+  "gram edit keeps other meals",
+);
+assert(
+  withUpdatedItemGrams(withItem, "missing", 80) === withItem,
+  "missing gram edit keeps the day",
+);
 
 const removed = withRemovedItem(withItem, added.id);
 assertEqual(removed.meals[0]?.items.length, 0, "item removed");

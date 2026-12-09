@@ -140,13 +140,11 @@ export function withRemovedItem(
   day: DayWithMeals,
   itemId: string,
 ): DayWithMeals {
-  return {
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      items: meal.items.filter((item) => item.id !== itemId),
-    })),
-  };
+  return mapMealsWithItem(day, itemId, (items, index) => {
+    const next = items.slice();
+    next.splice(index, 1);
+    return next;
+  });
 }
 
 export function withClearedItems(day: DayWithMeals): DayWithMeals {
@@ -218,13 +216,14 @@ export function withReplacedItem(
   itemId: string,
   next: MealItem,
 ): DayWithMeals {
-  return {
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      items: meal.items.map((item) => (item.id === itemId ? next : item)),
-    })),
-  };
+  return mapMealsWithItem(day, itemId, (items, index) => {
+    if (items[index] === next) {
+      return items;
+    }
+    const copy = items.slice();
+    copy[index] = next;
+    return copy;
+  });
 }
 
 export function withReplacedItems(
@@ -234,13 +233,25 @@ export function withReplacedItems(
   if (replacements.size === 0) {
     return day;
   }
-  return {
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      items: meal.items.map((item) => replacements.get(item.id) ?? item),
-    })),
-  };
+  let changed = false;
+  const meals = day.meals.map((meal) => {
+    let nextItems: MealItem[] | null = null;
+    for (let index = 0; index < meal.items.length; index += 1) {
+      const item = meal.items[index];
+      const next = item ? replacements.get(item.id) : undefined;
+      if (next == null || next === item) {
+        continue;
+      }
+      nextItems ??= meal.items.slice();
+      nextItems[index] = next;
+    }
+    if (nextItems == null) {
+      return meal;
+    }
+    changed = true;
+    return { ...meal, items: nextItems };
+  });
+  return changed ? { ...day, meals } : day;
 }
 
 export function withUpdatedItemGrams(
@@ -248,28 +259,25 @@ export function withUpdatedItemGrams(
   itemId: string,
   grams: number,
 ): DayWithMeals {
-  return {
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      items: meal.items.map((item) => {
-        if (item.id !== itemId) {
-          return item;
-        }
-        const macros = roundMacros(
-          calcMacrosFromPer100(item.per_100_snapshot, grams),
-        );
-        return {
-          ...item,
-          grams,
-          protein: macros.protein,
-          fat: macros.fat,
-          carbs: macros.carbs,
-          kcal: macros.kcal,
-        };
-      }),
-    })),
-  };
+  return mapMealsWithItem(day, itemId, (items, index) => {
+    const item = items[index];
+    if (!item) {
+      return items;
+    }
+    const macros = roundMacros(
+      calcMacrosFromPer100(item.per_100_snapshot, grams),
+    );
+    const copy = items.slice();
+    copy[index] = {
+      ...item,
+      grams,
+      protein: macros.protein,
+      fat: macros.fat,
+      carbs: macros.carbs,
+      kcal: macros.kcal,
+    };
+    return copy;
+  });
 }
 
 export function withUpdatedLump(
@@ -284,28 +292,47 @@ export function withUpdatedLump(
     grams?: number;
   },
 ): DayWithMeals {
-  return {
-    ...day,
-    meals: day.meals.map((meal) => ({
-      ...meal,
-      items: meal.items.map((item) => {
-        if (item.id !== itemId) {
-          return item;
-        }
-        const stored = lumpStoredPortion(input, input.grams ?? item.grams);
-        return {
-          ...item,
-          name_snapshot: input.name,
-          grams: stored.grams,
-          protein: stored.eaten.protein,
-          fat: stored.eaten.fat,
-          carbs: stored.eaten.carbs,
-          kcal: stored.eaten.kcal,
-          per_100_snapshot: stored.per100,
-        };
-      }),
-    })),
-  };
+  return mapMealsWithItem(day, itemId, (items, index) => {
+    const item = items[index];
+    if (!item) {
+      return items;
+    }
+    const stored = lumpStoredPortion(input, input.grams ?? item.grams);
+    const copy = items.slice();
+    copy[index] = {
+      ...item,
+      name_snapshot: input.name,
+      grams: stored.grams,
+      protein: stored.eaten.protein,
+      fat: stored.eaten.fat,
+      carbs: stored.eaten.carbs,
+      kcal: stored.eaten.kcal,
+      per_100_snapshot: stored.per100,
+    };
+    return copy;
+  });
+}
+
+/** Meals that do not hold `itemId` keep their object identity. */
+function mapMealsWithItem(
+  day: DayWithMeals,
+  itemId: string,
+  update: (items: MealItem[], index: number) => MealItem[],
+): DayWithMeals {
+  let changed = false;
+  const meals = day.meals.map((meal) => {
+    const index = meal.items.findIndex((item) => item.id === itemId);
+    if (index < 0) {
+      return meal;
+    }
+    const items = update(meal.items, index);
+    if (items === meal.items) {
+      return meal;
+    }
+    changed = true;
+    return { ...meal, items };
+  });
+  return changed ? { ...day, meals } : day;
 }
 
 export function withMealItems(

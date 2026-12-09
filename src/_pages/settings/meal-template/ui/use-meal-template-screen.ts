@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fitGramsConfirm,
   readMealTemplatePayload,
@@ -49,16 +49,26 @@ export function useMealTemplateScreen(dayType: DayType) {
   const [busy, setBusy] = useState(false);
   const [fitting, setFitting] = useState(false);
   const isTrainingDay = dayType === "training";
+  const loadGen = useRef(0);
 
   const load = useCallback(async () => {
+    const gen = ++loadGen.current;
     begin();
     setError(null);
+    const showCached = () => {
+      if (gen === loadGen.current) {
+        done(true);
+      }
+    };
 
     try {
       const [templateOk] = await Promise.all([
         cachedGet(
           `/api/meal-templates/${dayType}`,
           (data) => {
+            if (gen !== loadGen.current) {
+              return true;
+            }
             const loaded = readTemplate(data);
             if (!loaded) {
               return false;
@@ -66,7 +76,7 @@ export function useMealTemplateScreen(dayType: DayType) {
             setTemplate(loaded);
             return true;
           },
-          () => done(true),
+          showCached,
         ).then(
           () => true,
           () => false,
@@ -74,6 +84,9 @@ export function useMealTemplateScreen(dayType: DayType) {
         cachedGet(
           "/api/settings",
           (data) => {
+            if (gen !== loadGen.current) {
+              return true;
+            }
             const loaded = readSettings(data);
             if (!loaded) {
               return false;
@@ -81,12 +94,16 @@ export function useMealTemplateScreen(dayType: DayType) {
             setSettings(loaded);
             return true;
           },
-          () => done(true),
+          showCached,
         ).then(
           () => true,
           () => false,
         ),
       ]);
+
+      if (gen !== loadGen.current) {
+        return;
+      }
 
       if (!templateOk) {
         setError(LOAD_FAILED);
@@ -96,6 +113,9 @@ export function useMealTemplateScreen(dayType: DayType) {
 
       done(true);
     } catch {
+      if (gen !== loadGen.current) {
+        return;
+      }
       setError(LOAD_FAILED);
       done(false);
     }

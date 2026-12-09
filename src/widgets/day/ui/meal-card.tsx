@@ -3,7 +3,13 @@
 import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type CSSProperties, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDiaryDensity } from "@/entities/day";
 import type {
   CopyDayHint,
@@ -89,7 +95,7 @@ export function MealCard({
   copyBusy?: boolean;
   readOnly?: boolean;
   wrapItemNames?: boolean;
-  proteinShare?: string | null;
+  proteinShare?: ReactNode;
   defaultFoldedEmpty?: boolean;
   className?: string;
   style?: CSSProperties;
@@ -100,6 +106,15 @@ export function MealCard({
   const [expandedEmpty, setExpandedEmpty] = useState(false);
   const holdFired = useRef(false);
   const holdTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (holdTimer.current != null) {
+        window.clearTimeout(holdTimer.current);
+        holdTimer.current = null;
+      }
+    };
+  }, []);
   const totals = sumMealItems(items);
   const copy =
     !readOnly &&
@@ -305,10 +320,14 @@ export function MealCard({
         </div>
       )}
 
-      {!compact && items.length > 0 && proteinShare ? (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {proteinShare}
-        </p>
+      {!compact && items.length > 0 && proteinShare != null ? (
+        typeof proteinShare === "string" ? (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {proteinShare}
+          </p>
+        ) : (
+          proteinShare
+        )
       ) : null}
 
       {showFill || showAdd || showCapture ? (
@@ -367,6 +386,12 @@ export function MealCard({
                 }
               }}
               onPointerLeave={() => {
+                if (holdTimer.current != null) {
+                  window.clearTimeout(holdTimer.current);
+                  holdTimer.current = null;
+                }
+              }}
+              onPointerCancel={() => {
                 if (holdTimer.current != null) {
                   window.clearTimeout(holdTimer.current);
                   holdTimer.current = null;
