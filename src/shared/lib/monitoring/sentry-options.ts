@@ -12,13 +12,16 @@ export function sentryRelease(): string | undefined {
   return raw && raw.length > 0 ? raw : undefined;
 }
 
-export function baseSentryInitOptions(dsn: string | undefined): Options {
+export function baseSentryInitOptions(
+  dsn: string | undefined,
+  environment: string = sentryEnvironment(),
+): Options {
   return {
     dsn,
     enabled: Boolean(dsn),
-    environment: sentryEnvironment(),
+    environment,
     release: sentryRelease(),
-    tracesSampleRate: sentryEnvironment() === "production" ? 0.05 : 0,
+    tracesSampleRate: environment === "production" ? 0.05 : 0,
     beforeSend(event: ErrorEvent) {
       return scrubSentryEvent(event);
     },
