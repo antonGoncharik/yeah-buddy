@@ -1,3 +1,4 @@
+import { getServerEnv } from "@/shared/config/index.server";
 import { LOAD_FAILED } from "@/shared/lib/core";
 
 import { GET, POST } from "./route";
@@ -10,6 +11,15 @@ function assertEqual(actual: unknown, expected: unknown, label: string) {
   }
 }
 
+function serverEnvConfigured(): boolean {
+  try {
+    getServerEnv();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function cronRequest() {
   return new Request("https://app.test/api/cron/author-digest");
 }
@@ -17,11 +27,20 @@ function cronRequest() {
 export default (async () => {
   for (const call of [GET, POST]) {
     const response = await call(cronRequest());
-    assertEqual(response.status, 500, "digest cron without server env");
-    assertEqual(
-      await response.json(),
-      { error: LOAD_FAILED },
-      "digest cron body",
-    );
+    if (serverEnvConfigured()) {
+      assertEqual(response.status, 401, "digest cron is unauthorized");
+      assertEqual(
+        await response.json(),
+        { error: "Unauthorized" },
+        "digest cron body",
+      );
+    } else {
+      assertEqual(response.status, 500, "digest cron without server env");
+      assertEqual(
+        await response.json(),
+        { error: LOAD_FAILED },
+        "digest cron body",
+      );
+    }
   }
 })();

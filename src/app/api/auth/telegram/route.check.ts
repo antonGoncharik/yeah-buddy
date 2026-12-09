@@ -1,3 +1,4 @@
+import { getServerEnv } from "@/shared/config/index.server";
 import { LOAD_FAILED, OPEN_VIA_BOT } from "@/shared/lib/core";
 
 import { POST } from "./route";
@@ -7,6 +8,15 @@ function assertEqual(actual: unknown, expected: unknown, label: string) {
   const right = JSON.stringify(expected);
   if (left !== right) {
     throw new Error(`${label}: got ${left}, expected ${right}`);
+  }
+}
+
+function serverEnvConfigured(): boolean {
+  try {
+    getServerEnv();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -34,14 +44,23 @@ export default (async () => {
   assertEqual(await blank.json(), { error: OPEN_VIA_BOT }, "blank copy");
 
   const spaced = await post(JSON.stringify({ initData: "   " }));
-  assertEqual(
-    spaced.status,
-    500,
-    "spaces are a body, then the server is not configured",
-  );
-  assertEqual(
-    await spaced.json(),
-    { error: LOAD_FAILED },
-    "spaces fail closed",
-  );
+  if (serverEnvConfigured()) {
+    assertEqual(spaced.status, 401, "spaced init data is rejected");
+    assertEqual(
+      await spaced.json(),
+      { error: OPEN_VIA_BOT },
+      "spaced init data copy",
+    );
+  } else {
+    assertEqual(
+      spaced.status,
+      500,
+      "spaces are a body, then the server is not configured",
+    );
+    assertEqual(
+      await spaced.json(),
+      { error: LOAD_FAILED },
+      "spaces fail closed",
+    );
+  }
 })();
