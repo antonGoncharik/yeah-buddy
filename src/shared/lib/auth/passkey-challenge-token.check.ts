@@ -34,6 +34,25 @@ export default (async () => {
   );
   assertEqual(await readPasskeyChallengeToken("nope", secret), null, "garbage");
 
+  const shortToken = await createPasskeyChallengeToken(
+    { purpose: "login", challenge: "short" },
+    secret,
+  );
+  assertEqual(
+    await readPasskeyChallengeToken(shortToken, secret),
+    null,
+    "short challenge rejected",
+  );
+  const spaced = await createPasskeyChallengeToken(
+    { purpose: "login", challenge: "abcdefghijklmnop qrstuvwxyz" },
+    secret,
+  );
+  assertEqual(
+    await readPasskeyChallengeToken(spaced, secret),
+    null,
+    "challenge charset rejected",
+  );
+
   const registerToken = await createPasskeyChallengeToken(
     { purpose: "register", challenge },
     secret,

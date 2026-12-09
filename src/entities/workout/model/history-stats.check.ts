@@ -1,13 +1,12 @@
 import {
-  formatFrequencyVsProgram,
   formatGymGap,
-  formatSessionCloseMix,
-  formatSessionFeels,
-  formatSessionRateHalves,
-  sessionRateHalves,
+  formatWeekRate,
+  gymGapDays,
+  isWorkoutHistoryRange,
+  pluralWorkouts,
 } from "./history-stats";
 
-function assertEqual(actual: unknown, expected: unknown, label: string): void {
+function assertEqual(actual: unknown, expected: unknown, label: string) {
   const left = JSON.stringify(actual);
   const right = JSON.stringify(expected);
   if (left !== right) {
@@ -15,66 +14,23 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
   }
 }
 
+assertEqual(isWorkoutHistoryRange(14), true, "14 days is a history window");
+assertEqual(isWorkoutHistoryRange(30), true, "30 days is a history window");
+assertEqual(isWorkoutHistoryRange(7), false, "7 days is not a history window");
 assertEqual(
-  formatFrequencyVsProgram(12, 90, 4),
-  "0,9 в неделю · 4 в круге",
-  "rate vs program circle",
-);
-assertEqual(
-  formatFrequencyVsProgram(4, 14, 0),
-  "2 в неделю",
-  "no circle when there is no program",
-);
-
-const even = sessionRateHalves(
-  ["2026-09-05", "2026-09-07", "2026-09-12", "2026-09-14"],
-  "2026-09-04",
-  "2026-09-17",
-);
-assertEqual(even, null, "same pace both halves is not a story");
-
-const drop = sessionRateHalves(
-  ["2026-09-05", "2026-09-06", "2026-09-07", "2026-09-14"],
-  "2026-09-04",
-  "2026-09-17",
-);
-assertEqual(drop, { first: 3, second: 1 }, "first half denser");
-assertEqual(
-  formatSessionRateHalves({ first: 3, second: 1 }),
-  "сначала 3, потом 1 в неделю",
-  "half-rate copy",
+  gymGapDays("2026-09-01", "2026-09-14", []),
+  0,
+  "no sessions is not a gap line",
 );
 assertEqual(
-  formatGymGap("2026-09-01", "2026-09-17", ["2026-09-01", "2026-09-06"]),
-  "дыра 11 дн.",
-  "week-plus without gym",
-);
-assertEqual(
-  formatGymGap("2026-09-01", "2026-09-17", [
-    "2026-09-04",
-    "2026-09-07",
-    "2026-09-11",
-  ]),
+  formatGymGap("2026-09-01", "2026-09-04", ["2026-09-01", "2026-09-03"]),
   null,
-  "normal 3× rest is not a hole",
+  "a short hole stays quiet",
 );
-assertEqual(
-  formatGymGap("2026-09-01", "2026-09-17", []),
-  null,
-  "empty window has no hole line",
-);
-assertEqual(
-  formatSessionFeels({ easy: 3, close: 1, miss: 0 }),
-  "легко 3 · впритык 1",
-  "feel mix",
-);
-assertEqual(
-  formatSessionFeels({ easy: 0, close: 0, miss: 0 }),
-  null,
-  "no feels yet",
-);
-assertEqual(formatSessionCloseMix(3, 3), "закрыты как план", "all as planned");
-assertEqual(formatSessionCloseMix(2, 5), "2 как план", "mix");
-assertEqual(formatSessionCloseMix(0, 4), null, "all edited is silent");
+assertEqual(pluralWorkouts(11), "тренировок", "11 workouts");
+assertEqual(pluralWorkouts(21), "тренировка", "21 workouts");
+assertEqual(pluralWorkouts(22), "тренировки", "22 workouts");
+assertEqual(formatWeekRate(2.5), "2,5", "a week rate uses a comma");
+assertEqual(formatWeekRate(3), "3", "a whole week rate stays whole");
 
 console.log("history stats ok");

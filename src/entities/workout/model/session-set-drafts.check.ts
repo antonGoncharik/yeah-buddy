@@ -6,6 +6,9 @@ import {
   draftMatchesPlan,
   formatVisibleSetLine,
   loggedSetPatch,
+  parseInteger,
+  parseRir,
+  plannedLogPatch,
   sessionHasSetEdits,
   stepDraftValue,
   visibleSetRirLabel,
@@ -230,6 +233,18 @@ assertEqual(
     actual_rir: 1,
   },
   "bodyweight logs the reps without kilograms",
+);
+
+assertEqual(parseRir("2,4"), 2, "rir rounds");
+assertEqual(parseRir("11"), null, "rir stops at 10");
+assertEqual(parseRir(""), null, "a blank rir drops");
+assertEqual(parseInteger("1,6"), 2, "reps round");
+assertEqual(parseInteger("0"), null, "zero reps drop");
+assertEqual(plannedLogPatch(set)?.actual_reps, 5, "the plan can be logged");
+assertEqual(
+  plannedLogPatch({ ...set, planned_weight: 0 }),
+  null,
+  "a zero plan cannot be logged",
 );
 
 console.log("session drafts close kind ok");

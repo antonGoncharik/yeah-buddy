@@ -5,6 +5,7 @@ import {
   classifyOutboxFlushError,
   MAX_OUTBOX_RETRY_ATTEMPTS,
   outboxBackoffMs,
+  readFlushErrorMeta,
 } from "./outbox-flush-policy";
 
 function assert(condition: boolean, label: string) {
@@ -33,8 +34,31 @@ assert(
   classifyOutboxFlushError(new ApiError("down", 503, null)) === "retryable",
   "503 retryable",
 );
+assert(
+  classifyOutboxFlushError(new ApiError("conflict", 409, null)) === "retryable",
+  "409 retryable",
+);
+assert(
+  classifyOutboxFlushError(new TypeError("Failed to fetch")) === "retryable",
+  "network retryable",
+);
+assert(
+  classifyOutboxFlushError(new Error("nope")) === "terminal",
+  "unknown terminal",
+);
+assert(
+  JSON.stringify(readFlushErrorMeta(new ApiError("bad", 422, null))) ===
+    JSON.stringify({ status: 422, message: "bad" }),
+  "api error meta",
+);
+assert(
+  JSON.stringify(readFlushErrorMeta("x")) ===
+    JSON.stringify({ status: null, message: "sync failed" }),
+  "unknown error meta",
+);
 
 assert(outboxBackoffMs(1) === 1_000, "backoff start");
+assert(outboxBackoffMs(0) === 1_000, "backoff floor");
 assert(outboxBackoffMs(5) === 16_000, "backoff grows");
 assert(outboxBackoffMs(20) === 30_000, "backoff cap");
 
