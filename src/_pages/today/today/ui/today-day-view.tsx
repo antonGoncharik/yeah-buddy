@@ -11,7 +11,6 @@ import type {
   MealType,
   NamedMealHint,
 } from "@/entities/nutrition";
-import { todayStatusLine } from "@/entities/nutrition";
 import type {
   EarlyHabitSnapshot,
   HabitBridgeSnapshot,
@@ -319,14 +318,6 @@ export function TodayDayView({
     </SmoothCollapse>
   );
 
-  const todayLine =
-    date === today && dayHasItems
-      ? todayStatusLine({
-          protein: fact.protein,
-          targetProtein: shownDay.target_protein,
-        })
-      : null;
-
   const extraNodes = [weekShare, reviewBlock].filter((node) => node != null);
   const todayExtras =
     !dayHasItems || extraNodes.length === 0 ? null : extraNodes.length === 1 ? (
@@ -426,12 +417,6 @@ export function TodayDayView({
         />
 
         {closeTheDay}
-
-        {todayLine ? (
-          <p className="px-0.5 text-sm leading-snug text-muted-foreground">
-            {todayLine}
-          </p>
-        ) : null}
       </div>
 
       <div className="flex flex-col gap-3 pt-0.5">

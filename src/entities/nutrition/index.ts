@@ -71,7 +71,6 @@ export {
   eveningMacroGapLine,
   MACRO_GAP_PROTEIN_MIN,
   macroGapProteinOffers,
-  todayStatusLine,
 } from "./model/macro-gap-hint";
 export {
   macroOverGoal,
