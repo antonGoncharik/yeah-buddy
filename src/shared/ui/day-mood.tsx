@@ -59,14 +59,13 @@ export function useDayMood() {
 
 export function DayBackdrop() {
   const { mood } = useDayMood();
-  const { backdrop, palette } = useTheme();
+  const { backdrop } = useTheme();
 
   if (backdrop === "clean") {
     return null;
   }
 
   const showDoodles = backdrop === "doodles";
-  const customPalette = palette !== "warm";
 
   return (
     <div
@@ -74,12 +73,7 @@ export function DayBackdrop() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <div className="absolute inset-x-0 top-0 z-[1] h-[calc(var(--app-safe-top)+6.75rem)] bg-[linear-gradient(to_bottom,var(--background)_calc(var(--app-safe-top)+3rem),transparent)]" />
-      <div
-        className={cn(
-          "absolute inset-0 transition-opacity duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
-          mood == null || customPalette ? "opacity-100" : "opacity-0",
-        )}
-      >
+      <div className="absolute inset-0">
         <PaletteGlowBackdrop />
       </div>
       <div
@@ -88,7 +82,7 @@ export function DayBackdrop() {
           mood === "rest" ? "opacity-100" : "opacity-0",
         )}
       >
-        <RestBackdrop showGlow={!customPalette} showDoodles={showDoodles} />
+        <RestBackdrop showDoodles={showDoodles} />
       </div>
       <div
         className={cn(
@@ -96,7 +90,7 @@ export function DayBackdrop() {
           mood === "training" ? "opacity-100" : "opacity-0",
         )}
       >
-        <TrainingBackdrop showGlow={!customPalette} showDoodles={showDoodles} />
+        <TrainingBackdrop showDoodles={showDoodles} />
       </div>
       <div
         className={cn(
@@ -104,11 +98,7 @@ export function DayBackdrop() {
           mood === "deload" ? "opacity-100" : "opacity-0",
         )}
       >
-        <TrainingBackdrop
-          deload
-          showGlow={!customPalette}
-          showDoodles={showDoodles}
-        />
+        <TrainingBackdrop deload showDoodles={showDoodles} />
       </div>
       <svg
         aria-hidden
@@ -149,21 +139,9 @@ function PaletteGlowBackdrop() {
   );
 }
 
-function RestBackdrop({
-  showGlow = true,
-  showDoodles = true,
-}: {
-  showGlow?: boolean;
-  showDoodles?: boolean;
-}) {
+function RestBackdrop({ showDoodles = true }: { showDoodles?: boolean }) {
   return (
     <>
-      {showGlow ? (
-        <>
-          <div className="absolute inset-0 bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.84_0.07_132_/_0.55),transparent_66%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.4_0.07_142_/_0.5),transparent_68%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(70%_45%_at_8%_108%,oklch(0.76_0.07_145_/_0.3),transparent_62%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(70%_45%_at_8%_108%,oklch(0.34_0.06_145_/_0.38),transparent_62%)]" />
-        </>
-      ) : null}
       {showDoodles ? (
         <svg
           aria-hidden
@@ -202,11 +180,9 @@ function RestBackdrop({
 
 function TrainingBackdrop({
   deload = false,
-  showGlow = true,
   showDoodles = true,
 }: {
   deload?: boolean;
-  showGlow?: boolean;
   showDoodles?: boolean;
 }) {
   const plates: 1 | 3 = deload ? 1 : 3;
@@ -214,24 +190,6 @@ function TrainingBackdrop({
 
   return (
     <>
-      {showGlow ? (
-        <>
-          <div
-            className={
-              deload
-                ? "absolute inset-0 bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.94_0.02_52_/_0.24),transparent_68%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.38_0.025_40_/_0.26),transparent_70%)]"
-                : "absolute inset-0 bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.84_0.08_52_/_0.55),transparent_66%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(120%_85%_at_50%_-18%,oklch(0.48_0.12_42_/_0.55),transparent_68%)]"
-            }
-          />
-          <div
-            className={
-              deload
-                ? "absolute inset-0 bg-[radial-gradient(70%_45%_at_92%_108%,oklch(0.88_0.02_50_/_0.1),transparent_62%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(70%_45%_at_92%_108%,oklch(0.32_0.02_40_/_0.2),transparent_62%)]"
-                : "absolute inset-0 bg-[radial-gradient(70%_45%_at_92%_108%,oklch(0.76_0.09_42_/_0.28),transparent_62%)] transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none dark:bg-[radial-gradient(70%_45%_at_92%_108%,oklch(0.36_0.1_36_/_0.42),transparent_62%)]"
-            }
-          />
-        </>
-      ) : null}
       {showDoodles ? (
         <svg
           aria-hidden

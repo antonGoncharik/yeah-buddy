@@ -157,9 +157,7 @@ export function WorkoutScheduleCalendar({
                     <Check
                       className={cn(
                         "size-2.5",
-                        isSelected
-                          ? "text-primary-foreground"
-                          : "text-emerald-600 dark:text-emerald-400",
+                        isSelected ? "text-primary-foreground" : "text-success",
                       )}
                     />
                   ) : scheduled ? (
@@ -189,7 +187,7 @@ export function WorkoutScheduleCalendar({
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
             {selectedDay?.sessionStatus === "completed" ? (
-              <span className="max-w-36 truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="max-w-36 truncate text-xs font-medium text-success">
                 {selectedDay.templateName
                   ? `Выполнено: ${selectedDay.templateName}`
                   : "Тренировка выполнена"}

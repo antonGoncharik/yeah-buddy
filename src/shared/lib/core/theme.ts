@@ -1,44 +1,24 @@
 export const THEME_COOKIE = "yeah-buddy-theme";
 export const PALETTE_COOKIE = "yeah-buddy-palette";
 export const BACKDROP_COOKIE = "yeah-buddy-backdrop";
-export const LIGHT_THEME_COLOR = "#f4efe8";
-export const DARK_THEME_COLOR = "#120d0a";
+export const LIGHT_THEME_COLOR = "#f6f2ec";
+export const DARK_THEME_COLOR = "#2c241f";
 
 export type Theme = "light" | "dark";
 export type Palette = "warm" | "graphite" | "forest" | "cobalt";
 export type BackdropStyle = "doodles" | "glow" | "clean";
-type DaySurfaceMood = "rest" | "training" | "deload" | undefined;
-
-const SURFACE_HEX: Record<
-  Theme,
-  {
-    default: string;
-    rest: string;
-    training: string;
-    deload: string;
-  }
-> = {
-  light: {
-    default: LIGHT_THEME_COLOR,
-    rest: "#e8f0e4",
-    training: "#f5eae1",
-    deload: "#f5f1ec",
-  },
-  dark: {
-    default: DARK_THEME_COLOR,
-    rest: "#071109",
-    training: "#110604",
-    deload: "#130f0d",
-  },
+const SURFACE_HEX: Record<Theme, string> = {
+  light: LIGHT_THEME_COLOR,
+  dark: DARK_THEME_COLOR,
 };
 
 const PALETTE_SURFACE_HEX: Record<
   Exclude<Palette, "warm">,
   Record<Theme, string>
 > = {
-  graphite: { light: "#f2f3f6", dark: "#0c0d10" },
-  forest: { light: "#edf3ee", dark: "#09110d" },
-  cobalt: { light: "#f2f5fb", dark: "#0a101d" },
+  graphite: { light: "#f4f5f8", dark: "#1c1e26" },
+  forest: { light: "#eef4ef", dark: "#14241c" },
+  cobalt: { light: "#f3f6fc", dark: "#141c2e" },
 };
 
 type TelegramWebApp = {
@@ -97,11 +77,7 @@ function resolveCurrentSurfaceHex(explicitTheme?: Theme): string {
   if (palette !== "warm") {
     return PALETTE_SURFACE_HEX[palette][theme];
   }
-  const day = root.dataset.day as DaySurfaceMood;
-  if (day === "rest" || day === "training" || day === "deload") {
-    return SURFACE_HEX[theme][day];
-  }
-  return SURFACE_HEX[theme].default;
+  return SURFACE_HEX[theme];
 }
 
 export function refreshSystemChromeColors(explicitTheme?: Theme) {

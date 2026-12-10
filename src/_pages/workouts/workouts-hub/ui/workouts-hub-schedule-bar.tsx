@@ -103,7 +103,7 @@ export function WorkoutsHubScheduleBar({
                 </span>
                 <span className="flex h-4 w-full items-center justify-center px-0.5">
                   {completed ? (
-                    <span className="flex size-4 items-center justify-center rounded-full bg-emerald-500/18 text-emerald-700 dark:text-emerald-400">
+                    <span className="flex size-4 items-center justify-center rounded-full bg-success/15 text-success">
                       <Check className="size-2.5 stroke-[2.8]" />
                     </span>
                   ) : scheduled || plannedSession ? (

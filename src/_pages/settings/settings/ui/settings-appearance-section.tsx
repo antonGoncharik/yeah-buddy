@@ -21,37 +21,37 @@ const PALETTE_OPTIONS: Array<{
   {
     id: "warm",
     label: "Тёплая",
-    hint: "Цвет дня",
+    hint: "Персик",
     swatches: {
-      light: ["#f4efe8", "#ffffff", "#b05e34"],
-      dark: ["#19130f", "#271f1a", "#d9925c"],
+      light: ["#f6f2ec", "#fffcf8", "#c46238"],
+      dark: ["#2c241f", "#3a312b", "#e8a06a"],
     },
   },
   {
     id: "graphite",
     label: "Графит",
-    hint: "OLED-тёмная",
+    hint: "Индиго",
     swatches: {
-      light: ["#f2f3f6", "#ffffff", "#4d59c9"],
-      dark: ["#0c0d10", "#1a1c22", "#8396f2"],
+      light: ["#f4f5f8", "#fcfcfd", "#3d4ad4"],
+      dark: ["#1c1e26", "#2a2d38", "#8ea2f2"],
     },
   },
   {
     id: "forest",
     label: "Хвоя",
-    hint: "Спокойная",
+    hint: "Изумруд",
     swatches: {
-      light: ["#edf3ee", "#fbfdfb", "#2d8356"],
-      dark: ["#0d1711", "#18261e", "#63c894"],
+      light: ["#eef4ef", "#fbfdfb", "#1d8a55"],
+      dark: ["#14241c", "#24362c", "#5dce96"],
     },
   },
   {
     id: "cobalt",
     label: "Кобальт",
-    hint: "Чистый контраст",
+    hint: "Синий",
     swatches: {
-      light: ["#f2f5fb", "#ffffff", "#3066e0"],
-      dark: ["#0d1323", "#18223a", "#6ea0ff"],
+      light: ["#f3f6fc", "#fcfdff", "#2f62d8"],
+      dark: ["#141c2e", "#243044", "#7aa8ff"],
     },
   },
 ];
@@ -109,10 +109,10 @@ export function SettingsAppearanceSection({
                   setPalette(option.id);
                 }}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.98]",
+                  "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-[transform,border-color,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.98]",
                   active
-                    ? "border-primary/45 bg-primary/[0.08] ring-1 ring-inset ring-primary/20"
-                    : "border-border/65 bg-card/60 hover:bg-muted/50",
+                    ? "border-primary/40 bg-primary/[0.08]"
+                    : "border-border/40 bg-muted/30",
                 )}
               >
                 <span

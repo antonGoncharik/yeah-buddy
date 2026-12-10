@@ -119,11 +119,11 @@ export function useTodayScreen({
 
   useEffect(() => {
     if (!data.contentReady || !shownDay) {
-      setMood(null);
       return;
     }
 
     setMood(effectiveTraining ? "training" : "rest");
+    return () => setMood(null);
   }, [data.contentReady, effectiveTraining, shownDay, setMood]);
 
   const visibleMeals = useMemo(

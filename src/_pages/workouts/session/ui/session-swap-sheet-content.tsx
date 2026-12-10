@@ -74,7 +74,7 @@ export function SessionSwapSheetContent({
         </p>
       ) : null}
       {muscleSore ? (
-        <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs leading-snug text-amber-800 dark:text-amber-300">
+        <p className="rounded-xl bg-warning/10 px-3 py-2 text-xs leading-snug text-warning">
           Эта мышца отмечена как уставшая — замена останется в той же зоне.
         </p>
       ) : null}
