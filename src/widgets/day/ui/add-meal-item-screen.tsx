@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -11,9 +10,9 @@ import {
 } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { calcMacrosFromPer100, formatGrams } from "@/entities/nutrition";
-import { cn, LOAD_FAILED, reportActionError } from "@/shared/lib/core";
+import { LOAD_FAILED, reportActionError } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button } from "@/shared/ui/button";
 import { StickyActions } from "@/shared/ui/sticky-actions";
 import { useUndoToast } from "@/shared/ui/undo-toast-provider";
 import {
@@ -197,9 +196,17 @@ export function AddMealItemScreen({
         quickAddLabel={quickAdd ? quickAddPortionLabel : undefined}
         quickAddPendingId={addingId}
         onCatalogAdded={(food) => pickFood(food)}
-        listClassName={added.count > 0 ? "pb-40" : "pb-24"}
+        listClassName={added.count > 0 ? "pb-28" : undefined}
         topSlot={
           <div className="flex flex-col gap-2">
+            <div className="flex justify-end">
+              <Link
+                href={newFoodHref}
+                className="text-sm font-semibold text-primary"
+              >
+                + Новый продукт
+              </Link>
+            </div>
             <MealLogActions
               lumpHrefBase={lumpHrefBase}
               plateHref={plateHref}
@@ -209,31 +216,17 @@ export function AddMealItemScreen({
           </div>
         }
         stickyActions={
-          <StickyActions>
-            {quickAdd && added.count > 0 ? (
+          quickAdd && added.count > 0 ? (
+            <StickyActions>
               <Button
                 type="button"
-                className="h-14 w-full text-base font-semibold"
+                className="h-14 w-full rounded-xl text-base font-semibold"
                 onClick={() => router.push(quickAdd.doneHref)}
               >
                 {addedMealDoneLabel(added.count, added.kcal)}
               </Button>
-            ) : null}
-            <Link
-              href={newFoodHref}
-              className={cn(
-                buttonVariants({
-                  variant: added.count > 0 ? "outline" : "default",
-                }),
-                added.count > 0
-                  ? "h-12 w-full gap-2 text-base"
-                  : "h-14 w-full gap-2 text-lg",
-              )}
-            >
-              <Plus className="size-5" aria-hidden />
-              Новый продукт
-            </Link>
-          </StickyActions>
+            </StickyActions>
+          ) : null
         }
       />
     </>

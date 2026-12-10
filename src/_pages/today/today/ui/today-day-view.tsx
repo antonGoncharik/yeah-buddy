@@ -389,22 +389,20 @@ export function TodayDayView({
           summaryOpen={summaryOpen}
           onToggleSummary={() => setSummaryOpen((open) => !open)}
           onSwitchType={switchDay}
+          weightHint={
+            !viewOnly &&
+            date === today &&
+            shownDay.body_weight == null &&
+            !summaryOpen
+              ? `Записать вес${
+                  lastBodyWeight != null
+                    ? ` · было ${formatBodyWeight(lastBodyWeight)} кг`
+                    : ""
+                }`
+              : null
+          }
+          onRecordWeight={openMorningWeight}
         />
-        {!viewOnly &&
-        date === today &&
-        shownDay.body_weight == null &&
-        !summaryOpen ? (
-          <button
-            type="button"
-            className="card-surface flex min-h-11 items-center px-3.5 py-2 text-left text-sm font-medium"
-            onClick={openMorningWeight}
-          >
-            Записать вес
-            {lastBodyWeight != null
-              ? ` · было ${formatBodyWeight(lastBodyWeight)} кг`
-              : ""}
-          </button>
-        ) : null}
         {scoreBlock}
         {canCloseProtein ? (
           <MemoTodayProteinClose

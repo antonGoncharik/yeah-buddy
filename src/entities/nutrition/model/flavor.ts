@@ -226,7 +226,7 @@ export function proteinWeekLine(hits: number): string | null {
 }
 
 export const REST_DONE_LABEL = "Погнали.";
-export const SKIP_SESSION_LABEL = "Не сегодня.";
+export const SKIP_SESSION_LABEL = "Не сегодня";
 export const DARK_THEME_LABEL = "Тёмная";
 export const OVERFLOW_KCAL_LABEL = "Ну, праздник.";
 export const PROTEIN_CLOSED_LABEL = "закрыт";

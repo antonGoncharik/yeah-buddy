@@ -182,7 +182,7 @@ export function SessionWeightRuler({
         aria-hidden
       >
         <div className="h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-primary" />
-        <div className="h-8 w-[2.5px] rounded-full bg-primary" />
+        <div className="h-6 w-px rounded-full bg-primary" />
       </div>
       <div
         ref={scrollRef}
@@ -231,25 +231,26 @@ export function SessionWeightRuler({
             return (
               <div
                 key={kg}
-                className="relative flex h-full shrink-0 flex-col items-center justify-end pb-4"
+                className="relative flex h-full shrink-0 flex-col items-center justify-end gap-1 pb-1"
                 style={{ width: ITEM_WIDTH_PX, scrollSnapAlign: "center" }}
               >
                 <div
                   className={cn(
-                    "w-0.5 rounded-full bg-foreground",
-                    major && "h-7 opacity-80",
-                    !major && mid && "h-4 opacity-45",
-                    !major && !mid && "h-2.5 opacity-25",
+                    "w-px rounded-full bg-foreground",
+                    major && "h-5 opacity-70",
+                    !major && mid && "h-3 opacity-40",
+                    !major && !mid && "h-2 opacity-25",
                   )}
                 />
-                {major ? (
-                  <span
-                    aria-hidden
-                    className="font-num pointer-events-none absolute bottom-0.5 text-[10px] leading-none text-muted-foreground"
-                  >
-                    {kg}
-                  </span>
-                ) : null}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "font-num h-3 text-[10px] leading-none text-muted-foreground",
+                    major ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  {major ? kg : "0"}
+                </span>
               </div>
             );
           })}

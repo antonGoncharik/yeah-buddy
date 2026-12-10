@@ -167,6 +167,18 @@ export function SessionSetEditor({
               {planLine}
             </span>
           </p>
+          {!disabled && offPlan ? (
+            <button
+              type="button"
+              className="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+              onClick={() => {
+                haptic("tap");
+                onDraft(draftFromPlan(set));
+              }}
+            >
+              По плану
+            </button>
+          ) : null}
           {!disabled ? (
             <button
               type="button"
@@ -267,19 +279,6 @@ export function SessionSetEditor({
             disabled={disabled}
             onDraft={onDraft}
           />
-        ) : null}
-        {!disabled && offPlan ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full text-base"
-            onClick={() => {
-              haptic("tap");
-              onDraft(draftFromPlan(set));
-            }}
-          >
-            По плану
-          </Button>
         ) : null}
         {onLog && !disabled ? (
           <Button

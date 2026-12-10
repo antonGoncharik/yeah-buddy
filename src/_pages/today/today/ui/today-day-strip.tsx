@@ -24,6 +24,8 @@ export function TodayDayStrip({
   summaryOpen,
   onToggleSummary,
   onSwitchType,
+  weightHint = null,
+  onRecordWeight,
 }: {
   training: boolean;
   gymEnabled: boolean;
@@ -39,6 +41,8 @@ export function TodayDayStrip({
   summaryOpen: boolean;
   onToggleSummary: () => void;
   onSwitchType: (dayType: DayType) => Promise<void>;
+  weightHint?: string | null;
+  onRecordWeight?: () => void;
 }) {
   const kcalOver = remainingKcal < 0;
   const proteinClosed = remainingProtein <= 0 && factProtein > 0;
@@ -63,8 +67,8 @@ export function TodayDayStrip({
   return (
     <div
       className={cn(
-        "card-surface flex flex-wrap items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_9%,var(--card)),var(--card)_62%)] p-2",
-        proteinClosed ? "border-primary/35" : "border-primary/20",
+        "card-surface flex flex-wrap items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_7%,var(--card)),var(--card)_70%)] p-2",
+        proteinClosed ? "border-primary/25" : "border-border/50",
       )}
     >
       {gymEnabled ? (
@@ -77,7 +81,7 @@ export function TodayDayStrip({
               ? "Сейчас тренировка. Переключить на отдых"
               : "Сейчас отдых. Переключить на тренировку"
           }
-          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-border/70 bg-muted/55 p-1 pr-2 text-sm font-semibold shadow-2xs transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-muted/70 p-1 pr-2.5 text-sm font-semibold transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-60"
           disabled={busy || viewOnly}
           onClick={() => {
             haptic("tap");
@@ -246,6 +250,18 @@ export function TodayDayStrip({
 
         <FoldChevron open={summaryOpen} />
       </button>
+      {weightHint && onRecordWeight ? (
+        <button
+          type="button"
+          className="mt-0.5 flex min-h-10 w-full basis-full items-center border-t border-border/35 px-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          onClick={() => {
+            haptic("tap");
+            onRecordWeight();
+          }}
+        >
+          {weightHint}
+        </button>
+      ) : null}
     </div>
   );
 }

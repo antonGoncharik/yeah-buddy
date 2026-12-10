@@ -74,7 +74,7 @@ export function FoodList({
   return (
     <ul className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
       {foods.map((food) => (
-        <li key={food.id} className="flex items-stretch">
+        <li key={food.id} className="flex items-center gap-2">
           {onQuickAdd && hrefForFood ? (
             <Link href={hrefForFood(food)} className={rowClass}>
               <FoodListBody food={food} wrapNames={wrapNames} />
@@ -182,7 +182,7 @@ function QuickPortionButton({
   return (
     <button
       type="button"
-      className="my-1.5 mr-1 inline-flex min-h-11 shrink-0 items-center self-center rounded-xl border border-primary/30 bg-primary/10 px-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/16 disabled:opacity-50"
+      className="inline-flex min-h-10 shrink-0 items-center self-center rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/16 disabled:opacity-50"
       disabled={pending}
       aria-label={`Добавить ${food.name}, ${label}`}
       onClick={onAdd}
@@ -213,8 +213,13 @@ function FoodListBody({
     yield_from_g: food.yield_from_g ?? null,
     yield_to_g: food.yield_to_g ?? null,
   });
+  const state =
+    food.state != null && food.state !== "as_is"
+      ? FOOD_STATE_LABELS[food.state].toLowerCase()
+      : null;
   const subtitle = [
     portion,
+    state,
     yieldPair
       ? `${formatYieldGrams(yieldPair.from_g)} → ${formatYieldGrams(yieldPair.to_g)}`
       : null,
@@ -222,11 +227,6 @@ function FoodListBody({
   ]
     .filter(Boolean)
     .join(" · ");
-  // State sits under the kcal so the macro line never gets pushed off-screen.
-  const state =
-    food.state != null && food.state !== "as_is"
-      ? FOOD_STATE_LABELS[food.state].toLowerCase()
-      : null;
 
   return (
     <>
@@ -255,10 +255,10 @@ function FoodListBody({
           </span>
         ) : null}
       </span>
-      <span className="shrink-0 text-right text-sm text-muted-foreground">
+      <span className="shrink-0 pl-1 text-right text-sm text-muted-foreground">
         <AlignedPair
           beside
-          className="grid-cols-[3rem_auto]"
+          className="grid-cols-[2.75rem_auto] gap-x-1"
           leading={
             <span className="font-num font-semibold text-foreground">
               {formatKcal(food.kcal_per_100)}
@@ -266,7 +266,6 @@ function FoodListBody({
           }
           trailing={<span className="text-xs">ккал</span>}
         />
-        {state ? <span className="block text-xs">{state}</span> : null}
       </span>
     </>
   );

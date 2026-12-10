@@ -97,7 +97,7 @@ export function SessionScreenBody({
   return (
     <>
       {session.status === "planned" || session.status === "skipped" ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {session.status === "planned" ? (
             <SessionScreenPlannedTools
               sessionId={session.id}

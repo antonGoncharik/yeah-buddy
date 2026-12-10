@@ -42,7 +42,7 @@ function TodayProteinClose({
           haptic("tap");
           setOpen(true);
         }}
-        className="card-surface flex min-h-11 w-full items-center justify-between gap-2 border-primary/18 px-3.5 py-2 text-left transition-[transform,background-color] duration-150 hover:bg-primary/5 active:scale-[0.985] disabled:opacity-60"
+        className="card-surface flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-[transform,background-color] duration-150 hover:bg-primary/5 active:scale-[0.985] disabled:opacity-60"
       >
         <span className="flex min-w-0 items-center gap-2 text-sm">
           <span

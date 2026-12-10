@@ -16,7 +16,7 @@ import { MealDictateLink, MealPlateLink } from "./meal-item-row";
 import { TodayTextMealForm } from "./today-text-meal-log";
 
 const captureTileClass =
-  "inline-flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border/65 bg-muted/45 px-1.5 py-1.5 text-[11px] leading-none font-medium text-muted-foreground transition-[background-color,color,transform,border-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/85 hover:text-foreground active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-transparent px-1 py-1 text-[11px] leading-none font-medium text-muted-foreground transition-[background-color,color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/50 hover:text-foreground active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0";
 
 export function MealLogActions({
   addHref,
@@ -115,7 +115,7 @@ export function MealLogActions({
             aria-expanded={captureOpen}
             className={cn(
               mealActionIconSegmentClass,
-              "w-auto grid-flow-col gap-1.5 px-2.5",
+              "w-auto min-w-0 grid-flow-col gap-3 px-3.5",
               captureOpen &&
                 "border-primary/25 bg-primary/12 text-primary hover:bg-primary/16 hover:text-primary",
             )}

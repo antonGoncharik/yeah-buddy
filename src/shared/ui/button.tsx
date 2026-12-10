@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-[0_1px_2px_oklch(0.2_0.04_45/18%),inset_0_1px_0_oklch(1_0_0/18%)] hover:bg-primary/90",
         outline:
-          "border border-border/80 bg-card/90 text-foreground shadow-[0_1px_2px_oklch(0.25_0.03_50/4%)] hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border border-border/45 bg-card/80 text-foreground hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "border border-primary/15 bg-[color-mix(in_oklch,var(--primary)_13%,var(--card))] text-foreground shadow-2xs hover:bg-[color-mix(in_oklch,var(--primary)_20%,var(--card))] aria-expanded:bg-[color-mix(in_oklch,var(--primary)_14%,var(--card))] aria-expanded:text-foreground dark:border-primary/20",
         ghost:

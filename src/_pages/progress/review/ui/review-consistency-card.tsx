@@ -85,9 +85,9 @@ export function ReviewConsistencyCard({
         </div>
 
         <div
-          className={cn("grid min-w-0 flex-1", compact ? "gap-1" : "gap-1.5")}
+          className={cn("grid w-fit max-w-full", compact ? "gap-1" : "gap-1.5")}
           style={{
-            gridTemplateColumns: `repeat(${grid.weeks.length}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${grid.weeks.length}, minmax(0, ${compact ? "0.9rem" : "1.35rem"}))`,
           }}
         >
           {grid.weeks.map((week) => (

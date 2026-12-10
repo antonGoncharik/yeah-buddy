@@ -99,8 +99,8 @@ export function SettingsScreen() {
       ? null
       : form.gym_enabled
         ? [
-            `Отдых: ${restKcal == null ? "—" : formatKcal(restKcal)} / Б ${formatMacro(Number(form.rest_protein) || 0)}`,
-            `Тренировка: ${trainingKcal == null ? "—" : formatKcal(trainingKcal)} / Б ${formatMacro(Number(form.training_protein) || 0)}`,
+            `Отдых ${restKcal == null ? "—" : formatKcal(restKcal)} · Б ${Math.round(Number(form.rest_protein) || 0)}`,
+            `Тренировка ${trainingKcal == null ? "—" : formatKcal(trainingKcal)} · Б ${Math.round(Number(form.training_protein) || 0)}`,
           ]
         : [
             `${restKcal == null ? "—" : formatKcal(restKcal)} / Б ${formatMacro(Number(form.rest_protein) || 0)}`,
@@ -131,7 +131,7 @@ export function SettingsScreen() {
             {!loading && form && goalLines ? (
               <button
                 type="button"
-                className="card-surface group animate-rise flex items-center gap-3.5 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-4 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-[color-mix(in_oklch,var(--primary)_9%,var(--card))] active:scale-[0.99]"
+                className="card-surface group animate-rise flex items-center gap-3.5 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-3.5 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-[color-mix(in_oklch,var(--primary)_9%,var(--card))] active:scale-[0.99]"
                 onClick={() => openPanel("goals")}
               >
                 <MarkBadge>
@@ -144,7 +144,7 @@ export function SettingsScreen() {
                   {goalLines.map((line) => (
                     <span
                       key={line}
-                      className="font-num mt-0.5 block text-[0.9375rem] font-semibold"
+                      className="font-num mt-0.5 block truncate text-[0.9375rem] font-semibold"
                     >
                       {line}
                     </span>

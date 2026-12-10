@@ -41,7 +41,7 @@ export function TodayNextSession({
   return (
     <Link
       href="/workouts"
-      className="card-surface group flex items-center gap-3 px-4 py-3 transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/40 active:scale-[0.99]"
+      className="card-surface group flex items-center gap-3 px-3.5 py-2.5 transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/40 active:scale-[0.99]"
     >
       <MarkBadge className="size-9 rounded-xl">
         <DumbbellDoodle className="h-3 w-6" />
