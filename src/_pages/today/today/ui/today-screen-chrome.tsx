@@ -58,7 +58,9 @@ export function TodayScreenChrome({
   const { mood } = useDayMood();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [scrolledPastStrip, setScrolledPastStrip] = useState(false);
+  const [chromeSolid, setChromeSolid] = useState(false);
   const pastStrip = useRef(false);
+  const chromeSolidRef = useRef(false);
   const titleDate = format(new Date(`${date}T00:00:00`), "d MMMM", {
     locale: ru,
   });
@@ -68,11 +70,15 @@ export function TodayScreenChrome({
   useEffect(() => {
     function onScroll() {
       const next = window.scrollY > 110;
-      if (pastStrip.current === next) {
-        return;
+      if (pastStrip.current !== next) {
+        pastStrip.current = next;
+        setScrolledPastStrip(next);
       }
-      pastStrip.current = next;
-      setScrolledPastStrip(next);
+      const solid = window.scrollY > 8;
+      if (chromeSolidRef.current !== solid) {
+        chromeSolidRef.current = solid;
+        setChromeSolid(solid);
+      }
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -106,10 +112,13 @@ export function TodayScreenChrome({
 
   return (
     <>
-      <div className="today-chrome" {...headerSwipe}>
+      <div
+        className={cn("today-chrome", chromeSolid && "today-chrome-scrolled")}
+        {...headerSwipe}
+      >
         <div className="today-chrome-head">
           <AppHeader
-            className="px-0 pt-1.5 pb-2.5"
+            className="px-0 py-3"
             title={titleDate}
             subtitle={
               viewOnly

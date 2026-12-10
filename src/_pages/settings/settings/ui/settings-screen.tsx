@@ -131,7 +131,7 @@ export function SettingsScreen() {
             {!loading && form && goalLines ? (
               <button
                 type="button"
-                className="card-surface group animate-rise flex items-center gap-3.5 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-4 py-3.5 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-[color-mix(in_oklch,var(--primary)_9%,var(--card))] active:scale-[0.99]"
+                className="card-surface group animate-rise flex items-center gap-3.5 px-4 py-3.5 text-left transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/40 active:scale-[0.99]"
                 onClick={() => openPanel("goals")}
               >
                 <MarkBadge>

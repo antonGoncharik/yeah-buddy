@@ -196,24 +196,24 @@
 }
 
 :root {
-  --background: oklch(0.968 0.01 78);
-  --foreground: oklch(0.23 0.03 46);
-  --card: oklch(0.996 0.004 82);
-  --card-foreground: oklch(0.23 0.03 46);
-  --popover: oklch(0.996 0.004 82);
-  --popover-foreground: oklch(0.23 0.03 46);
+  --background: oklch(0.974 0.006 95);
+  --foreground: oklch(0.24 0.02 70);
+  --card: oklch(0.996 0.003 95);
+  --card-foreground: oklch(0.24 0.02 70);
+  --popover: oklch(0.996 0.003 95);
+  --popover-foreground: oklch(0.24 0.02 70);
   --primary: oklch(0.52 0.145 42);
   --primary-foreground: oklch(0.99 0.008 85);
-  --secondary: oklch(0.945 0.014 78);
-  --secondary-foreground: oklch(0.26 0.03 46);
-  --muted: oklch(0.945 0.012 80);
-  --muted-foreground: oklch(0.44 0.028 52);
-  --accent: oklch(0.94 0.02 72);
-  --accent-foreground: oklch(0.26 0.036 44);
+  --secondary: oklch(0.95 0.008 95);
+  --secondary-foreground: oklch(0.27 0.02 70);
+  --muted: oklch(0.952 0.007 95);
+  --muted-foreground: oklch(0.45 0.018 75);
+  --accent: oklch(0.945 0.012 88);
+  --accent-foreground: oklch(0.27 0.022 70);
   --destructive: oklch(0.52 0.19 25);
   --success: oklch(0.48 0.12 155);
   --warning: oklch(0.58 0.14 75);
-  --border: oklch(0.89 0.012 78);
+  --border: oklch(0.9 0.006 95);
   --input: oklch(0.4 0.04 48);
   --input-bg: oklch(0.998 0.003 82);
   --ring: oklch(0.52 0.145 42);
@@ -576,10 +576,10 @@ html.dark[data-palette="cobalt"] {
 }
 
 @utility app-chrome-bar {
-  border-top: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
-  background-color: color-mix(in oklch, var(--background) 84%, transparent);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background-color: color-mix(in srgb, var(--background) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
 }
 
 @utility today-chrome {
@@ -588,12 +588,17 @@ html.dark[data-palette="cobalt"] {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 45%, transparent);
-  background-color: color-mix(in oklch, var(--background) 86%, transparent);
-  padding-bottom: 0.75rem;
-  backdrop-filter: blur(16px) saturate(1.25);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  gap: 0.5rem;
+  margin-inline: -1.125rem;
+  padding-inline: 1.125rem;
+  background-color: transparent;
+}
+
+.today-chrome-scrolled {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  background-color: color-mix(in srgb, var(--background) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
 }
 
 @utility today-chrome-head {
@@ -627,13 +632,13 @@ html[data-field-focus] .app-bottom-nav {
   background-color: var(--background);
   background-image: linear-gradient(
     to bottom,
-    color-mix(in oklch, var(--background) 82%, transparent),
+    color-mix(in srgb, var(--background) 82%, transparent),
     var(--background) 1.5rem
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 -12px 28px -14px
-    color-mix(in oklch, var(--foreground) 14%, transparent);
+    color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
 html[data-keyboard="open"] .app-sticky-actions {
@@ -742,11 +747,11 @@ html[data-field-focus] [data-sheet-body] {
 
 @utility card-surface {
   border-radius: var(--radius-2xl);
-  border: 1px solid color-mix(in oklch, var(--border) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
   background-color: var(--card);
   box-shadow:
     inset 0 1px 0 oklch(1 0 0 / 55%),
-    0 1px 1px oklch(0.24 0.03 50 / 3%);
+    0 1px 1px oklch(0 0 0 / 4%);
   transition:
     box-shadow var(--theme-duration) var(--ease-out-soft),
     border-color var(--theme-duration) var(--ease-out-soft),
@@ -755,8 +760,8 @@ html[data-field-focus] [data-sheet-body] {
 
 @utility surface-inset {
   border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in oklch, var(--border) 32%, transparent);
-  background-color: color-mix(in oklch, var(--muted) 42%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--border) 32%, transparent);
+  background-color: color-mix(in srgb, var(--muted) 46%, var(--card));
 }
 
 @utility screen-pad-x {
@@ -781,8 +786,8 @@ html[data-field-focus] [data-sheet-body] {
 @utility field-control {
   border-width: 1px;
   border-style: solid;
-  border-color: color-mix(in oklch, var(--border) 72%, transparent);
-  background-color: color-mix(in oklch, var(--muted) 52%, var(--card));
+  border-color: color-mix(in srgb, var(--border) 72%, transparent);
+  background-color: color-mix(in srgb, var(--muted) 52%, var(--card));
   color: var(--foreground);
   caret-color: var(--foreground);
   -webkit-appearance: none;

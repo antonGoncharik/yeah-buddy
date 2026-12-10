@@ -9,7 +9,7 @@ import {
 
 export function SettingsGoalsSkeleton() {
   return (
-    <div className="card-surface flex items-center gap-3.5 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,var(--card))] px-5 py-4">
+    <div className="card-surface flex items-center gap-3.5 px-5 py-4">
       <IconBone className="size-11 rounded-2xl" />
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold uppercase">

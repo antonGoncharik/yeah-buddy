@@ -265,7 +265,7 @@ export function TodayLoadingSkeleton() {
 
 function RouteHeaderSkeleton({ title }: { title: string }) {
   return (
-    <header className="flex w-full items-center gap-2 px-0 pt-1.5 pb-2.5">
+    <header className="flex w-full items-center gap-2 px-0 py-3">
       <div className="min-w-0 flex-1">
         <div className="-ml-2 flex max-w-full items-center gap-1.5 px-2 py-1">
           <TextBone

@@ -23,7 +23,7 @@ const PALETTE_OPTIONS: Array<{
     label: "Тёплая",
     hint: "Персик",
     swatches: {
-      light: ["#f6f2ec", "#fffcf8", "#c46238"],
+      light: ["#f6f4ee", "#fcfbf8", "#c46238"],
       dark: ["#2c241f", "#3a312b", "#e8a06a"],
     },
   },

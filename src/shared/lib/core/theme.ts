@@ -1,7 +1,7 @@
 export const THEME_COOKIE = "yeah-buddy-theme";
 export const PALETTE_COOKIE = "yeah-buddy-palette";
 export const BACKDROP_COOKIE = "yeah-buddy-backdrop";
-export const LIGHT_THEME_COLOR = "#f6f2ec";
+export const LIGHT_THEME_COLOR = "#f6f4ee";
 export const DARK_THEME_COLOR = "#2c241f";
 
 export type Theme = "light" | "dark";

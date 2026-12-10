@@ -67,7 +67,7 @@ export function TodayDayStrip({
   return (
     <div
       className={cn(
-        "card-surface flex flex-wrap items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_7%,var(--card)),var(--card)_70%)] p-2",
+        "card-surface flex flex-wrap items-center gap-2 p-2",
         proteinClosed ? "border-primary/25" : "border-border/50",
       )}
     >

@@ -12,7 +12,7 @@ export function TodayDateNav({
   onNext: () => void;
 }) {
   return (
-    <div className="flex items-center gap-0.5 rounded-2xl border border-border/60 bg-card/75 p-0.5 shadow-2xs">
+    <div className="flex items-center gap-0.5 rounded-xl bg-muted/55 p-0.5">
       <button
         type="button"
         className="flex size-10 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 ease-[var(--ease-out-soft)] hover:bg-muted/80 active:scale-95"

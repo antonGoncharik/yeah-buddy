@@ -72,7 +72,6 @@ export function DayBackdrop() {
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-x-0 top-0 z-[1] h-[calc(var(--app-safe-top)+6.75rem)] bg-[linear-gradient(to_bottom,var(--background)_calc(var(--app-safe-top)+3rem),transparent)]" />
       <div className="absolute inset-0">
         <PaletteGlowBackdrop />
       </div>
@@ -125,14 +124,14 @@ function PaletteGlowBackdrop() {
         className="absolute inset-0 transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none"
         style={{
           background:
-            "radial-gradient(115% 75% at 50% -18%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 65%)",
+            "radial-gradient(115% 75% at 50% -18%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%)",
         }}
       />
       <div
         className="absolute inset-0 transition-opacity duration-[var(--theme-duration)] ease-[var(--ease-out-soft)] motion-reduce:transition-none"
         style={{
           background:
-            "radial-gradient(65% 42% at 92% 106%, color-mix(in oklch, var(--primary) 11%, transparent), transparent 62%)",
+            "radial-gradient(65% 42% at 92% 106%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 62%)",
         }}
       />
     </>
