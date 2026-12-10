@@ -1,11 +1,50 @@
 "use client";
 
+import type {
+  DraggableAttributes,
+  DraggableSyntheticListeners,
+} from "@dnd-kit/core";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 
 import { cn } from "@/shared/lib/core";
+
+type SortableHandleApi = {
+  index: number;
+  disabled: boolean;
+  attributes?: DraggableAttributes;
+  listeners?: DraggableSyntheticListeners;
+};
+
+const SortableHandleContext = createContext<SortableHandleApi | null>(null);
+
+/** Grip and index on the title line, so the card body keeps the full width. */
+export function SortableIndex() {
+  const handle = useContext(SortableHandleContext);
+  if (!handle) {
+    return null;
+  }
+  if (handle.disabled) {
+    return (
+      <span className="inline-flex shrink-0">
+        <HandleFace index={handle.index} />
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="inline-flex shrink-0 cursor-grab touch-none items-center active:cursor-grabbing"
+      aria-label={`Перетащить, ${handle.index + 1}`}
+      {...handle.attributes}
+      {...handle.listeners}
+    >
+      <HandleFace index={handle.index} />
+    </button>
+  );
+}
 
 export function SortableRow({
   id,
@@ -14,6 +53,7 @@ export function SortableRow({
   index,
   variant,
   after,
+  inlineHandle = false,
   children,
 }: {
   id: string;
@@ -22,6 +62,8 @@ export function SortableRow({
   index: number;
   variant: "rows" | "cards";
   after?: ReactNode;
+  /** Index sits in the row title. The body is not indented by a side column. */
+  inlineHandle?: boolean;
   children: ReactNode;
 }) {
   const {
@@ -48,40 +90,49 @@ export function SortableRow({
         isDragging && "z-10 opacity-35",
       )}
     >
-      <div
-        className={cn(
-          "flex min-w-0 items-start gap-1",
-          variant === "rows" && "px-1 py-1",
-        )}
+      <SortableHandleContext.Provider
+        value={
+          inlineHandle && showHandle
+            ? { index, disabled, attributes, listeners }
+            : null
+        }
       >
-        {showHandle ? (
-          disabled ? (
-            <HandleSlot index={index} variant={variant} />
-          ) : (
-            <button
-              type="button"
-              className={cn(
-                "flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl active:cursor-grabbing",
-                variant === "cards" && "mt-1",
-              )}
-              aria-label={`Перетащить, ${index + 1}`}
-              {...attributes}
-              {...listeners}
-            >
-              <HandleFace index={index} />
-            </button>
-          )
-        ) : null}
         <div
           className={cn(
-            "min-w-0 flex-1",
-            variant === "rows" && "flex items-center",
-            "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
+            "flex min-w-0 items-start gap-1",
+            variant === "rows" && !inlineHandle && "px-1 py-1",
+            inlineHandle && "px-1 py-1",
           )}
         >
-          {children}
+          {showHandle && !inlineHandle ? (
+            disabled ? (
+              <HandleSlot index={index} variant={variant} />
+            ) : (
+              <button
+                type="button"
+                className={cn(
+                  "flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl active:cursor-grabbing",
+                  variant === "cards" && "mt-1",
+                )}
+                aria-label={`Перетащить, ${index + 1}`}
+                {...attributes}
+                {...listeners}
+              >
+                <HandleFace index={index} />
+              </button>
+            )
+          ) : null}
+          <div
+            className={cn(
+              "min-w-0 flex-1",
+              variant === "rows" && !inlineHandle && "flex items-center",
+              "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
+            )}
+          >
+            {children}
+          </div>
         </div>
-      </div>
+      </SortableHandleContext.Provider>
       {after}
     </div>
   );
@@ -90,30 +141,36 @@ export function SortableRow({
 export function SortableOverlayCard({
   index,
   variant,
+  inlineHandle = false,
   children,
 }: {
   index: number;
   variant: "rows" | "cards";
+  inlineHandle?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex min-w-0 scale-[1.015] items-start gap-1 rounded-2xl bg-card/96 shadow-xl ring-1 ring-primary/25 backdrop-blur-md",
-        variant === "rows" && "px-1.5 py-1.5",
-      )}
+    <SortableHandleContext.Provider
+      value={inlineHandle ? { index, disabled: true } : null}
     >
-      <HandleSlot index={index} variant={variant} />
       <div
         className={cn(
-          "min-w-0 flex-1",
-          variant === "rows" && "flex items-center",
-          "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
+          "flex min-w-0 scale-[1.015] items-start gap-1 rounded-2xl bg-card/96 shadow-xl ring-1 ring-primary/25 backdrop-blur-md",
+          variant === "rows" && "px-1.5 py-1.5",
         )}
       >
-        {children}
+        {inlineHandle ? null : <HandleSlot index={index} variant={variant} />}
+        <div
+          className={cn(
+            "min-w-0 flex-1",
+            variant === "rows" && !inlineHandle && "flex items-center",
+            "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
+          )}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </SortableHandleContext.Provider>
   );
 }
 

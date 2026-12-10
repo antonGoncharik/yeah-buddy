@@ -26,9 +26,12 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { haptic } from "@/shared/lib/telegram";
 import {
+  SortableIndex,
   SortableOverlayCard,
   SortableRow,
 } from "@/shared/ui/sortable-list-row";
+
+export { SortableIndex };
 
 const dropAnimation: DropAnimation = {
   sideEffects: defaultDropAnimationSideEffects({
@@ -48,6 +51,7 @@ export function SortableList<T extends { id: string }>({
   renderItem,
   renderAfter,
   variant = "rows",
+  inlineHandle = false,
 }: {
   items: T[];
   onReorder: (next: T[]) => void;
@@ -56,6 +60,8 @@ export function SortableList<T extends { id: string }>({
   /** Full-width under the handle row — expanded editors, not squeezed beside the number. */
   renderAfter?: (item: T, index: number) => ReactNode;
   variant?: "rows" | "cards";
+  /** Index sits on the item's first line. The body uses the full row width. */
+  inlineHandle?: boolean;
 }) {
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -147,6 +153,7 @@ export function SortableList<T extends { id: string }>({
               showHandle={items.length > 1}
               index={index}
               variant={variant}
+              inlineHandle={inlineHandle}
               after={renderAfter?.(item, index)}
             >
               {renderItem(item, index)}
@@ -158,7 +165,11 @@ export function SortableList<T extends { id: string }>({
         ? createPortal(
             <DragOverlay dropAnimation={dropAnimation}>
               {activeItem ? (
-                <SortableOverlayCard index={activeIndex} variant={variant}>
+                <SortableOverlayCard
+                  index={activeIndex}
+                  variant={variant}
+                  inlineHandle={inlineHandle}
+                >
                   {renderItem(activeItem, activeIndex)}
                 </SortableOverlayCard>
               ) : null}

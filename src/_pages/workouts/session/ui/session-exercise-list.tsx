@@ -95,6 +95,7 @@ export function SessionExerciseList({
     <section className="card-surface animate-rise overflow-x-clip">
       <SortableList
         items={detail.exercises}
+        inlineHandle
         disabled={busy || !canReorder}
         onReorder={(next) => onReorder?.(next.map((item) => item.id))}
         renderItem={(item, index) => (

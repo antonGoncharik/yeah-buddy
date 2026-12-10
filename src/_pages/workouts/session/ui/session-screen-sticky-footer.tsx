@@ -86,7 +86,25 @@ export function SessionScreenStickyFooter({
 
   return (
     <StickyActions ref={footerRef} className="[&>div]:gap-2">
-      {restLeft != null ? (
+      {restLeft != null && openSetIds.length > 0 ? (
+        <div
+          data-rest-timer
+          data-rest-banner
+          className="flex h-12 items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-[color-mix(in_oklch,var(--primary)_13%,var(--card))] px-3"
+        >
+          <p className="min-w-0 truncate text-base font-semibold">
+            Отдых <span className="font-num">{formatRestClock(restLeft)}</span>
+          </p>
+          <button
+            type="button"
+            className="shrink-0 text-base font-semibold"
+            onClick={onRestStop}
+          >
+            Стоп
+          </button>
+        </div>
+      ) : null}
+      {restLeft != null && openSetIds.length === 0 ? (
         <div data-keyboard-secondary data-rest-timer>
           <RestBar
             away={restFinishedAway}
@@ -106,6 +124,7 @@ export function SessionScreenStickyFooter({
         <Button
           type="button"
           variant="secondary"
+          data-rest-banner
           className="h-20 w-full text-2xl font-semibold"
           onClick={() => onRestStart(focusExerciseId)}
         >

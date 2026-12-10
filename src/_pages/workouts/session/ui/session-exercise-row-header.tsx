@@ -15,6 +15,7 @@ import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { RemoveRowButton } from "@/shared/ui/remove-row-button";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
+import { SortableIndex } from "@/shared/ui/sortable-list";
 import { SessionSwapSheet } from "./session-swap-sheet";
 
 export function SessionExerciseRowHeader({
@@ -53,6 +54,7 @@ export function SessionExerciseRowHeader({
 
   return (
     <div className="flex w-full items-center gap-2">
+      <SortableIndex />
       {supersetBadge ? (
         <span className="shrink-0 rounded-md bg-primary/14 px-1.5 py-0.5 font-num text-xs font-bold text-primary tabular-nums">
           {supersetBadge}

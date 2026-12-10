@@ -241,8 +241,8 @@ export function SessionExerciseRow({
         className={
           compact
             ? diaryCompact
-              ? "flex flex-col items-start gap-1 px-2 py-1.5"
-              : "flex flex-col items-start gap-2.5 px-2 py-3"
+              ? "flex flex-col items-start gap-1 px-0.5 py-1.5"
+              : "flex flex-col items-start gap-2.5 px-1 py-3"
             : "flex flex-col items-start gap-2.5 px-5 py-4"
         }
       >

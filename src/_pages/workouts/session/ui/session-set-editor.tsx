@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic } from "lucide-react";
-import { useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { WorkoutSet } from "@/entities/workout";
 import {
   draftFromPlan,
@@ -31,6 +31,61 @@ import { weightDraftFromRuler } from "./weight-ruler";
 export { setCountWord } from "@/entities/workout";
 
 const HOLD_STEP_SECONDS = 5;
+
+/** The sticky rest banner stays above the keyboard and off the open fields. */
+function useClearOfStickyFooter(nodeRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const node = nodeRef.current;
+    if (!node) {
+      return;
+    }
+    let frame = 0;
+    const place = () => {
+      const footer = document.querySelector<HTMLElement>(".app-sticky-actions");
+      if (!footer) {
+        return;
+      }
+      const style = getComputedStyle(footer);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return;
+      }
+      const editor = node.getBoundingClientRect();
+      const bar = footer.getBoundingClientRect();
+      if (bar.height < 1) {
+        return;
+      }
+      const overlap = editor.bottom + 8 - bar.top;
+      if (overlap <= 1) {
+        return;
+      }
+      window.scrollBy(0, overlap);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    schedule();
+    node.addEventListener("focusin", schedule);
+    window.addEventListener("resize", schedule);
+    const observer = new ResizeObserver(schedule);
+    const footer = document.querySelector(".app-sticky-actions");
+    if (footer) {
+      observer.observe(footer);
+    }
+    const keyboard = new MutationObserver(schedule);
+    keyboard.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-keyboard"],
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      node.removeEventListener("focusin", schedule);
+      window.removeEventListener("resize", schedule);
+      observer.disconnect();
+      keyboard.disconnect();
+    };
+  }, [nodeRef]);
+}
 
 export function SessionSetEditor({
   set,
@@ -87,8 +142,16 @@ export function SessionSetEditor({
     });
   }
 
+  const editorRef = useRef<HTMLDivElement>(null);
+  useClearOfStickyFooter(editorRef);
+
   return (
-    <div className="w-full pt-1 pb-1" data-field-group>
+    <div
+      ref={editorRef}
+      className="w-full pt-1 pb-1"
+      data-set-editor
+      data-field-group
+    >
       <div className="surface-inset flex flex-col gap-3 px-3.5 py-3.5">
         {groupTitle ? (
           <p className="text-sm font-medium text-muted-foreground">

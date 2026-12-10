@@ -761,6 +761,12 @@ html[data-keyboard="open"] .app-sticky-actions {
   padding-bottom: max(0.75rem, var(--app-safe-bottom));
 }
 
+html[data-keyboard="open"] [data-rest-banner] {
+  height: 3rem;
+  min-height: 3rem;
+  font-size: 1.125rem;
+}
+
 html[data-keyboard="open"]
   .app-sticky-actions
   [data-keyboard-secondary]:not([data-rest-timer]) {
