@@ -25,7 +25,12 @@ export default (async () => {
     "a session token round-trips",
   );
 
-  const flipped = `${token.slice(0, -1)}${token.endsWith("a") ? "b" : "a"}`;
+  // An HS256 signature is 32 bytes. Its base64url form ends in two unused
+  // bits, so changing only the last character can leave a token that still
+  // verifies. Flip the first signature character, whose bits are all real.
+  const signatureAt = token.lastIndexOf(".") + 1;
+  const replacement = token[signatureAt] === "A" ? "B" : "A";
+  const flipped = `${token.slice(0, signatureAt)}${replacement}${token.slice(signatureAt + 1)}`;
   assertEqual(
     await readSessionToken(flipped),
     null,
