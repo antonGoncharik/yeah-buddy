@@ -8,7 +8,22 @@ export {
   ASSISTANT_HISTORY_TURNS,
   ASSISTANT_MESSAGE_MAX,
 } from "./model/assistant/limits";
+export type {
+  AssistantBlock,
+  AssistantInline,
+} from "./model/assistant/message";
+export { parseAssistantMessage } from "./model/assistant/message";
 export { requestAssistantReply } from "./model/assistant/request";
+export type {
+  StoredAssistantActionState,
+  StoredAssistantThread,
+  StoredAssistantTurn,
+} from "./model/assistant/thread-storage";
+export {
+  ASSISTANT_THREAD_STORAGE_KEY,
+  parseStoredAssistantThread,
+  serializeAssistantThread,
+} from "./model/assistant/thread-storage";
 export type {
   ConsistencyCell,
   ConsistencyGrid,
@@ -75,7 +90,11 @@ export {
   compressPlateImage,
   fitPlateCaptureSize,
 } from "./model/read-plate-image";
-export { reviewBackHref, reviewHref } from "./model/review-nav";
+export {
+  assistantBackHref,
+  reviewBackHref,
+  reviewHref,
+} from "./model/review-nav";
 export { isReviewOfferSeen, markReviewOfferSeen } from "./model/review-seen";
 export { WEIGHT_DELTA_KG } from "./model/signal-nutrition";
 export {

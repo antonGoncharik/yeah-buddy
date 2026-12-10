@@ -33,6 +33,7 @@ export function useUndoToast(): ShowUndoFn {
 
 export function UndoToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<UndoAction | null>(null);
+  const [stickyHeight, setStickyHeight] = useState(0);
   const timerRef = useRef<number | null>(null);
 
   const clearTimer = useCallback(() => {
@@ -61,6 +62,24 @@ export function UndoToastProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => clearTimer(), [clearTimer]);
 
+  useEffect(() => {
+    if (!toast) {
+      setStickyHeight(0);
+      return;
+    }
+    const measure = () => {
+      const sticky = document.querySelector(".app-sticky-actions");
+      setStickyHeight(
+        sticky instanceof HTMLElement
+          ? sticky.getBoundingClientRect().height
+          : 0,
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [toast]);
+
   return (
     <UndoContext.Provider value={showUndo}>
       {children}
@@ -68,8 +87,7 @@ export function UndoToastProvider({ children }: { children: React.ReactNode }) {
         <div
           className="pointer-events-none fixed inset-x-0 z-[30] mx-auto flex max-w-lg justify-center px-4"
           style={{
-            bottom:
-              "calc(var(--app-bottom-nav-block) + var(--app-fixed-bottom) + 0.75rem)",
+            bottom: `calc(var(--app-bottom-nav-block) + var(--app-fixed-bottom) + 0.75rem + ${stickyHeight}px)`,
           }}
         >
           <UndoToast

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftRight } from "lucide-react";
 import type { DayType } from "@/entities/nutrition";
 import { DAY_TYPE_LABELS, formatKcal } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
@@ -54,36 +55,58 @@ export function TodayDayStrip({
       : null;
 
   const dayIcon = training ? (
-    <DumbbellDoodle className="h-3 w-5.5 shrink-0 text-primary" />
+    <DumbbellDoodle className="h-3 w-5.5 shrink-0" />
   ) : (
-    <CookieDoodle className="size-3.5 shrink-0 text-primary" />
+    <CookieDoodle className="size-3.5 shrink-0" />
   );
 
   return (
     <div
       className={cn(
-        "card-surface flex items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_9%,var(--card)),var(--card)_62%)] p-2",
+        "card-surface flex flex-wrap items-center gap-2 bg-[linear-gradient(110deg,color-mix(in_oklch,var(--primary)_9%,var(--card)),var(--card)_62%)] p-2",
         proteinClosed ? "border-primary/35" : "border-primary/20",
       )}
     >
       {gymEnabled ? (
         <button
           type="button"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border/70 bg-card/95 px-3 py-2 text-sm font-semibold shadow-2xs transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] hover:bg-card active:scale-[0.97] disabled:opacity-60"
+          role="switch"
+          aria-checked={training}
+          aria-label={
+            training
+              ? "Сейчас тренировка. Переключить на отдых"
+              : "Сейчас отдых. Переключить на тренировку"
+          }
+          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-border/70 bg-muted/55 p-1 pr-2 text-sm font-semibold shadow-2xs transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-60"
           disabled={busy || viewOnly}
           onClick={() => {
             haptic("tap");
             void onSwitchType(training ? "rest" : "training");
           }}
         >
-          {dayIcon}
-          {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
+          <span
+            className={cn(
+              "inline-flex size-8 items-center justify-center rounded-full transition-colors",
+              training
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-primary shadow-2xs",
+            )}
+          >
+            {dayIcon}
+          </span>
+          <span className="px-0.5">
+            {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
+          </span>
+          <ArrowLeftRight
+            className="size-3.5 text-muted-foreground"
+            aria-hidden
+          />
         </button>
       ) : null}
 
       <button
         type="button"
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/6"
+        className="flex min-h-11 w-full min-w-0 basis-full items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200 ease-[var(--ease-out-soft)] hover:bg-primary/6"
         aria-expanded={summaryOpen}
         onClick={() => {
           haptic("tap");

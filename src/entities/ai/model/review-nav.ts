@@ -5,6 +5,17 @@ export function reviewHref(from?: string | null): string {
   return `/progress?from=${encodeURIComponent(from)}`;
 }
 
+export function assistantBackHref(from: string | null): string {
+  switch (from) {
+    case "today":
+      return "/today";
+    case "progress":
+      return "/progress";
+    default:
+      return "/progress";
+  }
+}
+
 export function reviewBackHref(from: string | null): string {
   switch (from) {
     case "food":

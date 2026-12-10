@@ -135,7 +135,7 @@ export function TodayScreenBody({
   effectiveTraining: boolean;
   saveBodyWeight: (value: number | null) => Promise<void>;
   saveWaist: (value: number | null) => Promise<void>;
-  switchType: (dayType: DayType) => Promise<void>;
+  switchType: (dayType: DayType) => Promise<boolean>;
   saveDayAsTemplate: (dayId: string) => Promise<void>;
   fillMealFromTemplate: (mealId: string) => Promise<void>;
   copyMealFromDate: (

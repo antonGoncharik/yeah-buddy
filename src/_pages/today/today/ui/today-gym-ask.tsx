@@ -39,7 +39,7 @@ export function TodayGymAsk({
   date: string;
   busy: boolean;
   peek: HubSessionState | null;
-  onSwitchType: (dayType: DayType) => Promise<void>;
+  onSwitchType: (dayType: DayType) => Promise<boolean>;
 }) {
   const confirm = useConfirm();
   const [asked, setAsked] = useState(false);

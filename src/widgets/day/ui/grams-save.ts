@@ -7,6 +7,7 @@ import {
   withAddedItem,
   withDayOptimistic,
   withMovedItem,
+  withRemovedItem,
   withReplacedItem,
   withUpdatedItemGrams,
   withUpdatedLump,
@@ -131,15 +132,19 @@ export async function addMealItemGrams({
     | "kcal_per_100"
   >;
   grams: number;
-}): Promise<void> {
+}): Promise<string | null> {
   const current = readCachedDay(date);
   if (!current) {
-    await postJson(`/api/meals/${mealId}/items`, { foodId: food.id, grams });
+    const data = await postJson(`/api/meals/${mealId}/items`, {
+      foodId: food.id,
+      grams,
+    });
     invalidateFrequentGrams(food.id);
-    return;
+    return readMealItemPayload(data)?.id ?? null;
   }
 
   const temp = mealItemFromFood({ mealId, food, grams });
+  let savedId = temp.id;
   await withDayOptimistic(
     date,
     withAddedItem(current, mealId, temp),
@@ -155,11 +160,44 @@ export async function addMealItemGrams({
       const saved = readMealItemPayload(data);
       const latest = readCachedDay(date);
       if (saved && latest) {
+        savedId = saved.id;
         return withReplacedItem(latest, temp.id, saved);
       }
       return latest ?? "keep";
     },
   );
+  return savedId;
+}
+
+export async function removeMealItem({
+  date,
+  itemId,
+}: {
+  date: string;
+  itemId: string;
+}): Promise<void> {
+  const current = readCachedDay(date);
+  if (!current) {
+    await queueMutate({
+      method: "DELETE",
+      url: `/api/meal-items/${itemId}`,
+      body: null,
+      cacheUrls: [daysUrl(date)],
+      clientIds: isTempId(itemId) ? [itemId] : undefined,
+    });
+    return;
+  }
+
+  await withDayOptimistic(date, withRemovedItem(current, itemId), async () => {
+    await queueMutate({
+      method: "DELETE",
+      url: `/api/meal-items/${itemId}`,
+      body: null,
+      cacheUrls: [daysUrl(date)],
+      clientIds: isTempId(itemId) ? [itemId] : undefined,
+    });
+    return "keep";
+  });
 }
 
 export async function addLumpMealItem({

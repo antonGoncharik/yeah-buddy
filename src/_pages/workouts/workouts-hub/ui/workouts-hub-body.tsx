@@ -1,6 +1,10 @@
 "use client";
 
-import { previousIsoDate } from "@/entities/day";
+import { useState } from "react";
+import { daysUrl, nextIsoDate, previousIsoDate } from "@/entities/day";
+import { forgetJson, putJson } from "@/shared/api";
+import { LOAD_FAILED, reportActionError } from "@/shared/lib/core";
+import { haptic } from "@/shared/lib/telegram";
 import { GuideTipCard } from "@/widgets/guide";
 import type { useProgramEditableHint } from "@/widgets/workout";
 import { ProgramEditableHintCard } from "@/widgets/workout";
@@ -50,6 +54,35 @@ export function WorkoutsHubBody({
     skipNext,
     muscleRecoveryHint,
   } = hub;
+  const [postponing, setPostponing] = useState(false);
+  const todayPlan = scheduleDays.find((day) => day.date === date) ?? null;
+  const canPostpone = todayPlan?.isTraining === true && session == null;
+
+  async function postponeToday() {
+    if (postponing || !canPostpone) {
+      return;
+    }
+    haptic("tap");
+    setPostponing(true);
+    try {
+      const tomorrow = nextIsoDate(date);
+      await putJson("/api/workout-schedule", {
+        action: "postpone",
+        from_date: date,
+        to_date: tomorrow,
+        template_id: todayPlan?.pinnedTemplateId ?? null,
+      });
+      forgetJson(daysUrl(date));
+      forgetJson(daysUrl(tomorrow));
+      await refreshSessions();
+      haptic("success");
+    } catch (caught) {
+      haptic("error");
+      reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
+    } finally {
+      setPostponing(false);
+    }
+  }
 
   return (
     <>
@@ -61,7 +94,6 @@ export function WorkoutsHubBody({
           trainingWeekdays={trainingWeekdays}
           scheduleDays={scheduleDays}
           activeTemplates={activeTemplates}
-          hasActiveSession={session != null}
           onUpdated={refreshSessions}
         />
       ) : null}
@@ -102,8 +134,22 @@ export function WorkoutsHubBody({
             "yesterday",
           )
         }
+        canPostpone={canPostpone}
+        postponing={postponing}
+        onPostpone={() => void postponeToday()}
         laterNames={laterQueueNames(activeTemplates, nextTemplate?.id ?? null)}
       />
+
+      {canPostpone && nextTemplate == null ? (
+        <button
+          type="button"
+          className="min-h-11 self-start px-1 text-base font-medium text-primary disabled:opacity-50"
+          disabled={postponing}
+          onClick={() => void postponeToday()}
+        >
+          {postponing ? "Переношу…" : "На завтра"}
+        </button>
+      ) : null}
 
       {editableHint.open ? (
         <ProgramEditableHintCard onDismiss={editableHint.dismiss} />

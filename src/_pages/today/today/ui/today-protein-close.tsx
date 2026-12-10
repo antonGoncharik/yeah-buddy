@@ -49,9 +49,13 @@ function TodayProteinClose({
             aria-hidden
             className="size-2 shrink-0 rounded-full bg-[var(--macro-protein)]"
           />
-          <span className="font-semibold text-foreground">Добить белок</span>
-          <span className="font-num truncate text-xs text-muted-foreground">
-            ещё {Math.round(remainingProtein)} г · из твоих продуктов
+          <span className="min-w-0">
+            <span className="block font-semibold text-foreground">
+              Добить белок
+            </span>
+            <span className="font-num block text-xs text-muted-foreground">
+              ещё {Math.round(remainingProtein)} г · из твоих продуктов
+            </span>
           </span>
         </span>
         <ChevronRight

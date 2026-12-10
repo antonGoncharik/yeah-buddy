@@ -125,7 +125,7 @@ export function SessionScreenStickyFooter({
           type="button"
           variant="secondary"
           data-rest-banner
-          className="h-20 w-full text-2xl font-semibold"
+          className="h-12 w-full text-base font-semibold"
           onClick={() => onRestStart(focusExerciseId)}
         >
           Отдых{" "}

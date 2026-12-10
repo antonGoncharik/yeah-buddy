@@ -2,7 +2,7 @@
 
 import { CalendarDays, Check, Dumbbell } from "lucide-react";
 import { useState } from "react";
-import { daysUrl, nextIsoDate, shiftIsoDate } from "@/entities/day";
+import { shiftIsoDate } from "@/entities/day";
 import type {
   ProjectedScheduleDay,
   WorkoutTemplateDetail,
@@ -12,9 +12,8 @@ import {
   formatWeekdaysSummary,
   WEEKDAY_SHORT_LABELS,
 } from "@/entities/workout";
-import { forgetJson, putJson } from "@/shared/api";
 import { weekStartMonday } from "@/shared/lib/calendar";
-import { cn, LOAD_FAILED, reportActionError } from "@/shared/lib/core";
+import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { WorkoutScheduleSheet } from "./workout-schedule-sheet";
 
@@ -23,50 +22,19 @@ export function WorkoutsHubScheduleBar({
   trainingWeekdays,
   scheduleDays,
   activeTemplates,
-  hasActiveSession,
   onUpdated,
 }: {
   today: string;
   trainingWeekdays: number[];
   scheduleDays: ProjectedScheduleDay[];
   activeTemplates: WorkoutTemplateDetail[];
-  hasActiveSession: boolean;
   onUpdated: () => Promise<void>;
 }) {
   const [sheetDate, setSheetDate] = useState<string | null>(null);
-  const [postponing, setPostponing] = useState(false);
 
   const monday = weekStartMonday(today);
   const weekDates = buildDateRange(monday, shiftIsoDate(monday, 6));
   const byDate = new Map(scheduleDays.map((day) => [day.date, day]));
-  const todayPlan = byDate.get(today) ?? null;
-
-  async function postponeToday() {
-    if (postponing) {
-      return;
-    }
-    haptic("tap");
-    setPostponing(true);
-    try {
-      const tomorrow = nextIsoDate(today);
-      await putJson("/api/workout-schedule", {
-        action: "postpone",
-        from_date: today,
-        to_date: tomorrow,
-        template_id: todayPlan?.pinnedTemplateId ?? null,
-      });
-      forgetJson(daysUrl(today));
-      forgetJson(daysUrl(tomorrow));
-      await onUpdated();
-      haptic("success");
-    } catch (caught) {
-      haptic("error");
-      reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
-    } finally {
-      setPostponing(false);
-    }
-  }
-
   return (
     <>
       <section className="card-surface flex flex-col gap-2.5 px-3.5 py-3">
@@ -148,25 +116,6 @@ export function WorkoutsHubScheduleBar({
             );
           })}
         </div>
-
-        {todayPlan?.isTraining && !hasActiveSession ? (
-          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 text-xs">
-            <span className="truncate text-muted-foreground">
-              По плану сегодня:{" "}
-              <strong className="font-semibold text-foreground">
-                {todayPlan.templateName ?? "Тренировка"}
-              </strong>
-            </span>
-            <button
-              type="button"
-              disabled={postponing}
-              onClick={() => void postponeToday()}
-              className="shrink-0 font-medium text-primary hover:underline disabled:opacity-50"
-            >
-              На завтра →
-            </button>
-          </div>
-        ) : null}
       </section>
 
       {sheetDate ? (

@@ -2,14 +2,7 @@
 
 import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { useDiaryDensity } from "@/entities/day";
 import type {
   CopyDayHint,
@@ -104,19 +97,7 @@ export function MealCard({
 }) {
   const { density } = useDiaryDensity();
   const compact = density === "compact";
-  const router = useRouter();
   const [expandedEmpty, setExpandedEmpty] = useState(false);
-  const holdFired = useRef(false);
-  const holdTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (holdTimer.current != null) {
-        window.clearTimeout(holdTimer.current);
-        holdTimer.current = null;
-      }
-    };
-  }, []);
   const totals = sumMealItems(items);
   const copy =
     !readOnly &&
@@ -384,38 +365,7 @@ export function MealCard({
               variant="outline"
               className={cn("w-full", mealActionButtonClass)}
               disabled={copyBusy}
-              onPointerDown={() => {
-                holdFired.current = false;
-                holdTimer.current = window.setTimeout(() => {
-                  holdFired.current = true;
-                  router.push("/settings/meals");
-                }, 500);
-              }}
-              onPointerUp={() => {
-                if (holdTimer.current != null) {
-                  window.clearTimeout(holdTimer.current);
-                  holdTimer.current = null;
-                }
-              }}
-              onPointerLeave={() => {
-                if (holdTimer.current != null) {
-                  window.clearTimeout(holdTimer.current);
-                  holdTimer.current = null;
-                }
-              }}
-              onPointerCancel={() => {
-                if (holdTimer.current != null) {
-                  window.clearTimeout(holdTimer.current);
-                  holdTimer.current = null;
-                }
-              }}
-              onClick={() => {
-                if (holdFired.current) {
-                  holdFired.current = false;
-                  return;
-                }
-                onFillTemplate?.();
-              }}
+              onClick={() => onFillTemplate?.()}
             >
               Из шаблона
             </Button>

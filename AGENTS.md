@@ -51,3 +51,11 @@ Before committing `.ts`, `.tsx`, or a config that Biome, Steiger, or `tsc` reads
 - `npm run lint` — `biome check`; `npm run format` rewrites
 - `npm run lint:fsd` — `steiger ./src`
 - `npm run e2e` — Playwright; `npm run e2e:smoke` is `e2e/smoke.spec.ts`
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

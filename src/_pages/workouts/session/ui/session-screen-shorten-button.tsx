@@ -6,8 +6,8 @@ import {
   pairWith,
   writeSessionPairs,
 } from "@/entities/workout";
-import { Button } from "@/shared/ui/button";
 import { useConfirm } from "@/shared/ui/confirm-provider";
+import { sessionPlanChipClass } from "./session-plan-chip";
 
 export function SessionScreenShortenButton({
   sessionId,
@@ -29,10 +29,9 @@ export function SessionScreenShortenButton({
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
-      className="min-h-11 self-start"
+      className={sessionPlanChipClass}
       disabled={busy}
       onClick={() => {
         void (async () => {
@@ -59,6 +58,6 @@ export function SessionScreenShortenButton({
       }}
     >
       Мало времени
-    </Button>
+    </button>
   );
 }

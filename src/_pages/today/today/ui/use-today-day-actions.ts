@@ -92,13 +92,13 @@ export function useTodayDayActions({
     [date, viewOnly],
   );
 
-  async function switchType(dayType: DayType) {
+  async function switchType(dayType: DayType): Promise<boolean> {
     if (viewOnly || !day || isTempId(day.id)) {
-      return;
+      return false;
     }
 
     if (day.is_training_day === (dayType === "training")) {
-      return;
+      return false;
     }
 
     const hasFood = day.meals.some((meal) => meal.items.length > 0);
@@ -130,7 +130,7 @@ export function useTodayDayActions({
           cancelLabel: "Отмена",
         });
         if (!ok) {
-          return;
+          return false;
         }
         replaceMeals = false;
       }
@@ -149,6 +149,7 @@ export function useTodayDayActions({
       const next = writeDayResponse(date, data);
       return next ?? "keep";
     });
+    return true;
   }
 
   async function saveWaist(value: number | null) {

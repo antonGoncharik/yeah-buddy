@@ -1,16 +1,22 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ASSISTANT_HISTORY_TURNS,
+  ASSISTANT_THREAD_STORAGE_KEY,
   type AssistantActionCard,
+  assistantBackHref,
   confirmAssistantAction,
+  parseStoredAssistantThread,
   requestAssistantReply,
+  serializeAssistantThread,
 } from "@/entities/ai";
 import { ApiError } from "@/shared/api";
 import { LOAD_FAILED } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
-import { AssistantComposer } from "./assistant-composer";
+import { StickyActions } from "@/shared/ui/sticky-actions";
+import { AssistantComposer, AssistantExamples } from "./assistant-composer";
 import {
   type AssistantActionState,
   AssistantThread,
@@ -22,6 +28,8 @@ function turnId(): string {
 }
 
 export function AssistantScreen() {
+  const from = useSearchParams().get("from");
+  const [ready, setReady] = useState(false);
   const [turns, setTurns] = useState<AssistantTurnModel[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +45,58 @@ export function AssistantScreen() {
   const writing = turns.some((turn) => turn.pending && turn.text.length > 0);
 
   useEffect(() => {
+    const stored = parseStoredAssistantThread(
+      window.sessionStorage.getItem(ASSISTANT_THREAD_STORAGE_KEY),
+    );
+    setTurns(stored.turns);
+    setActionState(stored.actionState);
+    setHiddenActions(stored.hidden);
+    setReady(true);
     return () => abortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    const actionStateSaved: Record<
+      string,
+      { status: "done" | "error"; message?: string }
+    > = {};
+    for (const [key, value] of Object.entries(actionState)) {
+      if (value.status === "done" || value.status === "error") {
+        actionStateSaved[key] = {
+          status: value.status,
+          ...(value.message ? { message: value.message } : {}),
+        };
+      }
+    }
+    window.sessionStorage.setItem(
+      ASSISTANT_THREAD_STORAGE_KEY,
+      serializeAssistantThread({
+        turns: turns
+          .filter((turn) => !turn.pending)
+          .map((turn) => ({
+            id: turn.id,
+            role: turn.role,
+            text: turn.text,
+            ...(turn.actions ? { actions: turn.actions } : {}),
+          })),
+        actionState: actionStateSaved,
+        hidden: hiddenActions,
+      }),
+    );
+  }, [actionState, hiddenActions, ready, turns]);
+
+  function startNewChat() {
+    abortRef.current?.abort();
+    busyRef.current = false;
+    setBusy(false);
+    setTurns([]);
+    setActionState({});
+    setHiddenActions({});
+    setError(null);
+  }
 
   function followReply() {
     requestAnimationFrame(() => {
@@ -184,14 +242,34 @@ export function AssistantScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <AppHeader title="Спросить" backHref="/progress" />
-      <div className="screen-pad-x flex flex-col gap-4 pb-6">
+    <div className="flex flex-col gap-4 pb-36">
+      <AppHeader
+        title="Спросить"
+        backHref={assistantBackHref(from)}
+        trailing={
+          <button
+            type="button"
+            className="text-sm font-semibold text-primary disabled:opacity-40"
+            disabled={turns.length === 0 && !busy}
+            onClick={startNewChat}
+          >
+            Новый чат
+          </button>
+        }
+      />
+      <div className="screen-pad-x flex flex-col gap-4">
         <p className="text-sm leading-relaxed text-muted-foreground">
           Спроси про еду, зал, вес, программу или что угодно по дневнику за 90
           дней. Ответ по твоим цифрам, целиком. Изменение приходит карточкой и
           не пишется, пока не нажмёшь подтверждение.
         </p>
+        {turns.length === 0 ? (
+          <AssistantExamples
+            onSend={(text) => {
+              void ask(text, () => undefined);
+            }}
+          />
+        ) : null}
         <AssistantThread
           turns={turns}
           actionState={actionState}
@@ -200,15 +278,16 @@ export function AssistantScreen() {
           onDismiss={dismissCard}
           endRef={endRef}
         />
+      </div>
+      <StickyActions>
         <AssistantComposer
           busy={busy}
           writing={writing}
           remaining={remaining}
           error={error}
-          showExamples={turns.length === 0}
           onAsk={ask}
         />
-      </div>
+      </StickyActions>
     </div>
   );
 }

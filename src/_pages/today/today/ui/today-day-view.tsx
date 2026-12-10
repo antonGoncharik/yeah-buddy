@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { DayWithMeals, MacroGoals } from "@/entities/day";
-import { clearTrainingFlip, readTrainingFlip } from "@/entities/day";
+import {
+  clearTrainingFlip,
+  formatBodyWeight,
+  readTrainingFlip,
+} from "@/entities/day";
 import type {
   CopyDayHint,
   DayType,
@@ -16,6 +20,7 @@ import type {
   HabitBridgeSnapshot,
 } from "@/entities/retention";
 import { ReviewCta } from "@/features/ai";
+import { haptic } from "@/shared/lib/telegram";
 import { SmoothCollapse } from "@/shared/ui/smooth-collapse";
 import { useUndoToast } from "@/shared/ui/undo-toast-provider";
 import { WeekProgressShare } from "@/widgets/share";
@@ -132,7 +137,7 @@ export function TodayDayView({
   busy: boolean;
   saveBodyWeight: (value: number | null) => Promise<void>;
   saveWaist: (value: number | null) => Promise<void>;
-  switchType: (dayType: DayType) => Promise<void>;
+  switchType: (dayType: DayType) => Promise<boolean>;
   copyYesterday: () => Promise<void>;
   saveDayAsTemplate: () => Promise<void>;
   fillMealFromTemplate: (mealId: string) => Promise<void>;
@@ -169,7 +174,9 @@ export function TodayDayView({
     undo({
       message: "День — тренировка.",
       actionLabel: "Вернуть",
-      onUndo: () => switchType("rest"),
+      onUndo: () => {
+        void switchType("rest");
+      },
     });
   }, [date, switchType, undo, viewOnly]);
   const {
@@ -227,6 +234,31 @@ export function TodayDayView({
   const filledMeals = visibleMeals.filter(
     (meal) => meal.items.length > 0,
   ).length;
+
+  async function switchDay(next: DayType) {
+    const previous: DayType = effectiveTraining ? "training" : "rest";
+    const applied = await switchType(next);
+    if (!applied) {
+      return;
+    }
+    undo({
+      message: next === "training" ? "День: тренировка" : "День: отдых",
+      actionLabel: "Вернуть",
+      onUndo: () => {
+        void switchType(previous);
+      },
+    });
+  }
+
+  function openMorningWeight() {
+    haptic("tap");
+    setSummaryOpen(true);
+    window.setTimeout(() => {
+      document
+        .querySelector<HTMLInputElement>('input[aria-label="Вес тела"]')
+        ?.focus();
+    }, 320);
+  }
 
   const daySummary = (
     <TodayDayViewSummaryCard
@@ -356,8 +388,23 @@ export function TodayDayView({
           filledMeals={filledMeals}
           summaryOpen={summaryOpen}
           onToggleSummary={() => setSummaryOpen((open) => !open)}
-          onSwitchType={switchType}
+          onSwitchType={switchDay}
         />
+        {!viewOnly &&
+        date === today &&
+        shownDay.body_weight == null &&
+        !summaryOpen ? (
+          <button
+            type="button"
+            className="card-surface flex min-h-11 items-center px-3.5 py-2 text-left text-sm font-medium"
+            onClick={openMorningWeight}
+          >
+            Записать вес
+            {lastBodyWeight != null
+              ? ` · было ${formatBodyWeight(lastBodyWeight)} кг`
+              : ""}
+          </button>
+        ) : null}
         {scoreBlock}
         {canCloseProtein ? (
           <MemoTodayProteinClose

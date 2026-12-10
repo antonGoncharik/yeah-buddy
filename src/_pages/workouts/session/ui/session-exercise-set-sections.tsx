@@ -5,7 +5,6 @@ import { useState } from "react";
 import type { SessionExerciseDetail, WorkoutSet } from "@/entities/workout";
 import {
   buildQuickWarmupRamp,
-  draftChanged,
   draftFromSet,
   inferWarmupPreset,
   parseDecimal,
@@ -110,10 +109,7 @@ export function SessionExerciseSetSections({
         weightStep={item.exercise.weight_step}
         onDraft={(patch) => onDraft(set.id, patch)}
         onLog={
-          onLogSet &&
-          !disabled &&
-          (!set.is_completed ||
-            draftChanged(set, drafts[set.id] ?? draftFromSet(set)))
+          onLogSet && !disabled
             ? (next) => {
                 onLogSet(set, next);
               }

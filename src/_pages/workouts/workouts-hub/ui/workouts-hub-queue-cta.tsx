@@ -32,6 +32,9 @@ export function WorkoutsHubQueueCta({
   onSkip,
   onUnskip,
   onBackfill,
+  canPostpone = false,
+  postponing = false,
+  onPostpone,
   laterNames = [],
   phaseKey = null,
 }: {
@@ -49,6 +52,9 @@ export function WorkoutsHubQueueCta({
   onSkip: (following: WorkoutTemplateDetail) => void;
   onUnskip: () => void;
   onBackfill: () => void;
+  canPostpone?: boolean;
+  postponing?: boolean;
+  onPostpone?: () => void;
   laterNames?: string[];
 }) {
   const busy = creating != null || skipping;
@@ -73,6 +79,22 @@ export function WorkoutsHubQueueCta({
     },
     onBackfill,
   });
+  const queueActions = secondary.slice();
+  if (canPostpone && onPostpone) {
+    const postpone = {
+      key: "postpone",
+      label: postponing ? "Переношу…" : "На завтра",
+      onClick: onPostpone,
+    };
+    const beside = queueActions.findIndex(
+      (item) => item.key === "skip" || item.key === "unskip",
+    );
+    if (beside >= 0) {
+      queueActions.splice(beside + 1, 0, postpone);
+    } else {
+      queueActions.unshift(postpone);
+    }
+  }
 
   if (session) {
     if (!nextTemplate || !canBackfillYesterday || !nextCanStart) {
@@ -142,7 +164,10 @@ export function WorkoutsHubQueueCta({
         </Button>
       ) : null}
 
-      <WorkoutsHubQueueSecondaryButtons actions={secondary} busy={busy} />
+      <WorkoutsHubQueueSecondaryButtons
+        actions={queueActions}
+        busy={busy || postponing}
+      />
 
       {laterNames.length > 0 ? (
         <div className="flex flex-col gap-1">

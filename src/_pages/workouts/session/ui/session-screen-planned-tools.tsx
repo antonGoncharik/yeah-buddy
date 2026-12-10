@@ -24,7 +24,7 @@ export function SessionScreenPlannedTools({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <>
       <SessionSoreBanner
         sessionId={sessionId}
         disabled={busy}
@@ -37,6 +37,6 @@ export function SessionScreenPlannedTools({
         onShorten={onShorten}
         onPairsApplied={onPairsApplied}
       />
-    </div>
+    </>
   );
 }

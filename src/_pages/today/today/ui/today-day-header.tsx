@@ -27,7 +27,7 @@ export function TodayDayHeader({
   fromHistory: boolean;
   isTrainingDay: boolean;
   busy: boolean;
-  switchType: (dayType: DayType) => Promise<void>;
+  switchType: (dayType: DayType) => Promise<boolean>;
   showDayTypeSwitch?: boolean;
 }) {
   const router = useRouter();

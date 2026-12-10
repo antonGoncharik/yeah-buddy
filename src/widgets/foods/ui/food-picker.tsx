@@ -27,6 +27,9 @@ export function FoodPicker({
   topSlot,
   hrefForFood,
   onSelectFood,
+  onQuickAdd,
+  quickAddLabel,
+  quickAddPendingId,
   onCatalogAdded,
   stickyActions,
   hideStickyActions = false,
@@ -44,6 +47,9 @@ export function FoodPicker({
   topSlot?: ReactNode;
   hrefForFood?: (food: Food) => string;
   onSelectFood?: (food: Food) => void;
+  onQuickAdd?: (food: Food) => void;
+  quickAddLabel?: (food: Food) => string | null;
+  quickAddPendingId?: string | null;
   onCatalogAdded?: (food: Food, foods: Food[]) => void;
   stickyActions?: ReactNode;
   hideStickyActions?: boolean;
@@ -153,7 +159,10 @@ export function FoodPicker({
             foods={visibleFoods}
             wrapNames
             hrefForFood={hrefForFood}
-            onSelectFood={onSelectFood}
+            onSelectFood={onQuickAdd ? undefined : onSelectFood}
+            onQuickAdd={onQuickAdd}
+            quickAddLabel={quickAddLabel}
+            quickAddPendingId={quickAddPendingId}
             onToggleFavorite={(food) =>
               void toggleFoodFavorite(food, setFoods, listFilter).then(() =>
                 favoriteOffer.refresh(),

@@ -53,7 +53,7 @@ export function TodayScreenChrome({
   busy: boolean;
   goToDate: (date: string) => void;
   goBy: (direction: -1 | 1) => void;
-  switchType: (dayType: DayType) => Promise<void>;
+  switchType: (dayType: DayType) => Promise<boolean>;
 }) {
   const { mood } = useDayMood();
   const [pickerOpen, setPickerOpen] = useState(false);

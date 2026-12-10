@@ -4,18 +4,25 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { appendFoodHrefSegment, quickAddGrams } from "@/entities/food";
+import {
+  appendFoodHrefSegment,
+  quickAddGrams,
+  quickAddPortionLabel,
+} from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
+import { calcMacrosFromPer100, formatGrams } from "@/entities/nutrition";
 import { cn, LOAD_FAILED, reportActionError } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
-import { buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { StickyActions } from "@/shared/ui/sticky-actions";
+import { useUndoToast } from "@/shared/ui/undo-toast-provider";
 import {
   FoodPicker,
   FrequentFoodChips,
   useFrequentFoods,
 } from "@/widgets/foods/@x/day";
-import { addMealItemGrams } from "./grams-save";
+import { addedMealDoneLabel } from "./added-meal-label";
+import { addMealItemGrams, removeMealItem } from "./grams-save";
 import { MealLogActions } from "./meal-log-actions";
 import { MealMemoryChips } from "./meal-memory-chips";
 
@@ -43,7 +50,9 @@ export function AddMealItemScreen({
   startScan?: boolean;
 }) {
   const router = useRouter();
+  const undo = useUndoToast();
   const [addingId, setAddingId] = useState<string | null>(null);
+  const [added, setAdded] = useState({ count: 0, kcal: 0 });
   const frequentFoods = useFrequentFoods(10);
 
   const consumeScanParam = useCallback(() => {
@@ -56,7 +65,7 @@ export function AddMealItemScreen({
     window.history.replaceState(null, "", next);
   }, []);
 
-  async function pickLogged(
+  async function addPortion(
     food: Pick<
       Food,
       | "id"
@@ -73,49 +82,75 @@ export function AddMealItemScreen({
     }
     setAddingId(food.id);
     try {
-      await addMealItemGrams({
+      const itemId = await addMealItemGrams({
         date: quickAdd.date,
         mealId: quickAdd.mealId,
         food,
         grams,
       });
+      const kcal = calcMacrosFromPer100(
+        {
+          protein: food.protein_per_100,
+          fat: food.fat_per_100,
+          carbs: food.carbs_per_100,
+          kcal: food.kcal_per_100,
+        },
+        grams,
+      ).kcal;
       haptic("success");
-      router.replace(quickAdd.doneHref);
+      setAdded((current) => ({
+        count: current.count + 1,
+        kcal: current.kcal + kcal,
+      }));
+      if (itemId) {
+        const date = quickAdd.date;
+        undo({
+          message: `${food.name} · ${formatGrams(grams)} г`,
+          actionLabel: "Вернуть",
+          onUndo: async () => {
+            await removeMealItem({ date, itemId });
+            setAdded((current) => ({
+              count: Math.max(0, current.count - 1),
+              kcal: Math.max(0, current.kcal - kcal),
+            }));
+          },
+        });
+      }
     } catch (caught) {
       haptic("error");
       reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
+    } finally {
       setAddingId(null);
     }
   }
 
-  async function pickFood(food: Food) {
+  async function pickLogged(
+    food: Pick<
+      Food,
+      | "id"
+      | "name"
+      | "protein_per_100"
+      | "fat_per_100"
+      | "carbs_per_100"
+      | "kcal_per_100"
+    >,
+    grams: number,
+  ) {
+    await addPortion(food, grams);
+  }
+
+  function pickFood(food: Food) {
     const href = appendFoodHrefSegment(foodHrefBase, food.id);
     if (!quickAdd || addingId) {
       router.push(href);
       return;
     }
-
     const grams = quickAddGrams(food);
     if (grams == null) {
       router.push(href);
       return;
     }
-
-    setAddingId(food.id);
-    try {
-      await addMealItemGrams({
-        date: quickAdd.date,
-        mealId: quickAdd.mealId,
-        food,
-        grams,
-      });
-      haptic("success");
-      router.replace(quickAdd.doneHref);
-    } catch (caught) {
-      haptic("error");
-      reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);
-      setAddingId(null);
-    }
+    void addPortion(food, grams);
   }
 
   const textLog =
@@ -158,9 +193,11 @@ export function AddMealItemScreen({
         stickyHideWhenSearch={Boolean(lumpHrefBase)}
         onScanConsumed={consumeScanParam}
         hrefForFood={(food) => appendFoodHrefSegment(foodHrefBase, food.id)}
-        onSelectFood={quickAdd ? pickFood : undefined}
-        onCatalogAdded={(food) => void pickFood(food)}
-        listClassName="pb-24"
+        onQuickAdd={quickAdd ? pickFood : undefined}
+        quickAddLabel={quickAdd ? quickAddPortionLabel : undefined}
+        quickAddPendingId={addingId}
+        onCatalogAdded={(food) => pickFood(food)}
+        listClassName={added.count > 0 ? "pb-40" : "pb-24"}
         topSlot={
           <div className="flex flex-col gap-2">
             <MealLogActions
@@ -173,9 +210,25 @@ export function AddMealItemScreen({
         }
         stickyActions={
           <StickyActions>
+            {quickAdd && added.count > 0 ? (
+              <Button
+                type="button"
+                className="h-14 w-full text-base font-semibold"
+                onClick={() => router.push(quickAdd.doneHref)}
+              >
+                {addedMealDoneLabel(added.count, added.kcal)}
+              </Button>
+            ) : null}
             <Link
               href={newFoodHref}
-              className={cn(buttonVariants(), "h-14 w-full gap-2 text-lg")}
+              className={cn(
+                buttonVariants({
+                  variant: added.count > 0 ? "outline" : "default",
+                }),
+                added.count > 0
+                  ? "h-12 w-full gap-2 text-base"
+                  : "h-14 w-full gap-2 text-lg",
+              )}
             >
               <Plus className="size-5" aria-hidden />
               Новый продукт

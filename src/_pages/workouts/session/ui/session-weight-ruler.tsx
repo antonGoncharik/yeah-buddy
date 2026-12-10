@@ -174,7 +174,7 @@ export function SessionWeightRuler({
   return (
     <div
       ref={frameRef}
-      className="surface-inset relative h-14 w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]"
+      className="surface-inset relative h-[3.5rem] min-h-[3.5rem] w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]"
       data-weight-ruler
     >
       <div

@@ -44,6 +44,9 @@ export function FoodList({
   foods,
   hrefForFood,
   onSelectFood,
+  onQuickAdd,
+  quickAddLabel,
+  quickAddPendingId = null,
   showFavorite = true,
   onToggleFavorite,
   wrapNames = false,
@@ -51,6 +54,10 @@ export function FoodList({
   foods: Food[];
   hrefForFood?: (food: Food) => string;
   onSelectFood?: (food: Food) => void;
+  /** Meal picker: name opens grams, the side button adds the usual portion. */
+  onQuickAdd?: (food: Food) => void;
+  quickAddLabel?: (food: Food) => string | null;
+  quickAddPendingId?: string | null;
   showFavorite?: boolean;
   onToggleFavorite?: (food: Food) => void;
   /** Full product names (multi-line) instead of a single truncated line. */
@@ -68,7 +75,11 @@ export function FoodList({
     <ul className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
       {foods.map((food) => (
         <li key={food.id} className="flex items-stretch">
-          {onSelectFood ? (
+          {onQuickAdd && hrefForFood ? (
+            <Link href={hrefForFood(food)} className={rowClass}>
+              <FoodListBody food={food} wrapNames={wrapNames} />
+            </Link>
+          ) : onSelectFood ? (
             <button
               type="button"
               className={rowClass}
@@ -84,6 +95,14 @@ export function FoodList({
               <FoodListBody food={food} wrapNames={wrapNames} />
             </Link>
           )}
+          {onQuickAdd ? (
+            <QuickPortionButton
+              food={food}
+              label={quickAddLabel?.(food) ?? null}
+              pending={quickAddPendingId === food.id}
+              onAdd={() => onQuickAdd(food)}
+            />
+          ) : null}
           {favoriteVisible ? (
             <Button
               type="button"
@@ -143,6 +162,33 @@ export function CatalogFoodList({
         </li>
       ))}
     </ul>
+  );
+}
+
+function QuickPortionButton({
+  food,
+  label,
+  pending,
+  onAdd,
+}: {
+  food: Food;
+  label: string | null;
+  pending: boolean;
+  onAdd: () => void;
+}) {
+  if (!label) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      className="my-1.5 mr-1 inline-flex min-h-11 shrink-0 items-center self-center rounded-xl border border-primary/30 bg-primary/10 px-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/16 disabled:opacity-50"
+      disabled={pending}
+      aria-label={`Добавить ${food.name}, ${label}`}
+      onClick={onAdd}
+    >
+      + {label}
+    </button>
   );
 }
 

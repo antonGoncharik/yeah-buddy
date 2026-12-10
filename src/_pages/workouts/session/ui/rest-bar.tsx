@@ -1,6 +1,6 @@
 "use client";
 
-import { Disc3 } from "lucide-react";
+import { ChevronDown, ChevronUp, Disc3 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { REST_DONE_LABEL } from "@/entities/nutrition";
 import { formatRestClock } from "@/entities/workout";
@@ -77,7 +77,9 @@ export function RestBar({
   away?: boolean;
 }) {
   const [gameOpen, setGameOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const gameRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<number | null>(null);
   useEffect(() => {
     if (!gameOpen) {
       return;
@@ -95,21 +97,69 @@ export function RestBar({
   const plateKg = plates?.[0] ?? 20;
   const done = left === 0;
   const phrase = away ? "Отдых закончился" : REST_DONE_LABEL;
+  const clock = done ? phrase : formatRestClock(left);
+
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        data-rest-timer
+        data-rest-collapsed
+        aria-label="Развернуть отдых"
+        className="flex h-12 w-full items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-[color-mix(in_oklch,var(--primary)_13%,var(--card))] px-3 text-left"
+        onClick={() => {
+          haptic("tap");
+          setCollapsed(false);
+        }}
+      >
+        <p className="min-w-0 truncate text-base font-semibold">
+          Отдых <span className="font-num">{clock}</span>
+        </p>
+        <ChevronUp className="size-5 shrink-0" aria-hidden />
+      </button>
+    );
+  }
 
   return (
     <div
       data-rest-card
       className="card-surface flex h-[calc(100dvh-var(--app-bottom-nav-block)-6.5rem)] w-full flex-col overflow-hidden"
     >
-      <p
-        data-rest-compact
-        className="hidden items-center justify-center gap-2 px-4 pt-3 text-lg font-semibold"
+      <div
+        className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3"
+        onPointerDown={(event) => {
+          swipeRef.current = event.clientY;
+        }}
+        onPointerUp={(event) => {
+          const start = swipeRef.current;
+          swipeRef.current = null;
+          if (start != null && event.clientY - start > 48) {
+            haptic("tick");
+            setCollapsed(true);
+          }
+        }}
+        onPointerCancel={() => {
+          swipeRef.current = null;
+        }}
       >
-        Отдых{" "}
-        <span className="font-num">
-          {done ? phrase : formatRestClock(left)}
-        </span>
-      </p>
+        <p
+          data-rest-compact
+          className="min-w-0 truncate text-base font-semibold"
+        >
+          Отдых <span className="font-num">{clock}</span>
+        </p>
+        <button
+          type="button"
+          aria-label="Свернуть отдых"
+          className="flex size-11 items-center justify-center rounded-xl text-muted-foreground"
+          onClick={() => {
+            haptic("tap");
+            setCollapsed(true);
+          }}
+        >
+          <ChevronDown className="size-5" aria-hidden />
+        </button>
+      </div>
       <div
         data-rest-scroll
         className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-4 pt-4 pb-1"

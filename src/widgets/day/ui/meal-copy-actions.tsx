@@ -47,10 +47,6 @@ export function MealCopyActions({
     namedMeals,
   });
 
-  if (!extras.hasAny && !hasItems) {
-    return null;
-  }
-
   return (
     <>
       <Button

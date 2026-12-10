@@ -22,8 +22,12 @@ export function AppHeaderBack({
   useEffect(() => {
     let cancelled = false;
     void loadTelegramWebApp().then((webApp) => {
-      const back = (webApp as { BackButton?: unknown }).BackButton;
-      if (!cancelled && back) {
+      const back = (webApp as { BackButton?: { isVisible?: boolean } })
+        .BackButton;
+      // Child effect calls show() first. Hide the chevron only when that
+      // actually stuck — an old client or a plain browser keeps BackButton
+      // but never paints it.
+      if (!cancelled && back?.isVisible) {
         setTelegramBack(true);
       }
     });

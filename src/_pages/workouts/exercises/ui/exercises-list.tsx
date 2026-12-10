@@ -117,9 +117,9 @@ function ExerciseRows({
                   )
                 }
                 trailing={
-                  load?.hint === "штанга" ? (
+                  load?.hint ? (
                     <span className="text-sm font-medium text-muted-foreground">
-                      штанга
+                      {load.hint}
                     </span>
                   ) : null
                 }

@@ -22,7 +22,7 @@ export function TodayDiaryLinks({ className }: { className?: string }) {
       <Link href={nutritionHistoryHref()} className={linkClass}>
         История еды
       </Link>
-      <Link href="/progress/ask" className={linkClass}>
+      <Link href="/progress/ask?from=today" className={linkClass}>
         Спросить
       </Link>
     </nav>

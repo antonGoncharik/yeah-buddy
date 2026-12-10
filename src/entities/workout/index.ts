@@ -440,11 +440,13 @@ export {
   draftMatchesPlan,
   draftsFromDetail,
   formatVisibleSetLine,
+  loggedSetPatch,
   parseRir,
   stepDraftValue,
   visibleSetRirLabel,
 } from "./model/session-set-drafts";
 export {
+  commitSessionSet,
   logPlannedSessionSets,
   restExerciseFor,
   toggleSessionSet,

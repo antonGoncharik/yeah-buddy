@@ -111,11 +111,11 @@ export function MealLogActions({
           <Button
             type="button"
             variant="ghost"
-            aria-label="Штрихкод, фото, голос или текст"
+            aria-label="Фото, голос или штрихкод"
             aria-expanded={captureOpen}
             className={cn(
               mealActionIconSegmentClass,
-              "w-auto px-3 text-sm font-medium",
+              "w-auto grid-flow-col gap-1.5 px-2.5",
               captureOpen &&
                 "border-primary/25 bg-primary/12 text-primary hover:bg-primary/16 hover:text-primary",
             )}
@@ -129,7 +129,14 @@ export function MealLogActions({
               });
             }}
           >
-            Ещё
+            {plateHref ? <Camera className="size-4" aria-hidden /> : null}
+            {dictateHref ? <Mic className="size-4" aria-hidden /> : null}
+            {barcodeHref ? (
+              <ScanBarcode className="size-4" aria-hidden />
+            ) : null}
+            {showText && !plateHref && !dictateHref && !barcodeHref ? (
+              <Type className="size-4" aria-hidden />
+            ) : null}
           </Button>
         ) : null}
 

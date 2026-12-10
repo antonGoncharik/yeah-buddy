@@ -145,7 +145,7 @@ export function ReviewScreen() {
 
             <section className="card-surface animate-rise divide-y divide-border/35 px-4 py-1">
               <NavRow
-                href="/progress/ask"
+                href="/progress/ask?from=progress"
                 title="Спросить"
                 hint="Вопрос по дневнику и залу"
                 icon={<MealDayDoodle />}

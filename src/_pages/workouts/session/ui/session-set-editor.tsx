@@ -7,6 +7,7 @@ import {
   draftFromPlan,
   draftMatchesPlan,
   formatSetLine,
+  loggedSetPatch,
   parseDecimal,
   plateDeltaLine,
   platesLine,
@@ -112,6 +113,7 @@ export function SessionSetEditor({
     groupCount > 1 ? `${groupCount} ${setCountWord(groupCount)}` : null;
   const planLine = formatSetLine(set);
   const offPlan = !draftMatchesPlan(set, draft);
+  const canLog = loggedSetPatch(set, draft) != null;
   const loadKg = parseDecimal(draft.weight) ?? 0;
   const sidePlates = platesPerSide(loadKg);
   const loadLine = platesLine(loadKg);
@@ -277,6 +279,19 @@ export function SessionSetEditor({
             }}
           >
             По плану
+          </Button>
+        ) : null}
+        {onLog && !disabled ? (
+          <Button
+            type="button"
+            className="h-14 w-full text-lg font-semibold"
+            disabled={!canLog}
+            onClick={() => {
+              haptic("commit");
+              onLog(draft);
+            }}
+          >
+            Сделал
           </Button>
         ) : null}
       </div>

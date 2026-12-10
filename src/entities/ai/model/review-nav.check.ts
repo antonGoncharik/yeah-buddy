@@ -1,4 +1,4 @@
-import { reviewBackHref, reviewHref } from "./review-nav";
+import { assistantBackHref, reviewBackHref, reviewHref } from "./review-nav";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   if (actual !== expected) {
@@ -17,5 +17,8 @@ assertEqual(reviewBackHref("today"), "/today", "back today");
 assertEqual(reviewBackHref("week"), "/today/week", "back week");
 assertEqual(reviewBackHref("settings"), "/settings", "back settings");
 assertEqual(reviewBackHref(null), "/today", "back default");
+assertEqual(assistantBackHref("today"), "/today", "ask back today");
+assertEqual(assistantBackHref("progress"), "/progress", "ask back progress");
+assertEqual(assistantBackHref(null), "/progress", "ask back default");
 
 console.log("review nav ok");

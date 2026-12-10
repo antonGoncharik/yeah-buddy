@@ -199,13 +199,14 @@ function AddMealItemGramsPage({
           save={
             viewOnly
               ? undefined
-              : (grams) =>
-                  addMealItemGrams({
+              : async (grams) => {
+                  await addMealItemGrams({
                     date: date ?? today ?? calendarToday(),
                     mealId,
                     food,
                     grams,
-                  })
+                  });
+                }
           }
         />
       ) : null}

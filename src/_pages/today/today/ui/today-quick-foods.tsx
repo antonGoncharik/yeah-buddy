@@ -60,7 +60,7 @@ export function TodayQuickFoods({
         compact ? "gap-1.5" : "gap-2",
       )}
     >
-      <div className="flex items-center justify-between gap-2 px-1">
+      <div className="flex flex-col gap-1.5 px-1">
         <p
           className={cn(
             "font-medium text-muted-foreground",
@@ -69,21 +69,33 @@ export function TodayQuickFoods({
         >
           Частые
         </p>
-        {meal && meals.length > 1 ? (
-          <button
-            type="button"
-            className="min-h-11 shrink-0 px-2 text-sm font-medium text-foreground"
-            onClick={() => {
-              const index = meals.findIndex((item) => item.id === meal.id);
-              const next = meals[(index + 1) % meals.length];
-              if (next) {
-                haptic("tick");
-                onMealId(next.id);
-              }
-            }}
-          >
-            в {getMealLabel(meal.meal_type)}
-          </button>
+        {meals.length > 1 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {meals.map((item) => {
+              const active = item.id === meal?.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={cn(
+                    "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    active
+                      ? "border-primary/40 bg-primary/12 text-primary"
+                      : "border-border/70 bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                  onClick={() => {
+                    if (item.id === meal?.id) {
+                      return;
+                    }
+                    haptic("tick");
+                    onMealId(item.id);
+                  }}
+                >
+                  {getMealLabel(item.meal_type)}
+                </button>
+              );
+            })}
+          </div>
         ) : null}
       </div>
       <FrequentFoodChips

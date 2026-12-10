@@ -9,6 +9,7 @@ import type {
   WorkoutSet,
 } from "@/entities/workout";
 import {
+  commitSessionSet,
   forgetPair,
   logPlannedSessionSets,
   pairWith,
@@ -80,12 +81,13 @@ export function useSessionExerciseListHandlers({
     onLogSet: (set: WorkoutSet, sessionExerciseId: string, draft: SetDraft) => {
       if (session.status === "completed" && correcting) {
         setDrafts((current) => ({ ...current, [set.id]: draft }));
+        setOpenSetIds([]);
         return;
       }
       const row = detail.exercises.find(
         (item) => item.id === sessionExerciseId,
       );
-      void toggleSessionSet({
+      void commitSessionSet({
         set,
         exerciseId: row?.exercise_id ?? "",
         sessionExerciseId,
@@ -94,7 +96,7 @@ export function useSessionExerciseListHandlers({
         exercises: detail.exercises,
         marking,
         markSet,
-        openEditor,
+        closeEditor: () => setOpenSetIds([]),
         focusSet,
         startRest: (id) => startRest(row?.exercise_id ?? id),
       });

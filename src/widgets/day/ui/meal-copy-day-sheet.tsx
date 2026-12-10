@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Trash2 } from "lucide-react";
+import Link from "next/link";
 import type { NamedMealHint } from "@/entities/nutrition";
 import { shareMealLine } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
@@ -150,6 +151,12 @@ export function MealCopyDaySheet({
         </div>
       ) : null}
 
+      <Link
+        href="/settings/meals"
+        className="flex h-11 w-full shrink-0 items-center justify-center rounded-xl text-base font-medium text-foreground transition-colors hover:bg-muted/60"
+      >
+        Настроить шаблон
+      </Link>
       <Button
         type="button"
         variant="ghost"

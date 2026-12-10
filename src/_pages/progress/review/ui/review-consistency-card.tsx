@@ -26,8 +26,8 @@ const CELL_STYLES: Record<ConsistencyKind, string> = {
   out: "bg-transparent pointer-events-none",
   empty: "bg-muted/70",
   food: "bg-foreground/18",
-  protein: "bg-[var(--macro-protein)]/80",
-  gym: "bg-primary/55",
+  protein: "bg-[var(--macro-protein)]",
+  gym: "bg-primary",
   both: "bg-primary",
 };
 
@@ -122,13 +122,20 @@ export function ReviewConsistencyCard({
                       );
                     }}
                     className={cn(
-                      "aspect-square w-full transition-transform duration-150 active:scale-90",
+                      "relative aspect-square w-full transition-transform duration-150 active:scale-90",
                       compact ? "rounded-[3px]" : "rounded-md",
                       CELL_STYLES[cell.kind],
                       selected &&
                         "ring-2 ring-foreground ring-offset-1 ring-offset-card",
                     )}
-                  />
+                  >
+                    {cell.kind === "both" ? (
+                      <span
+                        aria-hidden
+                        className="absolute inset-[22%] rounded-full bg-[var(--macro-protein)]"
+                      />
+                    ) : null}
+                  </button>
                 );
               })}
             </div>
@@ -144,16 +151,17 @@ export function ReviewConsistencyCard({
 
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-muted-foreground">
         <LegendItem
-          swatch="bg-[var(--macro-protein)]/80"
+          swatch="bg-[var(--macro-protein)]"
           label={`Белок (${grid.proteinDays})`}
         />
         {showGym ? (
           <>
+            <LegendItem swatch="bg-primary" label={`Зал (${grid.gymDays})`} />
             <LegendItem
-              swatch="bg-primary/55"
-              label={`Зал (${grid.gymDays})`}
+              swatch="bg-primary"
+              dot
+              label={`Оба (${grid.bothDays})`}
             />
-            <LegendItem swatch="bg-primary" label={`Оба (${grid.bothDays})`} />
           </>
         ) : null}
         <LegendItem swatch="bg-foreground/18" label="Еда" />
@@ -162,13 +170,25 @@ export function ReviewConsistencyCard({
   );
 }
 
-function LegendItem({ swatch, label }: { swatch: string; label: string }) {
+function LegendItem({
+  swatch,
+  label,
+  dot = false,
+}: {
+  swatch: string;
+  label: string;
+  dot?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
         aria-hidden
-        className={cn("size-2.5 shrink-0 rounded-[3px]", swatch)}
-      />
+        className={cn("relative size-2.5 shrink-0 rounded-[3px]", swatch)}
+      >
+        {dot ? (
+          <span className="absolute inset-[2px] rounded-full bg-[var(--macro-protein)]" />
+        ) : null}
+      </span>
       <span>{label}</span>
     </span>
   );

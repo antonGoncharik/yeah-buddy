@@ -2,6 +2,7 @@ import { haptic } from "@/shared/lib/telegram";
 import { workSetsNeedRest } from "./rest-timer";
 import { nextFocusSetId, shouldStartRestAfterSet } from "./session-pairs";
 import {
+  draftChanged,
   loggedSetPatch,
   plannedLogPatch,
   type SetDraft,
@@ -88,6 +89,94 @@ export async function toggleSessionSet({
   marking.current.add(set.id);
   try {
     await markSet(set.id, { is_completed: false });
+  } finally {
+    marking.current.delete(set.id);
+  }
+}
+
+/**
+ * Save the open draft, leave the editor, and start rest.
+ * A superset's first half moves to the partner instead of resting.
+ */
+export async function commitSessionSet({
+  set,
+  exerciseId,
+  sessionExerciseId,
+  draft,
+  pairs,
+  exercises,
+  marking,
+  markSet,
+  closeEditor,
+  focusSet,
+  startRest,
+}: {
+  set: WorkoutSet;
+  exerciseId: string;
+  sessionExerciseId: string;
+  draft: SetDraft;
+  pairs: Record<string, string>;
+  exercises: SessionDetail["exercises"];
+  marking: { current: Set<string> };
+  markSet: (
+    setId: string,
+    patch: {
+      is_completed: boolean;
+      actual_weight?: number | null;
+      actual_reps?: number | null;
+      actual_seconds?: number | null;
+      actual_rir?: number | null;
+    },
+  ) => Promise<boolean>;
+  closeEditor: () => void;
+  focusSet: (setId: string) => void;
+  startRest: (exerciseId: string) => void;
+}) {
+  if (marking.current.has(set.id)) {
+    return;
+  }
+  const patch = loggedSetPatch(set, draft);
+  if (!patch) {
+    haptic("warn");
+    return;
+  }
+  const needsWrite = !set.is_completed || draftChanged(set, draft);
+  marking.current.add(set.id);
+  try {
+    if (needsWrite) {
+      const ok = await markSet(set.id, { is_completed: true, ...patch });
+      if (!ok) {
+        return;
+      }
+    }
+    if (set.set_type !== "work") {
+      closeEditor();
+      return;
+    }
+    const partnerId = pairs[sessionExerciseId] ?? null;
+    if (
+      !shouldStartRestAfterSet(exercises, sessionExerciseId, set.id, partnerId)
+    ) {
+      const nextId = nextFocusSetId(
+        exercises,
+        sessionExerciseId,
+        set.id,
+        partnerId,
+      );
+      if (nextId) {
+        focusSet(nextId);
+        return;
+      }
+    }
+    closeEditor();
+    const nextId = nextFocusSetId(
+      exercises,
+      sessionExerciseId,
+      set.id,
+      partnerId,
+    );
+    const restExerciseId = exerciseIdForSet(exercises, nextId) ?? exerciseId;
+    startRest(restExerciseId);
   } finally {
     marking.current.delete(set.id);
   }

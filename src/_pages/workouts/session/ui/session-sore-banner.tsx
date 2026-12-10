@@ -5,6 +5,7 @@ import { formatIsoDate } from "@/entities/day";
 import type { MuscleId } from "@/entities/workout";
 import { soreSpotLabel } from "@/entities/workout";
 import { Button } from "@/shared/ui/button";
+import { sessionPlanChipClass } from "./session-plan-chip";
 import { SessionSoreSpotPicker } from "./session-sore-spot-picker";
 import { useSessionSoreMarks } from "./use-session-sore-marks";
 
@@ -21,10 +22,11 @@ export function SessionSoreBanner({
   const sore = useSessionSoreMarks(sessionId);
 
   return (
-    <section className="flex flex-col gap-2">
+    <>
       <button
         type="button"
-        className="min-h-11 self-start text-base font-medium text-muted-foreground"
+        className={sessionPlanChipClass}
+        aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
         {sore.active.length > 0
@@ -32,19 +34,21 @@ export function SessionSoreBanner({
           : "Что-то болит"}
       </button>
       {open ? (
-        <SessionSoreSpotPicker active={sore.active} onToggle={sore.toggle} />
+        <div className="basis-full">
+          <SessionSoreSpotPicker active={sore.active} onToggle={sore.toggle} />
+        </div>
       ) : null}
       {sore.active.length > 0 && !sore.eased ? (
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 self-start"
+          className="min-h-11 basis-full"
           disabled={disabled || sore.busy}
           onClick={() => void sore.easeWorkout(onEase)}
         >
           Облегчить эту тренировку на 15%
         </Button>
       ) : null}
-    </section>
+    </>
   );
 }

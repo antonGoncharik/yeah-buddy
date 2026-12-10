@@ -6,13 +6,13 @@ import { SKIP_SESSION_LABEL } from "@/entities/nutrition";
 import { heaviestWorkLift } from "@/entities/share";
 import type { SessionDetail, WorkoutSession } from "@/entities/workout";
 import { sessionClosedCircle, sessionDetailBeat } from "@/entities/workout";
-import { Button } from "@/shared/ui/button";
 import { SessionAddExercise } from "./session-add-exercise";
 import { SessionCompletedPanel } from "./session-completed-panel";
 import { SessionExerciseList } from "./session-exercise-list";
 import { SessionMissingMaxes } from "./session-missing-maxes";
 import { SessionMissingTracks } from "./session-missing-tracks";
 import { SessionNoteField } from "./session-note-field";
+import { sessionPlanChipClass } from "./session-plan-chip";
 import { SessionScreenPlannedTools } from "./session-screen-planned-tools";
 import { useSessionExerciseListHandlers } from "./use-session-exercise-list-handlers";
 import type { SessionScreenModel } from "./use-session-screen";
@@ -97,28 +97,27 @@ export function SessionScreenBody({
   return (
     <>
       {session.status === "planned" || session.status === "skipped" ? (
-        <details className="px-1 text-base text-muted-foreground">
-          <summary className="cursor-pointer py-2">Ещё</summary>
-          <Button
+        <div className="flex flex-wrap items-center gap-2">
+          {session.status === "planned" ? (
+            <SessionScreenPlannedTools
+              sessionId={session.id}
+              detail={detail}
+              busy={busy}
+              onEase={easeSession}
+              onShorten={shortenSession}
+              onPairsApplied={setPairs}
+            />
+          ) : null}
+          <button
             type="button"
-            variant="ghost"
-            className="h-11 px-0 text-base text-muted-foreground"
+            className={sessionPlanChipClass}
             disabled={busy}
             onClick={() => void cancelToday()}
           >
             {busy ? "Убираю…" : SKIP_SESSION_LABEL}
-          </Button>
-        </details>
+          </button>
+        </div>
       ) : null}
-
-      <SessionScreenPlannedTools
-        sessionId={session.id}
-        detail={detail}
-        busy={busy}
-        onEase={easeSession}
-        onShorten={shortenSession}
-        onPairsApplied={setPairs}
-      />
 
       {session.status === "planned" && detail.missing_maxes.length > 0 ? (
         <SessionMissingMaxes
