@@ -761,13 +761,29 @@ html[data-keyboard="open"] .app-sticky-actions {
   padding-bottom: max(0.75rem, var(--app-safe-bottom));
 }
 
-html[data-keyboard="open"] .app-sticky-actions [data-keyboard-secondary] {
+html[data-keyboard="open"]
+  .app-sticky-actions
+  [data-keyboard-secondary]:not([data-rest-timer]) {
   visibility: hidden;
   pointer-events: none;
 }
 
-html[data-keyboard="open"] .app-sticky-actions [data-rest-timer] {
+html[data-keyboard="open"] [data-rest-scroll] {
   display: none;
+}
+
+html[data-keyboard="open"] [data-rest-compact] {
+  display: flex;
+}
+
+html[data-keyboard="open"] [data-rest-card] {
+  height: auto;
+}
+
+html[data-keyboard="open"] [data-rest-actions] button {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
 }
 
 html[data-keyboard="open"] [data-keyboard-hide] {

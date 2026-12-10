@@ -1,5 +1,6 @@
 import {
   readWeightRulerKg,
+  weightDraftFromRuler,
   weightFromRulerIndex,
   weightRulerIndex,
   weightRulerSpanKg,
@@ -26,5 +27,30 @@ assertEqual(
 );
 assertEqual(weightRulerIndex(82.5, 200), 33, "82.5 sits on a tick");
 assertEqual(weightRulerIndex(-5, 200), 0, "negative weight parks at zero");
+assertEqual(
+  weightDraftFromRuler("40", 0, false),
+  "40",
+  "a layout scroll keeps the planned weight",
+);
+assertEqual(
+  weightDraftFromRuler("100", 0, false),
+  "100",
+  "a layout scroll keeps the typed weight",
+);
+assertEqual(
+  weightDraftFromRuler("82,5", 0, false),
+  "82,5",
+  "an unfinished decimal stays in the field",
+);
+assertEqual(
+  weightDraftFromRuler("40", 100, true),
+  "100",
+  "a drag writes the ruler weight",
+);
+assertEqual(
+  weightDraftFromRuler("40", Number.NaN, true),
+  "40",
+  "a bad ruler reading does not clear the field",
+);
 
 console.log("weight ruler ok");

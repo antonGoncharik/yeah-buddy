@@ -4,6 +4,7 @@ import {
   contentSafeTop,
   extraBottomGap,
   isKeyboardOpen,
+  keyboardCoverPx,
   keyboardOverlayInset,
   syncTelegramViewport,
 } from "./viewport";
@@ -93,6 +94,26 @@ assertEqual(
   "focused field counts as keyboard before the viewport shrinks",
 );
 assertEqual(keyboardOverlayInset(852, 400), 452, "keyboard overlay lift");
+assertEqual(
+  keyboardCoverPx(852, 296, 852),
+  296,
+  "a measured keyboard cover stays",
+);
+assertEqual(
+  keyboardCoverPx(852, 0, 852),
+  358,
+  "an unreported phone keyboard still covers the bottom",
+);
+assertEqual(
+  keyboardCoverPx(450, 0, 852),
+  0,
+  "a layout that already shrank needs no extra cover",
+);
+assertEqual(
+  keyboardCoverPx(1200, 0, 1200),
+  0,
+  "a wide window does not invent a keyboard cover",
+);
 assertEqual(
   keyboardOverlayInset(852, 818),
   0,

@@ -25,11 +25,13 @@ function NewExercisePage() {
   const initialName = search.get("name") ?? undefined;
   return (
     <div className="flex flex-col gap-4">
-      <AppHeader
-        title="Новое упражнение"
-        subtitle="Название и веса — что знаешь сейчас"
-        backHref="/workouts/exercises"
-      />
+      <div className="sticky top-0 z-20 -mt-[var(--app-safe-top)] bg-background pt-[var(--app-safe-top)]">
+        <AppHeader
+          title="Новое упражнение"
+          subtitle="Название и веса — что знаешь сейчас"
+          backHref="/workouts/exercises"
+        />
+      </div>
       <div className="px-4 pb-4">
         <ExerciseForm initialName={initialName} />
       </div>
@@ -94,11 +96,13 @@ function EditExercisePage({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <AppHeader
-        title={title}
-        subtitle={exercise ? "Техника, веса, название" : undefined}
-        backHref="/workouts/exercises"
-      />
+      <div className="sticky top-0 z-20 -mt-[var(--app-safe-top)] bg-background pt-[var(--app-safe-top)]">
+        <AppHeader
+          title={title}
+          subtitle={exercise ? "Техника, веса, название" : undefined}
+          backHref="/workouts/exercises"
+        />
+      </div>
       <div className="px-4 pb-4">
         {loading ? <ScreenLoading /> : null}
         {!loading && error ? (

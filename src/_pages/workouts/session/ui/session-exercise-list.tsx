@@ -92,7 +92,7 @@ export function SessionExerciseList({
   const badges = supersetBadges(detail.exercises, pairs ?? NO_PAIRS);
 
   return (
-    <section className="card-surface animate-rise">
+    <section className="card-surface animate-rise overflow-x-clip">
       <SortableList
         items={detail.exercises}
         disabled={busy || !canReorder}

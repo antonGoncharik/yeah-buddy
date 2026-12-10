@@ -1,3 +1,5 @@
+import { formatWeight } from "@/entities/workout";
+
 export const WEIGHT_RULER_STEP_KG = 2.5;
 
 const HEADROOM_KG = 40;
@@ -33,6 +35,21 @@ export function weightRulerIndex(kg: number, maxKg: number): number {
 export function weightFromRulerIndex(index: number): number {
   const safe = Number.isFinite(index) ? Math.max(0, Math.round(index)) : 0;
   return Math.round(safe * WEIGHT_RULER_STEP_KG * 10) / 10;
+}
+
+/**
+ * A layout scroll must not replace the kilograms the lifter typed.
+ * Only a real drag on the ruler writes a new draft.
+ */
+export function weightDraftFromRuler(
+  typed: string,
+  kilograms: number,
+  gesture: boolean,
+): string {
+  if (!gesture || !Number.isFinite(kilograms)) {
+    return typed;
+  }
+  return formatWeight(Math.max(0, kilograms));
 }
 
 export function readWeightRulerKg(

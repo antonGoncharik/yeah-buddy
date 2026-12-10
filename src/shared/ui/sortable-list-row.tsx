@@ -50,7 +50,7 @@ export function SortableRow({
     >
       <div
         className={cn(
-          "flex items-start gap-1",
+          "flex min-w-0 items-start gap-1",
           variant === "rows" && "px-1 py-1",
         )}
       >
@@ -76,6 +76,7 @@ export function SortableRow({
           className={cn(
             "min-w-0 flex-1",
             variant === "rows" && "flex items-center",
+            "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
           )}
         >
           {children}
@@ -98,7 +99,7 @@ export function SortableOverlayCard({
   return (
     <div
       className={cn(
-        "flex scale-[1.015] items-start gap-1 rounded-2xl bg-card/96 shadow-xl ring-1 ring-primary/25 backdrop-blur-md",
+        "flex min-w-0 scale-[1.015] items-start gap-1 rounded-2xl bg-card/96 shadow-xl ring-1 ring-primary/25 backdrop-blur-md",
         variant === "rows" && "px-1.5 py-1.5",
       )}
     >
@@ -107,6 +108,7 @@ export function SortableOverlayCard({
         className={cn(
           "min-w-0 flex-1",
           variant === "rows" && "flex items-center",
+          "[&>*]:w-full [&>*]:max-w-full [&>*]:min-w-0",
         )}
       >
         {children}

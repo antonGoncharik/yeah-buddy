@@ -24,8 +24,10 @@ export function SessionWeightRuler({
   kilograms: number;
   onKilograms: (kilograms: number) => void;
 }) {
+  const frameRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const userScrollingRef = useRef(false);
+  const gestureRef = useRef(false);
   const placedRef = useRef(false);
   const suppressRef = useRef(false);
   const lastEmittedRef = useRef(kilograms);
@@ -77,8 +79,10 @@ export function SessionWeightRuler({
   );
 
   const finishScroll = useCallback(() => {
+    const dragged = gestureRef.current;
     userScrollingRef.current = false;
-    if (suppressRef.current) {
+    gestureRef.current = false;
+    if (!dragged || suppressRef.current) {
       return;
     }
     publish(read());
@@ -111,7 +115,7 @@ export function SessionWeightRuler({
   );
 
   useEffect(() => {
-    const el = scrollRef.current;
+    const el = frameRef.current;
     if (!el) {
       return;
     }
@@ -169,7 +173,8 @@ export function SessionWeightRuler({
 
   return (
     <div
-      className="surface-inset relative h-14 w-full overflow-hidden"
+      ref={frameRef}
+      className="surface-inset relative h-14 w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]"
       data-weight-ruler
     >
       <div
@@ -188,10 +193,10 @@ export function SessionWeightRuler({
         aria-valuenow={shown}
         aria-valuetext={`${shown} кг`}
         tabIndex={0}
-        className="h-full w-full touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="h-full w-full min-w-0 touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ scrollSnapType: "x mandatory" }}
         onScroll={() => {
-          if (suppressRef.current) {
+          if (suppressRef.current || !gestureRef.current) {
             return;
           }
           userScrollingRef.current = true;
@@ -199,6 +204,7 @@ export function SessionWeightRuler({
           scheduleFinish();
         }}
         onPointerDown={() => {
+          gestureRef.current = true;
           userScrollingRef.current = true;
         }}
         onPointerUp={scheduleFinish}

@@ -82,6 +82,46 @@ export function keyboardOverlayInset(
   return Math.round(gap);
 }
 
+const KEYBOARD_COVER_MIN = 260;
+const KEYBOARD_COVER_MAX = 420;
+const KEYBOARD_LAYOUT_SHRINK = 80;
+const KEYBOARD_COVER_MAX_LAYOUT = 900;
+
+/**
+ * Pixels of the layout viewport a keyboard covers.
+ * A measured overlay wins. When a phone WebView reports no shrink, assume
+ * the usual keyboard so the rest banner stays above it. A layout that
+ * already shrank, or a wide window, does not get an invented cover.
+ */
+export function keyboardCoverPx(
+  layoutHeight: number,
+  overlay: number,
+  baselineHeight?: number,
+): number {
+  if (Number.isFinite(overlay) && overlay > 0) {
+    return Math.round(overlay);
+  }
+  if (!Number.isFinite(layoutHeight) || layoutHeight <= 0) {
+    return 0;
+  }
+  const baseline =
+    typeof baselineHeight === "number" &&
+    Number.isFinite(baselineHeight) &&
+    baselineHeight > layoutHeight
+      ? baselineHeight
+      : layoutHeight;
+  if (
+    baseline - layoutHeight > KEYBOARD_LAYOUT_SHRINK ||
+    layoutHeight > KEYBOARD_COVER_MAX_LAYOUT
+  ) {
+    return 0;
+  }
+  return Math.min(
+    KEYBOARD_COVER_MAX,
+    Math.max(KEYBOARD_COVER_MIN, Math.round(baseline * 0.42)),
+  );
+}
+
 export function contentSafeTop(value: number, fullscreen: boolean): number {
   if (!Number.isFinite(value) || value < 0) {
     value = 0;
@@ -273,7 +313,8 @@ export function syncTelegramViewport(
 
   if (open) {
     root.dataset.keyboard = "open";
-    style.setProperty("--app-fixed-bottom", asPx(Math.max(chrome, overlay)));
+    const cover = keyboardCoverPx(layoutHeight, overlay, baselineHeight);
+    style.setProperty("--app-fixed-bottom", asPx(Math.max(chrome, cover)));
     if (
       typeof visualTop === "number" &&
       Number.isFinite(visualTop) &&

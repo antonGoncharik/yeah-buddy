@@ -97,7 +97,19 @@ export function RestBar({
   const phrase = away ? "Отдых закончился" : REST_DONE_LABEL;
 
   return (
-    <div className="card-surface flex h-[calc(100dvh-var(--app-bottom-nav-block)-6.5rem)] w-full flex-col overflow-hidden">
+    <div
+      data-rest-card
+      className="card-surface flex h-[calc(100dvh-var(--app-bottom-nav-block)-6.5rem)] w-full flex-col overflow-hidden"
+    >
+      <p
+        data-rest-compact
+        className="hidden items-center justify-center gap-2 px-4 pt-3 text-lg font-semibold"
+      >
+        Отдых{" "}
+        <span className="font-num">
+          {done ? phrase : formatRestClock(left)}
+        </span>
+      </p>
       <div
         data-rest-scroll
         className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-4 pt-4 pb-1"
@@ -150,7 +162,10 @@ export function RestBar({
           </>
         ) : null}
       </div>
-      <div className="flex shrink-0 flex-col gap-3 border-t border-border/40 px-4 pt-3 pb-4">
+      <div
+        data-rest-actions
+        className="flex shrink-0 flex-col gap-3 border-t border-border/40 px-4 pt-3 pb-4"
+      >
         {done ? (
           <>
             <Button

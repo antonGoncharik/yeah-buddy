@@ -7,7 +7,6 @@ import {
   draftFromPlan,
   draftMatchesPlan,
   formatSetLine,
-  formatWeight,
   parseDecimal,
   plateDeltaLine,
   platesLine,
@@ -27,6 +26,7 @@ import { SessionSetReservePicker } from "./session-set-reserve-picker";
 import { SessionSetStepper } from "./session-set-stepper";
 import { SessionSetVoice } from "./session-set-voice";
 import { SessionWeightRuler } from "./session-weight-ruler";
+import { weightDraftFromRuler } from "./weight-ruler";
 
 export { setCountWord } from "@/entities/workout";
 
@@ -147,7 +147,11 @@ export function SessionSetEditor({
           {disabled ? null : (
             <SessionWeightRuler
               kilograms={loadKg}
-              onKilograms={(kg) => onDraft({ weight: formatWeight(kg) })}
+              onKilograms={(kg) =>
+                onDraft({
+                  weight: weightDraftFromRuler(draft.weight, kg, true),
+                })
+              }
             />
           )}
           {timed ? (

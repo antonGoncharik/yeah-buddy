@@ -99,7 +99,7 @@ export function SessionScreen() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex flex-col gap-1">
+      <div className="sticky top-0 z-20 -mt-[var(--app-safe-top)] flex flex-col gap-1 bg-background pt-[var(--app-safe-top)]">
         <AppHeader
           title={title}
           subtitle={subtitle}
