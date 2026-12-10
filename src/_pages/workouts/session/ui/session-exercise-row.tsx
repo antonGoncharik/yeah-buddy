@@ -17,6 +17,7 @@ import {
 } from "@/entities/workout";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
+import { SortableIndex } from "@/shared/ui/sortable-list";
 import { SessionExerciseRowHeader } from "./session-exercise-row-header";
 import { SessionExerciseRowMeta } from "./session-exercise-row-meta";
 import { SessionExerciseSetSections } from "./session-exercise-set-sections";
@@ -180,53 +181,58 @@ export function SessionExerciseRow({
     const done = display.work.filter((set) => set.is_completed).length;
     const openId = display.work[0]?.id;
     return (
-      <button
-        type="button"
+      <div
         className={cn(
-          "flex w-full items-center gap-2.5 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/35 last:border-b-0",
+          "flex w-full items-center gap-2 px-0.5 py-1.5",
           pairName && "border-l-2 border-l-primary/45",
         )}
-        disabled={disabled || openId == null}
-        onClick={() => {
-          if (openId) {
-            onOpenSets([openId]);
-          }
-        }}
       >
-        {supersetBadge ? (
-          <span className="shrink-0 rounded-md bg-primary/14 px-1.5 py-0.5 font-num text-[11px] font-bold text-primary tabular-nums">
-            {supersetBadge}
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-[0.9375rem] font-medium",
-            done === total && total > 0 && "text-muted-foreground",
-          )}
+        <SortableIndex />
+        <button
+          type="button"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:bg-muted/35"
+          disabled={disabled || openId == null}
+          onClick={() => {
+            if (openId) {
+              onOpenSets([openId]);
+            }
+          }}
         >
-          {name}
-        </span>
-        {done > 0 ? (
+          {supersetBadge ? (
+            <span className="shrink-0 rounded-md bg-primary/14 px-1.5 py-0.5 font-num text-[11px] font-bold text-primary tabular-nums">
+              {supersetBadge}
+            </span>
+          ) : null}
           <span
             className={cn(
-              "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
-              done === total
-                ? "bg-primary/12 text-primary"
-                : "bg-muted text-muted-foreground",
+              "min-w-0 flex-1 truncate text-[0.9375rem] font-medium",
+              done === total && total > 0 && "text-muted-foreground",
             )}
-            aria-hidden
           >
-            {done}/{total} ✓
+            {name}
           </span>
-        ) : total > 0 ? (
-          <span
-            className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
-            aria-hidden
-          >
-            {total} подх.
-          </span>
-        ) : null}
-      </button>
+          {done > 0 ? (
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+                done === total
+                  ? "bg-primary/12 text-primary"
+                  : "bg-muted text-muted-foreground",
+              )}
+              aria-hidden
+            >
+              {done}/{total} ✓
+            </span>
+          ) : total > 0 ? (
+            <span
+              className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
+              aria-hidden
+            >
+              {total} подх.
+            </span>
+          ) : null}
+        </button>
+      </div>
     );
   }
 

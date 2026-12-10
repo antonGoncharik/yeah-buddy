@@ -110,18 +110,18 @@ function ExerciseRows({
                 leading={
                   load ? (
                     <span className="text-base font-semibold">{load.kg}</span>
-                  ) : null
+                  ) : (
+                    <span className="text-sm font-medium text-muted-foreground">
+                      —
+                    </span>
+                  )
                 }
                 trailing={
                   load?.hint === "штанга" ? (
                     <span className="text-sm font-medium text-muted-foreground">
                       штанга
                     </span>
-                  ) : load ? null : (
-                    <span className="text-sm font-medium text-muted-foreground">
-                      —
-                    </span>
-                  )
+                  ) : null
                 }
               />
               <ChevronRight
