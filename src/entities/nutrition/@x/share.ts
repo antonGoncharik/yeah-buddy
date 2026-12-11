@@ -8,7 +8,11 @@ export {
   sessionMilestoneLine,
   YEAH_BUDDY_LINE,
 } from "../model/flavor";
-export { macroInGoal } from "../model/macro-hit";
+export {
+  GOAL_BAND_LABELS,
+  macroInGoal,
+  metricInGoal,
+} from "../model/macro-hit";
 export {
   calcKcalFromMacros,
   calcMacrosFromPer100,

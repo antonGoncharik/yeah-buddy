@@ -1,7 +1,13 @@
 export type { EnergyGoalOffer } from "../../model/energy-goal";
 export { PROTEIN_CLOSED_LABEL, proteinClosed } from "../../model/flavor";
 export { dayCountsAsFoodLogged } from "../../model/food-logged-day";
-export { macroInGoal } from "../../model/macro-hit";
+export {
+  goalStatus,
+  kcalInGoal,
+  kcalOverGoal,
+  macroInGoal,
+  proteinInGoal,
+} from "../../model/macro-hit";
 export type { Macros } from "../../model/nutrition-entry";
 export {
   calcKcalFromMacros,

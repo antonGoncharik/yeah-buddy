@@ -159,4 +159,24 @@ assertEqual(onFrom?.start, 82, "log on from beats seed");
 assertEqual(onFrom?.end, 81, "last log");
 assertEqual(onFrom?.delta, -1, "in-window only");
 
+const mixedTargets = bodyWeightWindow([
+  {
+    date: "2026-09-01",
+    body_weight: 80,
+    fact_protein: 160,
+    target_protein: 160,
+  },
+  {
+    date: "2026-09-02",
+    body_weight: 80,
+    fact_protein: 160,
+    target_protein: 0,
+  },
+]);
+assertEqual(
+  mixedTargets?.protein_per_kg_target,
+  2,
+  "zero-target days do not dilute protein_per_kg_target",
+);
+
 console.log("body weight ok");

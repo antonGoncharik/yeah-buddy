@@ -32,7 +32,7 @@ assertEqual(
     weight,
     foods: [],
   }),
-  ["Белок в цели (±2%): 2 из 3 дней."],
+  ["Белок в цели (≥95%): 2 из 3 дней."],
   "protein line waits for three days, calories for three too",
 );
 

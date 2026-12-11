@@ -106,6 +106,50 @@ assertEqual(chest?.direct_sets, 1, "bench press is direct chest work");
 assertEqual(chest?.assist_sets, 0, "bench press does not assist chest");
 assertEqual(triceps?.direct_sets, 0, "bench triceps are not the target");
 assertEqual(triceps?.assist_sets, 0.5, "bench triceps count as assistance");
+assertEqual(
+  (triceps?.sets_per_week ?? 0) > 0,
+  true,
+  "triceps weekly sets reflect weighted assist stimulus",
+);
+
+const missedRepSnapshot = buildMuscleSnapshot({
+  horizon_days: 14,
+  since: "2026-09-27",
+  until: "2026-10-10",
+  today: "2026-10-10",
+  metaByExercise: meta,
+  sessions: [
+    {
+      session_id: "s-zero",
+      session_date: "2026-10-08",
+      status: "completed",
+      template_id: "t1",
+      template_name: "Грудь",
+      exercises: [
+        {
+          exercise_id: "ex-bench",
+          sets: [
+            {
+              set_type: "work",
+              actual_weight: 100,
+              planned_weight: 100,
+              actual_reps: 0,
+              planned_reps: 5,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  templateExerciseIds: new Map(),
+  planned_template_name: null,
+  planned_exercise_ids: [],
+});
+assertEqual(
+  missedRepSnapshot.muscles.find((item) => item.id === "chest")?.sets,
+  0,
+  "zero-rep failed work sets do not count toward muscle volume",
+);
 
 assertEqual(snapshot.missed.length, 1, "one missed event");
 assertEqual(snapshot.missed[0]?.template_name, "Спина", "missed template name");

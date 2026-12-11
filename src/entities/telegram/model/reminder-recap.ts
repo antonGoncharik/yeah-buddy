@@ -2,7 +2,7 @@ import { reviewScoreboardSignals } from "@/entities/ai/@x/telegram";
 import {
   formatKcal,
   formatMacro,
-  macroInGoal,
+  goalStatus,
 } from "@/entities/nutrition/@x/telegram";
 import {
   type DayShareGym,
@@ -32,7 +32,6 @@ export function composeReminderMessage(
 }
 
 const GRAM_GAP = 0.5;
-const KCAL_GAP = 50;
 
 export function reminderDayCard(input: {
   protein: number;
@@ -49,11 +48,17 @@ export function reminderDayCard(input: {
 }): string {
   const logged = dayWasLogged(input);
   const lines = [
-    gramsLine("Белок", input.protein, input.targetProtein, logged),
+    gramsLine("Белок", "protein", input.protein, input.targetProtein, logged),
   ];
   if (logged) {
-    pushMacro(lines, "Жир", input.fat ?? 0, input.targetFat ?? 0);
-    pushMacro(lines, "Углеводы", input.carbs ?? 0, input.targetCarbs ?? 0);
+    pushMacro(lines, "Жир", "fat", input.fat ?? 0, input.targetFat ?? 0);
+    pushMacro(
+      lines,
+      "Углеводы",
+      "carbs",
+      input.carbs ?? 0,
+      input.targetCarbs ?? 0,
+    );
   }
   lines.push(kcalLine(input.kcal, input.targetKcal ?? 0, logged));
   lines.push(gymLine(input.gym, input.gymName, input.nextName));
@@ -77,17 +82,19 @@ function dayWasLogged(input: {
 function pushMacro(
   lines: string[],
   label: string,
+  metric: "fat" | "carbs",
   fact: number,
   target: number,
 ): void {
   if (target <= 0 && fact <= GRAM_GAP) {
     return;
   }
-  lines.push(gramsLine(label, fact, target, true));
+  lines.push(gramsLine(label, metric, fact, target, true));
 }
 
 function gramsLine(
   label: string,
+  metric: "protein" | "fat" | "carbs",
   fact: number,
   target: number,
   showGap: boolean,
@@ -99,14 +106,15 @@ function gramsLine(
   if (!showGap) {
     return base;
   }
-  const delta = fact - target;
-  if (macroInGoal(fact, target)) {
+  const status = goalStatus(fact, target, metric);
+  if (status === "ok" || status === "none") {
     return base;
   }
-  if (delta > 0) {
+  const delta = fact - target;
+  if (status === "over") {
     return `${base} · +${formatMacro(delta)}`;
   }
-  return `${base} · ещё ${formatMacro(-delta)}`;
+  return `${base} · ещё ${formatMacro(Math.max(0, -delta))}`;
 }
 
 function kcalLine(fact: number, target: number, showGap: boolean): string {
@@ -118,14 +126,15 @@ function kcalLine(fact: number, target: number, showGap: boolean): string {
   if (!showGap) {
     return base;
   }
-  const delta = Math.round(fact) - Math.round(target);
-  if (Math.abs(delta) < KCAL_GAP) {
+  const status = goalStatus(fact, target, "kcal");
+  if (status === "ok" || status === "none") {
     return base;
   }
-  if (delta > 0) {
-    return `${base} · +${formatKcal(delta)}`;
+  const delta = Math.round(fact) - Math.round(target);
+  if (status === "over") {
+    return `${base} · +${formatKcal(Math.max(0, delta))}`;
   }
-  return `${base} · ещё ${formatKcal(-delta)}`;
+  return `${base} · ещё ${formatKcal(Math.max(0, -delta))}`;
 }
 
 function gymLine(

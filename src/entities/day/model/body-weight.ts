@@ -161,8 +161,9 @@ export function bodyWeightWindow(
     .sort((left, right) => left.date.localeCompare(right.date));
   const carried = carriedBodyWeight(days, seed);
   let proteinSum = 0;
-  let targetSum = 0;
   let perKgCount = 0;
+  let targetSum = 0;
+  let targetCount = 0;
 
   for (const day of days) {
     if (day.fact_protein <= 0) {
@@ -173,13 +174,18 @@ export function bodyWeightWindow(
       continue;
     }
     const fact = proteinPerKg(day.fact_protein, body);
-    const target = proteinPerKg(day.target_protein, body);
-    if (fact == null || target == null) {
+    if (fact == null) {
       continue;
     }
     proteinSum += fact;
-    targetSum += target;
     perKgCount += 1;
+    if (day.target_protein > 0) {
+      const target = proteinPerKg(day.target_protein, body);
+      if (target != null) {
+        targetSum += target;
+        targetCount += 1;
+      }
+    }
   }
 
   if (logged.length === 0 && perKgCount === 0) {
@@ -196,7 +202,9 @@ export function bodyWeightWindow(
     protein_per_kg:
       perKgCount === 0 ? null : Math.round((proteinSum / perKgCount) * 10) / 10,
     protein_per_kg_target:
-      perKgCount === 0 ? null : Math.round((targetSum / perKgCount) * 10) / 10,
+      targetCount === 0
+        ? null
+        : Math.round((targetSum / targetCount) * 10) / 10,
   };
 }
 

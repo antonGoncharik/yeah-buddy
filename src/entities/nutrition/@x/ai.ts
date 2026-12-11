@@ -10,10 +10,14 @@ export {
 } from "../model/nutrition-entry";
 export {
   averageMacros,
+  GOAL_BAND_LABELS,
   KCAL_HIT_RATIO,
-  MACRO_HIT_RATIO,
+  kcalInGoal,
+  kcalOverGoal,
   macroInGoal,
+  metricInGoal,
   nutritionHits,
+  proteinInGoal,
   splitAverages,
 } from "../model/nutrition-stats";
 export type {

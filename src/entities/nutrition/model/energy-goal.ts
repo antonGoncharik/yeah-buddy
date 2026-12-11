@@ -206,6 +206,7 @@ export function energyGoalOffer(input: {
     input.sex,
     energy.endKg,
     input.goal,
+    input.height_cm,
   );
   const trainingCarbs = Math.min(MAX_CARBS_G, rest.carbs + extraCarbs);
   const training: Macros = {
@@ -397,13 +398,14 @@ function lowerFat(
   sex: UserSex | null,
   weightKg: number,
   goal: UserGoal,
+  heightCm?: number | null,
 ): number {
   if (cut <= 0) {
     return current;
   }
   const floor =
-    suggestFatGramsForProfile({ sex, weightKg, goal }) ??
-    (weightKg >= 30 ? 35 : 35);
+    suggestFatGramsForProfile({ sex, weightKg, goal, height_cm: heightCm }) ??
+    35;
   const next = current - cut;
   if (next >= floor) {
     return next;

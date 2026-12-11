@@ -263,9 +263,9 @@ assertEqual(
 assertEqual(
   composeReminderMessage(
     "🍽 Еда за сегодня пустая. Запиши, пока помнишь.",
-    "За 14 дней:\nБелок в цели (±2%): 5 из 7 дней.",
+    "За 14 дней:\nБелок в цели (≥95%): 5 из 7 дней.",
   ),
-  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n\nЗа 14 дней:\nБелок в цели (±2%): 5 из 7 дней.",
+  "🍽 Еда за сегодня пустая. Запиши, пока помнишь.\n\nЗа 14 дней:\nБелок в цели (≥95%): 5 из 7 дней.",
   "sunday recap sits under the nag",
 );
 assertEqual(
@@ -339,8 +339,8 @@ assertEqual(
 assertEqual(
   reminderDayCard({
     protein: 218.8,
-    fat: 80,
-    carbs: 160,
+    fat: 85,
+    carbs: 140,
     kcal: 1936,
     targetProtein: 200,
     targetFat: 70,
@@ -350,13 +350,13 @@ assertEqual(
     nextName: "Ноги",
   }),
   [
-    `Белок ${formatMacro(218.8)} из ${formatMacro(200)} г · +${formatMacro(18.8)}`,
-    `Жир ${formatMacro(80)} из ${formatMacro(70)} г · +${formatMacro(10)}`,
-    `Углеводы ${formatMacro(160)} из ${formatMacro(180)} г · ещё ${formatMacro(20)}`,
+    `Белок ${formatMacro(218.8)} из ${formatMacro(200)} г`,
+    `Жир ${formatMacro(85)} из ${formatMacro(70)} г · +${formatMacro(15)}`,
+    `Углеводы ${formatMacro(140)} из ${formatMacro(180)} г · ещё ${formatMacro(40)}`,
     `${formatKcal(1936)} из ${formatKcal(2200)} ккал · ещё ${formatKcal(264)}`,
     "Отдых · дальше «Ноги»",
   ].join("\n"),
-  "logged rest day shows gaps and the next workout",
+  "logged rest day keeps surplus protein clean and flags real fat/carbs/kcal gaps",
 );
 assertEqual(
   reminderDayCard({
@@ -420,8 +420,8 @@ assertEqual(
   "day card without a goal stays plain",
 );
 assertEqual(
-  weekRecapText(["Белок в цели (±2%): 12 из 14 дней.", "Смотри ужин."]),
-  "За 14 дней:\nБелок в цели (±2%): 12 из 14 дней.",
+  weekRecapText(["Белок в цели (≥95%): 12 из 14 дней.", "Смотри ужин."]),
+  "За 14 дней:\nБелок в цели (≥95%): 12 из 14 дней.",
   "only scoreboard lines",
 );
 assertEqual(weekRecapText(["Смотри ужин."]), null, "no scoreboard skips recap");

@@ -1,12 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { formatKcal, formatMacro, macroOverGoal } from "@/entities/nutrition";
+import {
+  formatKcal,
+  formatMacro,
+  type GoalMetric,
+  kcalOverGoal,
+  macroOverGoal,
+} from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { MeterBar } from "@/shared/ui/meter-bar";
 
 export function MacroBar({
   label,
+  metric,
   fact,
   plan,
   barClass,
@@ -16,6 +23,7 @@ export function MacroBar({
   icon,
 }: {
   label: string;
+  metric?: GoalMetric;
   fact: number;
   plan: number;
   barClass: string;
@@ -25,8 +33,13 @@ export function MacroBar({
   celebrateOverflow?: boolean;
   icon?: ReactNode;
 }) {
+  const resolvedMetric: GoalMetric =
+    metric ??
+    (kind === "kcal" ? "kcal" : celebrateOverflow ? "protein" : "fat");
   const overflow =
-    kind === "macro" ? macroOverGoal(fact, plan) : plan > 0 && fact > plan;
+    resolvedMetric === "kcal"
+      ? kcalOverGoal(fact, plan)
+      : macroOverGoal(fact, plan, resolvedMetric);
   const warn = overflow && !celebrateOverflow;
   const ratio = plan > 0 ? Math.min(fact / plan, 1) : 0;
   const formatAmount = (value: number) =>

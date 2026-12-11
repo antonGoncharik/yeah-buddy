@@ -183,17 +183,17 @@ const lines = buildSignals({
 });
 
 assertEqual(
-  lines.some((line) => line === "Белок в цели (±2%): 1 из 3 дней."),
+  lines.some((line) => line === "Белок в цели (≥95%): 1 из 3 дней."),
   true,
   "protein hit",
 );
 assertEqual(
-  lines.some((line) => line === "Жир в цели (±2%): 3 из 3 дней."),
+  lines.some((line) => line === "Жир в цели (±15%): 3 из 3 дней."),
   true,
   "fat hit",
 );
 assertEqual(
-  lines.some((line) => line === "Углеводы в цели (±2%): 3 из 3 дней."),
+  lines.some((line) => line === "Углеводы в цели (±15%): 3 из 3 дней."),
   true,
   "carbs hit",
 );

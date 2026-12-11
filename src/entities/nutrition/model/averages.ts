@@ -1,8 +1,8 @@
-import { macroInGoal } from "./macro-hit";
+import { KCAL_HIT_RATIO, kcalInGoal, macroInGoal } from "./macro-hit";
 import type { Macros } from "./macros";
 import type { DayHistoryRow } from "./types";
 
-export const KCAL_HIT_RATIO = 0.1;
+export { KCAL_HIT_RATIO };
 
 export interface MacroAverages {
   count: number;
@@ -98,28 +98,26 @@ export function nutritionHits(items: DayHistoryRow[]): NutritionHits {
   for (const item of items) {
     if (item.target_protein > 0) {
       proteinTotal += 1;
-      if (macroInGoal(item.fact_protein, item.target_protein)) {
+      if (macroInGoal(item.fact_protein, item.target_protein, "protein")) {
         proteinHit += 1;
       }
     }
     if (item.target_fat > 0) {
       fatTotal += 1;
-      if (macroInGoal(item.fact_fat, item.target_fat)) {
+      if (macroInGoal(item.fact_fat, item.target_fat, "fat")) {
         fatHit += 1;
       }
     }
     if (item.target_carbs > 0) {
       carbsTotal += 1;
-      if (macroInGoal(item.fact_carbs, item.target_carbs)) {
+      if (macroInGoal(item.fact_carbs, item.target_carbs, "carbs")) {
         carbsHit += 1;
       }
     }
 
     if (item.target_kcal > 0) {
       kcalTotal += 1;
-      const delta =
-        Math.abs(item.fact_kcal - item.target_kcal) / item.target_kcal;
-      if (delta <= KCAL_HIT_RATIO) {
+      if (kcalInGoal(item.fact_kcal, item.target_kcal)) {
         kcalHit += 1;
       }
     }

@@ -169,7 +169,8 @@ export function suggestProteinGramsForProfile(input: {
   if (!(input.weightKg >= 30 && input.weightKg <= 250)) {
     return null;
   }
-  const raw = input.weightKg * PROTEIN_G_PER_KG[input.goal];
+  const baseKg = profileReferenceWeightKg(input.weightKg, input.height_cm);
+  const raw = baseKg * PROTEIN_G_PER_KG[input.goal];
   return clampProtein(roundToFive(raw));
 }
 
@@ -196,19 +197,33 @@ export function suggestFatGramsForProfile(input: {
   sex: OnboardingSex | null;
   weightKg: number;
   goal: OnboardingGoal;
+  height_cm?: number | null;
 }): number | null {
   if (input.sex != null) {
     return suggestFatGrams({
       sex: input.sex,
       weightKg: input.weightKg,
       goal: input.goal,
+      height_cm: input.height_cm,
     });
   }
   if (!(input.weightKg >= 30 && input.weightKg <= 250)) {
     return null;
   }
-  const raw = input.weightKg * FAT_G_PER_KG[input.goal];
+  const baseKg = profileReferenceWeightKg(input.weightKg, input.height_cm);
+  const raw = baseKg * FAT_G_PER_KG[input.goal];
   return clampFat(roundToFive(raw));
+}
+
+function profileReferenceWeightKg(
+  weightKg: number,
+  heightCm?: number | null,
+): number {
+  if (heightCm != null && heightCm >= 120) {
+    const heightM = heightCm / 100;
+    return Math.min(weightKg, 27 * heightM * heightM);
+  }
+  return weightKg;
 }
 
 export function suggestRestKcal(input: {
@@ -278,12 +293,13 @@ export function suggestMacroGoals(input: {
       : suggested;
 
   const restCarbs = carbsForTargetKcal(restKcal, protein, fat);
-  const trainingCarbs =
+  const trainingCarbs = clampCarbs(
     restCarbs +
-    trainingExtraCarbsG({
-      goal: input.goal,
-      load: input.training_load,
-    });
+      trainingExtraCarbsG({
+        goal: input.goal,
+        load: input.training_load,
+      }),
+  );
 
   return {
     protein,
@@ -336,6 +352,7 @@ export function macroGoalsForTargetKcal(input: {
       sex: input.sex,
       weightKg: input.weightKg,
       goal: input.goal,
+      height_cm: input.height_cm,
     }) ?? 35;
 
   let fat = input.currentFat;

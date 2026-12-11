@@ -35,6 +35,7 @@ export function ProteinCloseSheet({
   remainingFat,
   remainingCarbs,
   remainingKcal,
+  kcalBudget,
   busy,
   onClose,
 }: {
@@ -47,6 +48,7 @@ export function ProteinCloseSheet({
   remainingFat: number;
   remainingCarbs: number;
   remainingKcal: number;
+  kcalBudget?: number;
   busy: boolean;
   onClose: () => void;
 }) {
@@ -82,11 +84,12 @@ export function ProteinCloseSheet({
     meals.find((item) => item.id === mealId) ?? meals[0] ?? null;
   const logMealId = targetMeal?.id ?? null;
 
+  const effectiveKcalBudget = kcalBudget ?? remainingKcal;
   const budget = {
     remainingProtein,
     remainingFat,
     remainingCarbs,
-    remainingKcal,
+    remainingKcal: effectiveKcalBudget,
   };
 
   const primaryPool = buildCandidates(lists.recent, lists.favorites, []);
@@ -102,7 +105,8 @@ export function ProteinCloseSheet({
           maxOffers: MAX_SHEET_OFFERS,
           includeAll: true,
         });
-  const combo = closeDayCombo(budget, primaryPool);
+  const combo =
+    closeDayCombo(budget, primaryPool) ?? closeDayCombo(budget, fullPool);
 
   const byId = new Map(
     [...lists.all, ...lists.favorites, ...lists.recent].map((food) => [
@@ -160,6 +164,7 @@ export function ProteinCloseSheet({
   }
 
   const kcalOver = remainingKcal < 0;
+  const kcalWarn = effectiveKcalBudget < 0;
   const addHref = logMealId
     ? withDateQuery(`/today/meals/${logMealId}/add`, date, today)
     : "/foods";
@@ -194,7 +199,7 @@ export function ProteinCloseSheet({
         <span
           className={cn(
             "font-num text-xs font-medium",
-            kcalOver ? "text-destructive" : "text-muted-foreground",
+            kcalWarn ? "text-destructive" : "text-muted-foreground",
           )}
         >
           {kcalOver
@@ -312,7 +317,7 @@ export function ProteinCloseSheet({
       ) : (
         <div className="flex flex-col gap-2 py-3 text-sm text-muted-foreground">
           <p className="leading-relaxed">
-            {remainingKcal <= 60
+            {effectiveKcalBudget <= 60
               ? "По калориям почти впритык — из твоих продуктов ничего не помещается без перебора."
               : "Среди твоих продуктов пока не нашлось подходящего белкового варианта."}
           </p>

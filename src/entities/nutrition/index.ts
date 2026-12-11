@@ -73,9 +73,23 @@ export {
   macroGapProteinOffers,
 } from "./model/macro-gap-hint";
 export {
+  CARBS_HIT_RATIO,
+  FAT_HIT_RATIO,
+  GOAL_BAND_LABELS,
+  type GoalMetric,
+  type GoalStatus,
+  goalStatus,
+  kcalInGoal,
+  kcalOverGoal,
+  kcalRoom,
+  type MacroMetric,
+  macroInGoal,
   macroOverGoal,
   macroRoomGrams,
   macroShortfallGrams,
+  metricInGoal,
+  PROTEIN_UNDER_RATIO,
+  proteinInGoal,
 } from "./model/macro-hit";
 export type {
   Macros,
@@ -123,7 +137,6 @@ export {
   hasOlderThanRange,
   isNutritionRange,
   KCAL_HIT_RATIO,
-  MACRO_HIT_RATIO,
   metricFact,
   metricTarget,
   nutritionHits,

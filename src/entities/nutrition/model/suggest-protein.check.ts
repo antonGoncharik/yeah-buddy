@@ -2,6 +2,7 @@ import {
   dailyGoalShiftKcal,
   macroGoalsForTargetKcal,
   suggestFatGrams,
+  suggestFatGramsForProfile,
   suggestMacroGoals,
   suggestProteinGrams,
   suggestRestKcal,
@@ -191,6 +192,35 @@ const heavyNoHeight = macroGoalsForTargetKcal({
 assert(
   heavyWithHeight.protein < heavyNoHeight.protein,
   "height caps protein via reference weight",
+);
+
+const fatWithHeight = suggestFatGramsForProfile({
+  sex: null,
+  weightKg: 130,
+  height_cm: 170,
+  goal: "lose",
+});
+const fatNoHeight = suggestFatGramsForProfile({
+  sex: null,
+  weightKg: 130,
+  goal: "lose",
+});
+assert(
+  fatWithHeight != null && fatNoHeight != null && fatWithHeight < fatNoHeight,
+  "suggestFatGramsForProfile applies BMI-27 height cap",
+);
+
+const hugeBulk = suggestMacroGoals({
+  sex: "male",
+  weightKg: 120,
+  goal: "gain",
+  activity_level: "high",
+  goal_pace: "fast",
+  training_load: "gym",
+});
+assert(
+  hugeBulk != null && hugeBulk.training.carbs <= 500,
+  "suggestMacroGoals clamps training carbs to MAX_CARBS_G",
 );
 
 console.log("suggest protein ok");

@@ -7,6 +7,7 @@ import {
   type WeekSlot,
   weekSlotHref,
 } from "@/entities/day";
+import { proteinInGoal } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 
 export function WeekRhythmStrip({
@@ -57,7 +58,7 @@ export function WeekRhythmStrip({
                 ? 0.6
                 : 0;
           const proteinHit =
-            hasFood && targetProtein > 0 && factProtein >= targetProtein * 0.95;
+            hasFood && proteinInGoal(factProtein, targetProtein);
           const gymDone = slot.session?.status === "completed";
           const gymPlanned = slot.session?.status === "planned";
 

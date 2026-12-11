@@ -21,6 +21,9 @@ export function proteinPerKgStats(
   let count = 0;
 
   for (const item of items) {
+    if (item.fact_protein <= 0 || item.target_protein <= 0) {
+      continue;
+    }
     const weight = carried.get(item.date);
     if (weight == null) {
       continue;

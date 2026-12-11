@@ -2,8 +2,8 @@ import { inclusiveDayCount, longestDateGap } from "@/entities/day/@x/ai";
 import type { DayHistoryRow } from "@/entities/nutrition/@x/ai";
 import {
   averageMacros,
-  KCAL_HIT_RATIO,
-  macroInGoal,
+  kcalInGoal,
+  proteinInGoal,
 } from "@/entities/nutrition/@x/ai";
 import { roundMacros } from "./compact-nutrition";
 import { formatG, formatKcalPlain } from "./format";
@@ -95,7 +95,7 @@ export function worstProteinDays(
       if (item.target_protein <= 0) {
         return [];
       }
-      if (macroInGoal(item.fact_protein, item.target_protein)) {
+      if (proteinInGoal(item.fact_protein, item.target_protein)) {
         return [];
       }
       const miss = item.target_protein - item.fact_protein;
@@ -123,10 +123,7 @@ export function worstKcalDays(
         return [];
       }
       const miss = item.target_kcal - item.fact_kcal;
-      if (
-        miss < KCAL_MISS ||
-        item.fact_kcal >= item.target_kcal * (1 - KCAL_HIT_RATIO)
-      ) {
+      if (miss < KCAL_MISS || kcalInGoal(item.fact_kcal, item.target_kcal)) {
         return [];
       }
       return [

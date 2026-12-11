@@ -48,7 +48,7 @@ export function closeDayCombo(
       if (kcal > budget.remainingKcal * 1.1 || protein < bestSingle + 8) {
         continue;
       }
-      if (best && (protein < best.protein || kcal > best.kcal)) {
+      if (best && !isBetterCombo(protein, kcal, best)) {
         continue;
       }
       best = {
@@ -62,6 +62,17 @@ export function closeDayCombo(
     }
   }
   return best;
+}
+
+function isBetterCombo(
+  protein: number,
+  kcal: number,
+  current: CloseDayCombo,
+): boolean {
+  if (Math.abs(protein - current.protein) > 0.5) {
+    return protein > current.protein;
+  }
+  return kcal < current.kcal;
 }
 
 function piece(food: ProteinCloseCandidate): {
@@ -85,6 +96,9 @@ function piece(food: ProteinCloseCandidate): {
 }
 
 function kcalOf(food: ProteinCloseCandidate, grams: number): number {
+  if (food.kcalPer100 > 0) {
+    return (food.kcalPer100 * grams) / 100;
+  }
   return calcKcalFromMacros(
     (food.proteinPer100 * grams) / 100,
     (food.fatPer100 * grams) / 100,

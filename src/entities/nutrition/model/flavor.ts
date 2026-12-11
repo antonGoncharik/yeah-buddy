@@ -38,11 +38,7 @@ import type {
   SessionFeel,
 } from "@/entities/workout/@x/nutrition";
 import { FOODS_EMPTY } from "@/shared/lib/core";
-import {
-  macroGoalToleranceGrams,
-  macroInGoal,
-  macroReached,
-} from "./macro-hit";
+import { macroInGoal, macroReached, proteinInGoal } from "./macro-hit";
 import { formatGrams } from "./nutrition-entry";
 import type { MealType } from "./types";
 
@@ -431,17 +427,21 @@ const MEAL_EMPTY_LINES: Record<MealType, string> = {
 };
 
 export function proteinClosed(remaining: number, factProtein: number): boolean {
-  return macroReached(factProtein, factProtein + remaining);
+  return proteinInGoal(factProtein, factProtein + remaining);
 }
 
 export function proteinAlmostLine(
   remaining: number,
   factProtein: number,
 ): string | null {
-  if (factProtein <= 0 || remaining > 5) {
+  const target = factProtein + remaining;
+  if (factProtein <= 0 || target <= 0) {
     return null;
   }
-  if (macroReached(factProtein, factProtein + remaining)) {
+  if (proteinInGoal(factProtein, target)) {
+    return null;
+  }
+  if (remaining > Math.max(5, target * 0.1)) {
     return null;
   }
   return PROTEIN_ALMOST_LINE;
@@ -452,9 +452,9 @@ export function macrosClosedLine(
   day: { target_protein: number; target_fat: number; target_carbs: number },
 ): string | null {
   if (
-    !macroInGoal(fact.protein, day.target_protein) ||
-    !macroInGoal(fact.fat, day.target_fat) ||
-    !macroInGoal(fact.carbs, day.target_carbs)
+    !macroInGoal(fact.protein, day.target_protein, "protein") ||
+    !macroInGoal(fact.fat, day.target_fat, "fat") ||
+    !macroInGoal(fact.carbs, day.target_carbs, "carbs")
   ) {
     return null;
   }
@@ -611,8 +611,8 @@ function gapGrams(
   unit: string,
 ): string | null {
   if (
-    !(training > rest + macroGoalToleranceGrams(training)) ||
-    (rest > 0 && !macroReached(fact, rest))
+    !(training > rest + TRAINING_GAP_FLOOR_G) ||
+    (rest > 0 && !macroReached(fact, rest, "protein"))
   ) {
     return null;
   }

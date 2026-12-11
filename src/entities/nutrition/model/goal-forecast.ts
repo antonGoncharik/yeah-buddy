@@ -1,6 +1,7 @@
 import { formatBodyWeight, shiftIsoDate } from "@/entities/day/@x/nutrition";
 import type { UserGoal, UserGoalPace } from "@/entities/user/@x/nutrition";
 import { weeklyBodyRate } from "./profile-energy";
+import { WEEKLY_KG_CAP } from "./weekly-pace";
 
 export const GOAL_FORECAST_WEEKS = 8;
 
@@ -9,8 +10,14 @@ export function goalForecastWeeklyKg(
   goal: UserGoal,
   pace: UserGoalPace | null,
 ): number {
+  if (goal === "keep" || !(weightKg > 0)) {
+    return 0;
+  }
   const rate = weeklyBodyRate(goal, pace);
-  return rate * weightKg;
+  const cap = WEEKLY_KG_CAP[goal];
+  const rawKg = Math.abs(rate * weightKg);
+  const clampedKg = Math.min(cap.max, Math.max(cap.min, rawKg));
+  return Math.sign(rate) * clampedKg;
 }
 
 /** Dashed-line values from the last weigh-in forward (includes anchor). */

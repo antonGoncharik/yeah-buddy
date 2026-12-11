@@ -1,4 +1,4 @@
-import { estimateE1rm } from "./e1rm";
+import { estimateE1rm, rirForEstimate } from "./e1rm";
 import { floorToStep } from "./formulas";
 import { exerciseShortLabel } from "./labels";
 import { formatWeight } from "./numbers";
@@ -28,6 +28,10 @@ export function proposeMaxFromWorkSets(input: {
       continue;
     }
     const actualWeight = set.actual_weight ?? plannedWeight;
+    const actualReps = set.actual_reps ?? set.planned_reps;
+    if (actualReps == null || actualReps <= 0) {
+      continue;
+    }
     const plannedE1 = estimateE1rm(
       plannedWeight,
       set.planned_reps,
@@ -35,8 +39,8 @@ export function proposeMaxFromWorkSets(input: {
     );
     const actualE1 = estimateE1rm(
       actualWeight,
-      set.actual_reps ?? set.planned_reps,
-      set.actual_rir ?? set.planned_rir ?? null,
+      actualReps,
+      rirForEstimate(set),
     );
     if (plannedE1 == null || actualE1 == null || actualE1 <= plannedE1) {
       continue;
@@ -46,9 +50,10 @@ export function proposeMaxFromWorkSets(input: {
       (input.sessionMax * actualE1) / plannedE1,
       input.step,
     );
-    if (best == null || next > best) {
-      best = next;
+    if (!(next > input.sessionMax) || (best != null && next <= best)) {
+      continue;
     }
+    best = next;
   }
 
   return best;

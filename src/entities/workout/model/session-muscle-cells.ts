@@ -1,8 +1,7 @@
 import type { UserSex } from "@/entities/user/@x/workout";
 import { resolveExerciseMuscleWeights } from "./muscle-resolve";
 import { MUSCLE_LABELS, MUSCLE_VIEW } from "./muscle-taxonomy";
-import { volumeBandFromWeeklySets } from "./muscle-volume";
-import type { MuscleCell, MuscleId } from "./types/muscles";
+import type { MuscleCell, MuscleId, VolumeBand } from "./types/muscles";
 import type { SessionExerciseDetail } from "./types/session";
 
 function countWorkSets(sets: SessionExerciseDetail["sets"]): number {
@@ -14,10 +13,29 @@ function countWorkSets(sets: SessionExerciseDetail["sets"]): number {
     if (!set.is_completed) {
       continue;
     }
+    if (set.actual_reps != null && set.actual_reps <= 0) {
+      continue;
+    }
     const rir = set.actual_rir ?? set.planned_rir ?? null;
     count += rir != null && rir >= 3 ? 0.5 : 1;
   }
   return count;
+}
+
+function sessionVolumeBand(sets: number): VolumeBand {
+  if (sets < 0.5) {
+    return 0;
+  }
+  if (sets < 2) {
+    return 1;
+  }
+  if (sets < 5) {
+    return 2;
+  }
+  if (sets < 8) {
+    return 3;
+  }
+  return 4;
 }
 
 export function sessionMuscleCells(
@@ -59,7 +77,7 @@ export function sessionMuscleCells(
       view: MUSCLE_VIEW[id],
       sets: rounded,
       sets_per_week: rounded,
-      volume_band: volumeBandFromWeeklySets(rounded, id),
+      volume_band: sessionVolumeBand(rounded),
       last_trained: null,
       days_since: null,
       in_next_session: false,

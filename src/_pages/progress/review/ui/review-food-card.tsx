@@ -12,8 +12,8 @@ import { formatIsoDate, formatProteinPerKg } from "@/entities/day";
 import {
   DAY_TYPE_LABELS,
   formatKcal,
+  GOAL_BAND_LABELS,
   getMealLabel,
-  MACRO_HIT_RATIO,
   MEAL_DISPLAY_ORDER,
   nutritionHits,
 } from "@/entities/nutrition";
@@ -41,7 +41,6 @@ export function ReviewFoodCard({ brief }: { brief: ReviewBrief }) {
   );
   const history = historyDays(days);
   const macroHits = nutritionHits(history);
-  const band = `±${Math.round(MACRO_HIT_RATIO * 100)}%`;
   const lowProtein = worstProteinDays(history);
   const lowKcal = worstKcalDays(history);
   const weight = brief.nutrition.weight;
@@ -72,7 +71,7 @@ export function ReviewFoodCard({ brief }: { brief: ReviewBrief }) {
             <div className="flex flex-col gap-4">
               {brief.nutrition.protein_total > 0 ? (
                 <MeterLine
-                  label={`Белок в цели (${band})`}
+                  label={`Белок в цели (${GOAL_BAND_LABELS.protein})`}
                   value={`${brief.nutrition.protein_hit} из ${brief.nutrition.protein_total}`}
                   ratio={
                     brief.nutrition.protein_hit / brief.nutrition.protein_total
@@ -82,7 +81,7 @@ export function ReviewFoodCard({ brief }: { brief: ReviewBrief }) {
               ) : null}
               {macroHits.fatTotal > 0 ? (
                 <MeterLine
-                  label={`Жир в цели (${band})`}
+                  label={`Жир в цели (${GOAL_BAND_LABELS.fat})`}
                   value={`${macroHits.fatHit} из ${macroHits.fatTotal}`}
                   ratio={macroHits.fatHit / macroHits.fatTotal}
                   barClass="bg-[var(--macro-fat)]"
@@ -90,7 +89,7 @@ export function ReviewFoodCard({ brief }: { brief: ReviewBrief }) {
               ) : null}
               {macroHits.carbsTotal > 0 ? (
                 <MeterLine
-                  label={`Углеводы в цели (${band})`}
+                  label={`Углеводы в цели (${GOAL_BAND_LABELS.carbs})`}
                   value={`${macroHits.carbsHit} из ${macroHits.carbsTotal}`}
                   ratio={macroHits.carbsHit / macroHits.carbsTotal}
                   barClass="bg-[var(--macro-carbs)]"
@@ -98,7 +97,7 @@ export function ReviewFoodCard({ brief }: { brief: ReviewBrief }) {
               ) : null}
               {brief.nutrition.kcal_total > 0 ? (
                 <MeterLine
-                  label="Калории около цели"
+                  label={`Калории в цели (${GOAL_BAND_LABELS.kcal})`}
                   value={`${brief.nutrition.kcal_hit} из ${brief.nutrition.kcal_total}`}
                   ratio={brief.nutrition.kcal_hit / brief.nutrition.kcal_total}
                   barClass="bg-primary"

@@ -464,4 +464,17 @@ if (friesLump[0]?.kind === "lump") {
   assertEqual(friesLump[0].name, "Картофель фри", "lump keeps seen name");
 }
 
+const mergedLump = resolvePlateItems(
+  [
+    raw({ name: "Омлет", grams: 100, protein: 12, fat: 10, carbs: 2 }),
+    raw({ name: "омлет", grams: 150, protein: 18, fat: 15, carbs: 3 }),
+  ],
+  [],
+);
+assertEqual(mergedLump.length, 1, "merge same lump by name");
+if (mergedLump[0]?.kind === "lump") {
+  assertEqual(mergedLump[0].grams, 250, "merged lump sums grams too");
+  assertEqual(mergedLump[0].protein, 30, "merged lump sums protein");
+}
+
 console.log("ai plate ok");

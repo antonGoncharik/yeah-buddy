@@ -9,7 +9,7 @@ import {
   todayHistoryDayHref,
   useDiaryDensity,
 } from "@/entities/day";
-import type { DayHistoryRow } from "@/entities/nutrition";
+import type { DayHistoryRow, MacroMetric } from "@/entities/nutrition";
 import {
   DAY_TYPE_LABELS,
   formatKcal,
@@ -78,17 +78,20 @@ export const NutritionHistoryDayRow = memo(function NutritionHistoryDayRow({
         {compact ? null : (
           <div className="flex flex-col gap-1.5">
             <MiniBar
+              metric="protein"
               fact={item.fact_protein}
               plan={item.target_protein}
               barClass="bg-[var(--macro-protein)]"
             />
             <MiniBar
+              metric="fat"
               fact={item.fact_fat}
               plan={item.target_fat}
               barClass="bg-[var(--macro-fat)]"
               warnOverflow
             />
             <MiniBar
+              metric="carbs"
               fact={item.fact_carbs}
               plan={item.target_carbs}
               barClass="bg-[var(--macro-carbs)]"
@@ -106,18 +109,20 @@ export const NutritionHistoryDayRow = memo(function NutritionHistoryDayRow({
 });
 
 function MiniBar({
+  metric,
   fact,
   plan,
   barClass,
   warnOverflow = false,
 }: {
+  metric: MacroMetric;
   fact: number;
   plan: number;
   barClass: string;
   warnOverflow?: boolean;
 }) {
   const ratio = plan > 0 ? Math.min(fact / plan, 1) : 0;
-  const overflow = warnOverflow && macroOverGoal(fact, plan);
+  const overflow = warnOverflow && macroOverGoal(fact, plan, metric);
 
   return (
     <MeterBar

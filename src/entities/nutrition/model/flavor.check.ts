@@ -283,12 +283,12 @@ assertEqual(
 );
 
 assertEqual(proteinClosed(0.4, 160), true, "protein hit");
-assertEqual(proteinClosed(0.6, 160), true, "inside two percent");
-assertEqual(proteinClosed(3, 157), true, "three grams under 160 is inside");
-assertEqual(proteinClosed(4, 156), false, "past two percent");
+assertEqual(proteinClosed(0.6, 160), true, "inside five percent");
+assertEqual(proteinClosed(8, 152), true, "eight grams under 160 is -5% floor");
+assertEqual(proteinClosed(9, 151), false, "past five percent");
 assertEqual(proteinClosed(0, 0), false, "empty day is not closed");
 assertEqual(proteinClosed(-12, 180), true, "overflow is closed");
-assertEqual(proteinAlmostLine(3, 157), null, "in-band is not almost");
+assertEqual(proteinAlmostLine(8, 152), null, "in-band is not almost");
 assertEqual(overflowKcalLabel(true), "Ну, праздник.", "kcal overflow");
 assertEqual(overflowKcalLabel(false), "Осталось", "kcal leftover");
 
@@ -331,9 +331,13 @@ assertEqual(
   "0.04 kg still counts",
 );
 
-assertEqual(proteinAlmostLine(3, 117), "Почти.", "a few grams left");
+assertEqual(proteinAlmostLine(9, 111), "Почти.", "just below -5% floor");
 assertEqual(proteinAlmostLine(0.4, 160), null, "closed is not almost");
-assertEqual(proteinAlmostLine(6, 114), null, "six grams is still work");
+assertEqual(
+  proteinAlmostLine(15, 105),
+  null,
+  "more than 10% left is still work",
+);
 assertEqual(
   macrosClosedLine(
     { protein: 160, fat: 70, carbs: 200 },
@@ -341,6 +345,14 @@ assertEqual(
   ),
   "Три из трёх.",
   "all bars closed",
+);
+assertEqual(
+  macrosClosedLine(
+    { protein: 185, fat: 78, carbs: 175 },
+    { target_protein: 160, target_fat: 70, target_carbs: 200 },
+  ),
+  "Три из трёх.",
+  "surplus protein and ±15% fat/carbs still close all bars",
 );
 assertEqual(
   macrosClosedLine(

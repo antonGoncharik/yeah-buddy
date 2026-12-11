@@ -75,19 +75,19 @@ export async function buildWeeklyDigestForUser(
   for (const day of days) {
     if (day.protein_target > 0) {
       proteinDays += 1;
-      if (macroInGoal(day.protein, day.protein_target)) {
+      if (macroInGoal(day.protein, day.protein_target, "protein")) {
         proteinHit += 1;
       }
     }
     if (day.fat_target > 0) {
       fatDays += 1;
-      if (macroInGoal(day.fat, day.fat_target)) {
+      if (macroInGoal(day.fat, day.fat_target, "fat")) {
         fatHit += 1;
       }
     }
     if (day.carbs_target > 0) {
       carbsDays += 1;
-      if (macroInGoal(day.carbs, day.carbs_target)) {
+      if (macroInGoal(day.carbs, day.carbs_target, "carbs")) {
         carbsHit += 1;
       }
     }

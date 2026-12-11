@@ -176,8 +176,7 @@ export function buildMuscleSnapshot(
 
   const muscles: MuscleCell[] = MUSCLE_IDS.map((id) => {
     const sets = Math.round(weightedSets[id] * 10) / 10;
-    const directTotal = Math.round(directSets[id] * 10) / 10;
-    const perWeek = setsPerWeek(directTotal, input.horizon_days, volumeDays);
+    const perWeek = setsPerWeek(sets, input.horizon_days, volumeDays);
     const band = volumeBandFromWeeklySets(perWeek, id);
     const last = lastTrained.get(id) ?? null;
     const daysSince = daysBetween(last, input.today);
@@ -316,6 +315,7 @@ const HIGH_RIR_THRESHOLD = 3;
 function countWorkSets(
   sets: Array<{
     set_type?: string;
+    actual_reps?: number | null;
     actual_rir?: number | null;
     planned_rir?: number | null;
   }>,
@@ -323,6 +323,9 @@ function countWorkSets(
   let count = 0;
   for (const set of sets) {
     if (set.set_type != null && set.set_type !== "work") {
+      continue;
+    }
+    if (set.actual_reps != null && set.actual_reps <= 0) {
       continue;
     }
     const rir = set.actual_rir ?? set.planned_rir ?? null;

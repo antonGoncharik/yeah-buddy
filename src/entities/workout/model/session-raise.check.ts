@@ -167,4 +167,34 @@ assertEqual(
   "several offers confirm",
 );
 
+assertEqual(
+  proposeMaxFromWorkSets({
+    sessionMax: 100,
+    step: 2.5,
+    sets: [{ ...work, actual_weight: 85, actual_reps: 0, planned_reps: 5 }],
+  }),
+  null,
+  "missed zero-rep set does not raise max",
+);
+
+assertEqual(
+  proposeMaxFromWorkSets({
+    sessionMax: 100,
+    step: 2.5,
+    sets: [
+      {
+        set_type: "work",
+        planned_weight: 80,
+        actual_weight: 85,
+        planned_reps: 5,
+        actual_reps: 5,
+        planned_rir: 2,
+        actual_rir: null,
+      },
+    ],
+  }),
+  null,
+  "changing weight without actual_rir does not invent planned_rir",
+);
+
 console.log("session raise ok");

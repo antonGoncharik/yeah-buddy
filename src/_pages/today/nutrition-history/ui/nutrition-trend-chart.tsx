@@ -8,9 +8,8 @@ import {
   formatKcal,
   formatMacro,
   type HistoryMetric,
-  KCAL_HIT_RATIO,
-  MACRO_HIT_RATIO,
   metricFact,
+  metricInGoal,
   metricTarget,
   type NutritionMetric,
 } from "@/entities/nutrition";
@@ -22,7 +21,6 @@ import {
   chartSeries,
   chartSpan,
   chartY,
-  countChartHits,
 } from "@/shared/lib/chart";
 import { ChartEmpty } from "@/shared/ui/trend-plot";
 import { NutritionTrendSvg } from "@/widgets/day";
@@ -177,12 +175,21 @@ function macroInsight(
 ): string | null {
   const mean = chartMean(facts);
   const targetMean = chartMean(targets);
-  const hits = countChartHits(
-    facts,
-    targets,
-    "within",
-    metric === "kcal" ? KCAL_HIT_RATIO : MACRO_HIT_RATIO,
-  );
+  let hit = 0;
+  let total = 0;
+  const count = Math.min(facts.length, targets.length);
+  for (let index = 0; index < count; index += 1) {
+    const fact = facts[index];
+    const target = targets[index];
+    if (fact == null || target == null || target <= 0) {
+      continue;
+    }
+    total += 1;
+    if (metricInGoal(fact, target, metric)) {
+      hit += 1;
+    }
+  }
+  const hits = total === 0 ? null : { hit, total };
 
   return chartInsight([
     mean != null ? `Среднее ${formatMetricValue(metric, mean)}` : null,

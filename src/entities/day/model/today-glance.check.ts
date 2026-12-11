@@ -82,4 +82,29 @@ assertEqual(
   "open session lead",
 );
 
+const surplusProteinAndBandKcal = buildTodayDayGlance({
+  protein: 180,
+  targetProtein: 150,
+  kcal: 2300,
+  targetKcal: 2200,
+  gym: { kind: "done", label: "Готово" },
+  isTrainingDay: true,
+  nowMs: evening,
+});
+assertEqual(
+  surplusProteinAndBandKcal.done,
+  true,
+  "surplus protein and kcal inside ±7% count as done",
+);
+assertEqual(
+  surplusProteinAndBandKcal.pillars[0].state,
+  "ok",
+  "protein surplus never warns",
+);
+assertEqual(
+  surplusProteinAndBandKcal.pillars[1].state,
+  "ok",
+  "kcal +4.5% is in ±7% band",
+);
+
 console.log("today glance ok");

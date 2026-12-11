@@ -7,6 +7,7 @@ import {
   formatKcal,
   formatMacro,
   hundredWeightLine,
+  kcalOverGoal,
   liveProteinHits,
   macrosClosedLine,
   overflowKcalLabel,
@@ -76,8 +77,7 @@ export function DaySummary({
   const { density } = useDiaryDensity();
   const compact = density === "compact";
   const targetKcal = day.target_kcal;
-  const remainingKcal = targetKcal - fact.kcal;
-  const overflow = remainingKcal < 0;
+  const overflow = kcalOverGoal(fact.kcal, targetKcal);
   const remainingProtein = day.target_protein - fact.protein;
   const closed = proteinClosed(remainingProtein, fact.protein);
   const hits = liveProteinHits(closed, priorProteinHits);
@@ -305,6 +305,7 @@ export function DaySummary({
       >
         <MacroBar
           label="Белки"
+          metric="protein"
           fact={fact.protein}
           plan={day.target_protein}
           barClass="bg-[var(--macro-protein)]"
@@ -314,6 +315,7 @@ export function DaySummary({
         />
         <MacroBar
           label="Жиры"
+          metric="fat"
           fact={fact.fat}
           plan={day.target_fat}
           barClass="bg-[var(--macro-fat)]"
@@ -321,6 +323,7 @@ export function DaySummary({
         />
         <MacroBar
           label="Углеводы"
+          metric="carbs"
           fact={fact.carbs}
           plan={day.target_carbs}
           barClass="bg-[var(--macro-carbs)]"

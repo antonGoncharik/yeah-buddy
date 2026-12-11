@@ -1,11 +1,12 @@
 import {
   formatKcal,
   formatMacro,
-  macroInGoal,
+  goalStatus,
+  kcalInGoal,
+  kcalOverGoal,
+  proteinInGoal,
 } from "@/entities/nutrition/@x/day";
 import type { GymLoop } from "./loop";
-
-const KCAL_GAP = 50;
 
 export type TodayGlancePhase = "morning" | "day" | "evening";
 
@@ -45,12 +46,7 @@ export function buildTodayDayGlance(input: {
 }): TodayDayGlance {
   const hour = new Date(input.nowMs ?? Date.now()).getHours();
   const phase = todayGlancePhase(hour);
-  const proteinPillar = macroPillar(
-    "Белок",
-    input.protein,
-    input.targetProtein,
-    true,
-  );
+  const proteinPillar = proteinPillarRow(input.protein, input.targetProtein);
   const kcalPillar = kcalPillarRow(input.kcal, input.targetKcal);
   const gymRow = buildGymPillar(input.gym, input.isTrainingDay);
   const pillars: [TodayGlancePillar, TodayGlancePillar, TodayGlancePillar] = [
@@ -130,20 +126,20 @@ function glanceLead(input: {
       }
       return `Белка не хватает: ещё ${grams} г.`;
     }
-    if (delta < 0) {
-      return `Белок выше цели на ${formatMacro(-delta)} г — ок, если так задумано.`;
-    }
   }
 
   if (!input.kcalOk && input.targetKcal > 0) {
     const delta = Math.round(input.targetKcal) - Math.round(input.kcal);
-    if (delta > KCAL_GAP) {
+    if (delta > 0 && !kcalInGoal(input.kcal, input.targetKcal)) {
       if (input.phase === "morning") {
         return `Цель ${formatKcal(input.targetKcal)} — ккал наберёшь по приёмам.`;
       }
       return `Калорий маловато — ещё около ${formatKcal(delta)}.`;
     }
-    if (delta < -KCAL_GAP && input.phase === "evening") {
+    if (
+      kcalOverGoal(input.kcal, input.targetKcal) &&
+      input.phase === "evening"
+    ) {
       return `Калорий выше цели на ${formatKcal(-delta)} — смотри по самочувствию.`;
     }
   }
@@ -151,12 +147,8 @@ function glanceLead(input: {
   return null;
 }
 
-function macroPillar(
-  label: string,
-  fact: number,
-  target: number,
-  protein: boolean,
-): TodayGlancePillar {
+function proteinPillarRow(fact: number, target: number): TodayGlancePillar {
+  const label = "Белок";
   if (target <= 0) {
     return {
       label,
@@ -164,20 +156,13 @@ function macroPillar(
       short: fact > 0.5 ? formatMacro(fact) : "—",
     };
   }
-  if (macroInGoal(fact, target)) {
+  if (proteinInGoal(fact, target)) {
     return { label, state: "ok", short: "в цели" };
-  }
-  const delta = fact - target;
-  if (delta < 0) {
-    const short = protein
-      ? `ещё ${formatMacro(-delta)}`
-      : `−${formatMacro(-delta)}`;
-    return { label, state: "warn", short };
   }
   return {
     label,
     state: "warn",
-    short: `+${formatMacro(delta)}`,
+    short: `ещё ${formatMacro(Math.max(0, target - fact))}`,
   };
 }
 
@@ -190,21 +175,22 @@ function kcalPillarRow(fact: number, target: number): TodayGlancePillar {
       short: fact >= 1 ? formatKcal(fact) : "—",
     };
   }
-  const delta = Math.round(fact) - Math.round(target);
-  if (Math.abs(delta) < KCAL_GAP) {
+  const status = goalStatus(fact, target, "kcal");
+  if (status === "ok") {
     return { label, state: "ok", short: "в цели" };
   }
-  if (delta < 0) {
+  const delta = Math.round(fact) - Math.round(target);
+  if (status === "under") {
     return {
       label,
       state: "warn",
-      short: `ещё ${formatKcal(-delta)}`,
+      short: `ещё ${formatKcal(Math.max(0, -delta))}`,
     };
   }
   return {
     label,
     state: "warn",
-    short: `+${formatKcal(delta)}`,
+    short: `+${formatKcal(Math.max(0, delta))}`,
   };
 }
 

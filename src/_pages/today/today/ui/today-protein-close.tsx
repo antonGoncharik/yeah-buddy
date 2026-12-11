@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { memo, useState } from "react";
 import type { DayWithMeals } from "@/entities/day";
-import { macroRoomGrams } from "@/entities/nutrition";
+import { kcalRoom, macroRoomGrams } from "@/entities/nutrition";
 import { haptic } from "@/shared/lib/telegram";
 import { ProteinCloseSheet } from "./protein-close-sheet";
 
@@ -71,9 +71,14 @@ function TodayProteinClose({
           mealId={proteinLogMealId}
           onMealId={onMealId}
           remainingProtein={remainingProtein}
-          remainingFat={macroRoomGrams(fact.fat, shownDay.target_fat)}
-          remainingCarbs={macroRoomGrams(fact.carbs, shownDay.target_carbs)}
+          remainingFat={macroRoomGrams(fact.fat, shownDay.target_fat, "fat")}
+          remainingCarbs={macroRoomGrams(
+            fact.carbs,
+            shownDay.target_carbs,
+            "carbs",
+          )}
           remainingKcal={shownDay.target_kcal - fact.kcal}
+          kcalBudget={kcalRoom(fact.kcal, shownDay.target_kcal)}
           busy={busy}
           onClose={() => setOpen(false)}
         />

@@ -80,7 +80,7 @@ export function bestWorkE1rm(
  * were changed and no actual reserve was logged, counting it would invent
  * reps that were not done.
  */
-function rirForEstimate(set: {
+export function rirForEstimate(set: {
   planned_weight: number | null;
   actual_weight: number | null;
   planned_reps: number | null;

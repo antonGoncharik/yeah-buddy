@@ -45,3 +45,17 @@ assertEqual(
   null,
   "a closed protein target needs no combo",
 );
+
+const betterProteinHigherKcal = closeDayCombo(
+  { remainingProtein: 50, remainingKcal: 500 },
+  [
+    food("yogurt", "Йогурт", 10, 100),
+    food("egg", "Яйца", 13, 100),
+    food("curd", "Творог", 18, 150),
+  ],
+);
+assertEqual(
+  betterProteinHigherKcal?.pieces.map((piece) => piece.foodId),
+  ["egg", "curd"],
+  "higher-protein combo wins even with slightly higher kcal within budget",
+);

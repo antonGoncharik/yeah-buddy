@@ -1,3 +1,4 @@
+import { proteinInGoal } from "@/entities/nutrition/@x/ai";
 import type { ReviewBrief } from "./types";
 
 export type ConsistencyKind =
@@ -25,7 +26,6 @@ export interface ConsistencyGrid {
   bothDays: number;
 }
 
-const PROTEIN_HIT_RATIO = 0.9;
 const MS_PER_DAY = 86_400_000;
 
 export function buildConsistencyGrid(
@@ -85,7 +85,7 @@ export function buildConsistencyGrid(
       const proteinHit =
         day != null &&
         (day.protein_target > 0
-          ? day.protein >= day.protein_target * PROTEIN_HIT_RATIO
+          ? proteinInGoal(day.protein, day.protein_target)
           : day.protein > 0);
       const gymHit = gymDates.has(date);
 

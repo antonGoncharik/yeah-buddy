@@ -6,8 +6,8 @@ import {
 } from "@/entities/day/@x/ai";
 import type { DayHistoryRow } from "@/entities/nutrition/@x/ai";
 import {
-  KCAL_HIT_RATIO,
-  MACRO_HIT_RATIO,
+  GOAL_BAND_LABELS,
+  kcalOverGoal,
   macroInGoal,
   nutritionHits,
 } from "@/entities/nutrition/@x/ai";
@@ -60,18 +60,34 @@ export function nutritionSignalLines(input: {
   }
 
   if (input.proteinTotal >= 3) {
-    lines.push(macroHitLine("Белок", input.proteinHit, input.proteinTotal));
+    lines.push(
+      macroHitLine(
+        "Белок",
+        GOAL_BAND_LABELS.protein,
+        input.proteinHit,
+        input.proteinTotal,
+      ),
+    );
   }
   const hits = nutritionHits(input.days);
   if (hits.fatTotal >= 3) {
-    lines.push(macroHitLine("Жир", hits.fatHit, hits.fatTotal));
+    lines.push(
+      macroHitLine("Жир", GOAL_BAND_LABELS.fat, hits.fatHit, hits.fatTotal),
+    );
   }
   if (hits.carbsTotal >= 3) {
-    lines.push(macroHitLine("Углеводы", hits.carbsHit, hits.carbsTotal));
+    lines.push(
+      macroHitLine(
+        "Углеводы",
+        GOAL_BAND_LABELS.carbs,
+        hits.carbsHit,
+        hits.carbsTotal,
+      ),
+    );
   }
   if (input.kcalTotal >= 3) {
     lines.push(
-      `Калории около цели (±${Math.round(KCAL_HIT_RATIO * 100)}%): ${input.kcalHit} из ${input.kcalTotal} дней.`,
+      `Калории около цели (${GOAL_BAND_LABELS.kcal}): ${input.kcalHit} из ${input.kcalTotal} дней.`,
     );
   }
 
@@ -185,8 +201,13 @@ export function nutritionSignalLines(input: {
   return lines;
 }
 
-function macroHitLine(label: string, hit: number, total: number): string {
-  return `${label} в цели (±${Math.round(MACRO_HIT_RATIO * 100)}%): ${hit} из ${total} дней.`;
+function macroHitLine(
+  label: string,
+  band: string,
+  hit: number,
+  total: number,
+): string {
+  return `${label} в цели (${band}): ${hit} из ${total} дней.`;
 }
 
 function halfWindowParts(halves: {
@@ -233,7 +254,7 @@ function pushMacroMiss(
   if (!stats || stats.target[key] <= 0) {
     return;
   }
-  if (macroInGoal(stats.fact[key], stats.target[key])) {
+  if (macroInGoal(stats.fact[key], stats.target[key], key)) {
     return;
   }
   const miss = stats.target[key] - stats.fact[key];
@@ -253,7 +274,7 @@ function pushMacroOver(
   if (!stats || stats.target[key] <= 0) {
     return;
   }
-  if (macroInGoal(stats.fact[key], stats.target[key])) {
+  if (macroInGoal(stats.fact[key], stats.target[key], key)) {
     return;
   }
   const extra = stats.fact[key] - stats.target[key];
@@ -271,7 +292,7 @@ function pushKcalOver(
   if (!stats || stats.target.kcal <= 0) {
     return;
   }
-  if (stats.fact.kcal <= stats.target.kcal * (1 + KCAL_HIT_RATIO)) {
+  if (!kcalOverGoal(stats.fact.kcal, stats.target.kcal)) {
     return;
   }
   const extra = stats.fact.kcal - stats.target.kcal;

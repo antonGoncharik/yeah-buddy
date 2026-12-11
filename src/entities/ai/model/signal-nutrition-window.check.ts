@@ -81,9 +81,9 @@ assertEqual(
 );
 assertEqual(
   worstKcalDays([
-    day({ date: "2026-09-01", fact_kcal: 1850 }),
+    day({ date: "2026-09-01", fact_kcal: 1870 }),
     day({ date: "2026-09-02", fact_kcal: 1600, is_training_day: true }),
   ]),
   [{ date: "2026-09-02", miss: 400, training: true }],
-  "kcal miss inside 10 percent is quiet",
+  "kcal miss inside 7 percent is quiet",
 );

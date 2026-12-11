@@ -2,7 +2,12 @@
 
 import { ArrowLeftRight } from "lucide-react";
 import type { DayType } from "@/entities/nutrition";
-import { DAY_TYPE_LABELS, formatKcal } from "@/entities/nutrition";
+import {
+  DAY_TYPE_LABELS,
+  formatKcal,
+  kcalOverGoal,
+  proteinInGoal,
+} from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { AnimatedNumber } from "@/shared/ui/animated-number";
@@ -44,8 +49,13 @@ export function TodayDayStrip({
   weightHint?: string | null;
   onRecordWeight?: () => void;
 }) {
-  const kcalOver = remainingKcal < 0;
-  const proteinClosed = remainingProtein <= 0 && factProtein > 0;
+  const kcalExceeded = remainingKcal < 0;
+  const kcalOver =
+    targetKcal > 0 ? kcalOverGoal(factKcal, targetKcal) : kcalExceeded;
+  const proteinClosed =
+    targetProtein > 0
+      ? proteinInGoal(factProtein, targetProtein)
+      : remainingProtein <= 0 && factProtein > 0;
   const proteinLeft = Math.max(0, Math.round(remainingProtein));
   const kcalRatio =
     targetKcal > 0 ? Math.min(Math.max(factKcal / targetKcal, 0), 1) : 0;
@@ -181,7 +191,7 @@ export function TodayDayStrip({
                 : "font-semibold text-foreground",
             )}
           >
-            {kcalOver ? (
+            {kcalExceeded ? (
               <>
                 сверх{" "}
                 <AnimatedNumber
@@ -215,7 +225,7 @@ export function TodayDayStrip({
               aria-hidden
               className="size-1.5 shrink-0 rounded-full bg-[var(--macro-protein)]"
             />
-            {remainingProtein <= 0 ? (
+            {proteinClosed ? (
               "белок закрыт ✓"
             ) : (
               <>

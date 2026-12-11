@@ -146,7 +146,13 @@ export function useOnboardingScreen() {
       setPendingProgramId(incomingProgram);
       setState(onboarding);
       const gymFromLink = incomingProgram != null || incoming === "workouts";
-      setGymEnabled(gymFromLink ? true : null);
+      setGymEnabled(
+        replay
+          ? onboarding.settings.gym_enabled !== false
+          : gymFromLink
+            ? true
+            : null,
+      );
       setCircle(
         incomingProgram ??
           defaultOnboardingCircle(
@@ -159,6 +165,8 @@ export function useOnboardingScreen() {
         setSex(onboarding.settings.sex);
         setGoal(onboarding.settings.goal);
         setTrainingAge(onboarding.settings.training_age);
+        setActivity(onboarding.settings.activity_level ?? null);
+        setGoalPace(onboarding.settings.goal_pace ?? null);
       }
       if (onboarding.settings.height_cm != null) {
         setHeightCm(String(onboarding.settings.height_cm));

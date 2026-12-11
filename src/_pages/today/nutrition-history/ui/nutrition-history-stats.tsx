@@ -11,7 +11,7 @@ import {
   DAY_TYPE_LABELS,
   formatKcal,
   formatMacro,
-  MACRO_HIT_RATIO,
+  GOAL_BAND_LABELS,
   type MacroAverages,
   type NutritionHits,
   type NutritionRange,
@@ -42,7 +42,6 @@ export function NutritionHistoryStats({
     hits.fatTotal > 0 ||
     hits.carbsTotal > 0 ||
     hits.kcalTotal > 0;
-  const band = `±${Math.round(MACRO_HIT_RATIO * 100)}%`;
   const showWeight =
     weight?.start != null &&
     weight.end != null &&
@@ -90,25 +89,25 @@ export function NutritionHistoryStats({
       {showHits ? (
         <div className="flex flex-col gap-3 border-t border-border/40 pt-3.5">
           <HitRow
-            label={`Белок в цели (${band})`}
+            label={`Белок в цели (${GOAL_BAND_LABELS.protein})`}
             hit={hits.proteinHit}
             total={hits.proteinTotal}
             barClass="bg-[var(--macro-protein)]"
           />
           <HitRow
-            label={`Жир в цели (${band})`}
+            label={`Жир в цели (${GOAL_BAND_LABELS.fat})`}
             hit={hits.fatHit}
             total={hits.fatTotal}
             barClass="bg-[var(--macro-fat)]"
           />
           <HitRow
-            label={`Углеводы в цели (${band})`}
+            label={`Углеводы в цели (${GOAL_BAND_LABELS.carbs})`}
             hit={hits.carbsHit}
             total={hits.carbsTotal}
             barClass="bg-[var(--macro-carbs)]"
           />
           <HitRow
-            label="Калории около цели"
+            label={`Калории в цели (${GOAL_BAND_LABELS.kcal})`}
             hit={hits.kcalHit}
             total={hits.kcalTotal}
             barClass="bg-primary"

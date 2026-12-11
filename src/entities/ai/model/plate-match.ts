@@ -323,6 +323,7 @@ function mergeDraftItem(existing: PlateDraftItem, incoming: PlateDraftItem) {
       fat: existing.fat + incoming.fat,
       carbs: existing.carbs + incoming.carbs,
     });
+    existing.grams = roundPlateGrams(existing.grams + incoming.grams);
     existing.protein = macros.protein;
     existing.fat = macros.fat;
     existing.carbs = macros.carbs;
