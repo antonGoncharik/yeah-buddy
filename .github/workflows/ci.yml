@@ -26,7 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       E2E_SMOKE: "1"
-      ALLOW_DEV_AUTH: "1"
       SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -44,3 +43,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e:smoke
+        env:
+          ALLOW_DEV_AUTH: "1"
