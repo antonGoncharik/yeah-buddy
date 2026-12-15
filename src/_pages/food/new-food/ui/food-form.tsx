@@ -6,7 +6,6 @@ import type { Food } from "@/entities/nutrition";
 import { handleNumericEnter, sanitizeDecimalDraft } from "@/shared/lib/form";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { StickyActions } from "@/shared/ui/sticky-actions";
 import {
   FoodFormField,
   FoodMacrosFields,
@@ -57,10 +56,7 @@ export function FoodForm({
   }
 
   return (
-    <form
-      className="animate-rise flex flex-col gap-2.5 pb-[var(--app-field-scroll-pad)]"
-      onSubmit={onSubmit}
-    >
+    <form className="animate-rise flex flex-col gap-2.5" onSubmit={onSubmit}>
       <LabelScanCard onScanned={applyLabel} disabled={saving || deleting} />
 
       <FoodFormField label="Название">
@@ -123,15 +119,13 @@ export function FoodForm({
         </Button>
       ) : null}
 
-      <StickyActions>
-        <Button
-          type="submit"
-          className="h-12 text-base"
-          disabled={saving || deleting}
-        >
-          {saving ? "Сохранение…" : "Сохранить"}
-        </Button>
-      </StickyActions>
+      <Button
+        type="submit"
+        className="mt-1 h-12 w-full text-base"
+        disabled={saving || deleting}
+      >
+        {saving ? "Сохранение…" : "Сохранить"}
+      </Button>
     </form>
   );
 }

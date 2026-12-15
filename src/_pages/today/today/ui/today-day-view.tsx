@@ -380,11 +380,14 @@ export function TodayDayView({
           busy={busy}
           viewOnly={viewOnly}
           remainingKcal={shownDay.target_kcal - fact.kcal}
-          remainingProtein={shownDay.target_protein - fact.protein}
           factKcal={fact.kcal}
           targetKcal={shownDay.target_kcal}
           factProtein={fact.protein}
           targetProtein={shownDay.target_protein}
+          factFat={fact.fat}
+          targetFat={shownDay.target_fat}
+          factCarbs={fact.carbs}
+          targetCarbs={shownDay.target_carbs}
           filledMeals={filledMeals}
           summaryOpen={summaryOpen}
           onToggleSummary={() => setSummaryOpen((open) => !open)}

@@ -1,18 +1,25 @@
 "use client";
 
 import { ArrowLeftRight } from "lucide-react";
-import type { DayType } from "@/entities/nutrition";
+import type { DayType, MacroMetric } from "@/entities/nutrition";
 import {
   DAY_TYPE_LABELS,
   formatKcal,
   kcalOverGoal,
-  proteinInGoal,
 } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { AnimatedNumber } from "@/shared/ui/animated-number";
 import { CookieDoodle, DumbbellDoodle } from "@/shared/ui/doodles";
 import { FoldChevron } from "@/shared/ui/fold-chevron";
+import { glanceMacroMarks } from "./glance-macros";
+
+const ARC_GAP = 8;
+const MACRO_STROKE: Record<MacroMetric, string> = {
+  protein: "var(--macro-protein)",
+  fat: "var(--macro-fat)",
+  carbs: "var(--macro-carbs)",
+};
 
 export function TodayDayStrip({
   training,
@@ -20,11 +27,14 @@ export function TodayDayStrip({
   busy,
   viewOnly,
   remainingKcal,
-  remainingProtein,
   factKcal = 0,
   targetKcal = 0,
   factProtein = 0,
   targetProtein = 0,
+  factFat = 0,
+  targetFat = 0,
+  factCarbs = 0,
+  targetCarbs = 0,
   filledMeals,
   summaryOpen,
   onToggleSummary,
@@ -37,11 +47,14 @@ export function TodayDayStrip({
   busy: boolean;
   viewOnly: boolean;
   remainingKcal: number;
-  remainingProtein: number;
   factKcal?: number;
   targetKcal?: number;
   factProtein?: number;
   targetProtein?: number;
+  factFat?: number;
+  targetFat?: number;
+  factCarbs?: number;
+  targetCarbs?: number;
   filledMeals?: number;
   summaryOpen: boolean;
   onToggleSummary: () => void;
@@ -52,17 +65,17 @@ export function TodayDayStrip({
   const kcalExceeded = remainingKcal < 0;
   const kcalOver =
     targetKcal > 0 ? kcalOverGoal(factKcal, targetKcal) : kcalExceeded;
-  const proteinClosed =
-    targetProtein > 0
-      ? proteinInGoal(factProtein, targetProtein)
-      : remainingProtein <= 0 && factProtein > 0;
-  const proteinLeft = Math.max(0, Math.round(remainingProtein));
-  const kcalRatio =
-    targetKcal > 0 ? Math.min(Math.max(factKcal / targetKcal, 0), 1) : 0;
-  const proteinRatio =
-    targetProtein > 0
-      ? Math.min(Math.max(factProtein / targetProtein, 0), 1)
-      : 0;
+  const marks = glanceMacroMarks({
+    protein: factProtein,
+    fat: factFat,
+    carbs: factCarbs,
+    targetProtein,
+    targetFat,
+    targetCarbs,
+  });
+  const visibleMarks = marks.filter((mark) => mark.active);
+  const macrosClosed =
+    visibleMarks.length > 0 && visibleMarks.every((mark) => mark.closed);
   const mealDots =
     filledMeals != null && filledMeals < 4
       ? Math.max(0, Math.min(4, filledMeals))
@@ -78,7 +91,7 @@ export function TodayDayStrip({
     <div
       className={cn(
         "card-surface flex flex-wrap items-center gap-2 p-2",
-        proteinClosed ? "border-primary/25" : "border-border/50",
+        macrosClosed ? "border-primary/25" : "border-border/50",
       )}
     >
       {gymEnabled ? (
@@ -127,58 +140,21 @@ export function TodayDayStrip({
           onToggleSummary();
         }}
       >
-        {targetKcal > 0 || targetProtein > 0 ? (
+        {visibleMarks.length > 0 ? (
           <svg
             aria-hidden
             viewBox="0 0 36 36"
-            className="size-9 shrink-0 -rotate-90"
+            className="size-11 shrink-0 -rotate-90"
           >
-            <circle
-              cx="18"
-              cy="18"
-              r="14.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              className="text-foreground/10"
-            />
-            <circle
-              cx="18"
-              cy="18"
-              r="14.5"
-              fill="none"
-              strokeWidth="3"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={100}
-              strokeDashoffset={100 - Math.round(kcalRatio * 100)}
-              className={cn(
-                "transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none",
-                kcalOver ? "stroke-destructive" : "stroke-foreground/75",
-              )}
-            />
-            <circle
-              cx="18"
-              cy="18"
-              r="9.2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              className="text-primary/15"
-            />
-            <circle
-              cx="18"
-              cy="18"
-              r="9.2"
-              fill="none"
-              stroke="var(--macro-protein)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={100}
-              strokeDashoffset={100 - Math.round(proteinRatio * 100)}
-              className="transition-[stroke-dashoffset,stroke] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
-            />
+            {visibleMarks.map((mark, index) => (
+              <MacroArc
+                key={mark.metric}
+                index={index}
+                count={visibleMarks.length}
+                ratio={mark.ratio}
+                color={MACRO_STROKE[mark.metric]}
+              />
+            ))}
           </svg>
         ) : null}
 
@@ -213,32 +189,34 @@ export function TodayDayStrip({
               </>
             )}
           </span>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 truncate text-xs leading-tight",
-              proteinClosed
-                ? "font-semibold text-primary"
-                : "font-medium text-muted-foreground",
-            )}
-          >
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 rounded-full bg-[var(--macro-protein)]"
-            />
-            {proteinClosed ? (
-              "белок закрыт ✓"
-            ) : (
-              <>
-                белок{" "}
-                <AnimatedNumber
-                  value={proteinLeft}
-                  format={(n) => String(Math.round(n))}
-                  className="font-num"
-                />{" "}
-                г
-              </>
-            )}
-          </span>
+          {visibleMarks.length > 0 ? (
+            <span className="inline-flex min-w-0 items-center gap-2 truncate text-xs leading-tight">
+              {visibleMarks.map((mark) => (
+                <span
+                  key={mark.metric}
+                  className={cn(
+                    "inline-flex items-center gap-1",
+                    mark.closed
+                      ? "font-semibold"
+                      : "font-medium text-muted-foreground",
+                  )}
+                  style={
+                    mark.closed
+                      ? { color: MACRO_STROKE[mark.metric] }
+                      : undefined
+                  }
+                >
+                  <span
+                    aria-hidden
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ background: MACRO_STROKE[mark.metric] }}
+                  />
+                  {mark.letter}
+                  {mark.closed ? " ✓" : ""}
+                </span>
+              ))}
+            </span>
+          ) : null}
         </span>
 
         {mealDots != null ? (
@@ -273,5 +251,51 @@ export function TodayDayStrip({
         </button>
       ) : null}
     </div>
+  );
+}
+
+function MacroArc({
+  index,
+  count,
+  ratio,
+  color,
+}: {
+  index: number;
+  count: number;
+  ratio: number;
+  color: string;
+}) {
+  const slot = (100 - ARC_GAP * count) / count;
+  const start = index * (slot + ARC_GAP);
+  const filled = slot * ratio;
+  return (
+    <>
+      <circle
+        cx="18"
+        cy="18"
+        r="13.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        pathLength={100}
+        strokeDasharray={`${slot} ${100 - slot}`}
+        strokeDashoffset={-start}
+        className="text-foreground/12"
+      />
+      {filled > 0.5 ? (
+        <circle
+          cx="18"
+          cy="18"
+          r="13.5"
+          fill="none"
+          stroke={color}
+          strokeWidth="4"
+          pathLength={100}
+          strokeDasharray={`${filled} ${100 - filled}`}
+          strokeDashoffset={-start}
+          className="transition-[stroke-dasharray] duration-700 ease-[var(--ease-out-soft)] motion-reduce:transition-none"
+        />
+      ) : null}
+    </>
   );
 }
