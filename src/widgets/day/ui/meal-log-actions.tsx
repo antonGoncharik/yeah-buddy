@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Mic, Plus, ScanBarcode, Type } from "lucide-react";
+import { Camera, Mic, Plus, ScanBarcode, Tag, Type } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { lumpHref } from "@/entities/day";
@@ -12,7 +12,9 @@ import {
   mealActionIconSegmentClass,
   mealActionPrimarySegmentClass,
 } from "./meal-action-bar";
+import { mealCaptureFoldLabel } from "./meal-capture-label";
 import { MealDictateLink, MealPlateLink } from "./meal-item-row";
+import { MealLabelButton, MealLabelScan } from "./meal-label-button";
 import { TodayTextMealForm } from "./today-text-meal-log";
 
 const captureTileClass =
@@ -24,6 +26,7 @@ export function MealLogActions({
   lumpHrefBase,
   lumpQuery = "",
   barcodeHref,
+  labelHref,
   plateHref,
   dictateHref,
   textLog,
@@ -35,6 +38,8 @@ export function MealLogActions({
   lumpHrefBase?: string;
   lumpQuery?: string;
   barcodeHref?: string;
+  /** New-product screen for this meal. The label photo fills it. */
+  labelHref?: string;
   plateHref?: string;
   dictateHref?: string;
   textLog?: {
@@ -47,11 +52,13 @@ export function MealLogActions({
   className?: string;
 }) {
   const [textOpen, setTextOpen] = useState(false);
+  const [labelOpen, setLabelOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
   const showText = textLog != null;
   const hasPrimary = Boolean(addHref || lumpHrefBase);
   const sideCount =
     (barcodeHref ? 1 : 0) +
+    (labelHref ? 1 : 0) +
     (plateHref ? 1 : 0) +
     (dictateHref ? 1 : 0) +
     (showText ? 1 : 0);
@@ -63,13 +70,27 @@ export function MealLogActions({
   const showInline = !useTray && sideCount > 0;
   const lumpLabel = lumpQuery.trim();
   const trayCols =
-    sideCount >= 4
-      ? "grid-cols-4"
-      : sideCount === 3
-        ? "grid-cols-3"
-        : sideCount === 2
-          ? "grid-cols-2"
-          : "grid-cols-1";
+    sideCount > 4
+      ? "grid-cols-3"
+      : sideCount === 4
+        ? "grid-cols-4"
+        : sideCount === 3
+          ? "grid-cols-3"
+          : sideCount === 2
+            ? "grid-cols-2"
+            : "grid-cols-1";
+  const foldLabel = mealCaptureFoldLabel({
+    plate: Boolean(plateHref),
+    voice: Boolean(dictateHref),
+    barcode: Boolean(barcodeHref),
+    label: Boolean(labelHref),
+    text: showText,
+  });
+
+  function toggleLabel() {
+    setTextOpen(false);
+    setLabelOpen((open) => !open);
+  }
 
   return (
     <div className={cn("flex w-full flex-col gap-2", className)}>
@@ -111,7 +132,7 @@ export function MealLogActions({
           <Button
             type="button"
             variant="ghost"
-            aria-label="Фото, голос или штрихкод"
+            aria-label={foldLabel}
             aria-expanded={captureOpen}
             className={cn(
               mealActionIconSegmentClass,
@@ -124,6 +145,7 @@ export function MealLogActions({
               setCaptureOpen((open) => {
                 if (open) {
                   setTextOpen(false);
+                  setLabelOpen(false);
                 }
                 return !open;
               });
@@ -134,7 +156,12 @@ export function MealLogActions({
             {barcodeHref ? (
               <ScanBarcode className="size-4" aria-hidden />
             ) : null}
-            {showText && !plateHref && !dictateHref && !barcodeHref ? (
+            {labelHref ? <Tag className="size-4" aria-hidden /> : null}
+            {showText &&
+            !plateHref &&
+            !dictateHref &&
+            !barcodeHref &&
+            !labelHref ? (
               <Type className="size-4" aria-hidden />
             ) : null}
           </Button>
@@ -148,6 +175,13 @@ export function MealLogActions({
           >
             <ScanBarcode aria-hidden />
           </Link>
+        ) : null}
+        {showInline && labelHref ? (
+          <MealLabelButton
+            open={labelOpen}
+            className={mealActionIconSegmentClass}
+            onClick={toggleLabel}
+          />
         ) : null}
         {showInline && plateHref ? (
           <MealPlateLink
@@ -189,6 +223,14 @@ export function MealLogActions({
               <span className="truncate">Штрихкод</span>
             </Link>
           ) : null}
+          {labelHref ? (
+            <MealLabelButton
+              labeled
+              open={labelOpen}
+              className={captureTileClass}
+              onClick={toggleLabel}
+            />
+          ) : null}
           {plateHref ? (
             <Link href={plateHref} className={captureTileClass}>
               <Camera aria-hidden />
@@ -221,6 +263,8 @@ export function MealLogActions({
           ) : null}
         </div>
       ) : null}
+
+      {labelOpen && labelHref ? <MealLabelScan href={labelHref} /> : null}
 
       {textOpen && textLog ? (
         <TodayTextMealForm
