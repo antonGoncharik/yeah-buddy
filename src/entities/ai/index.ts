@@ -49,6 +49,11 @@ export {
 } from "./model/label-parse";
 export type { FoodLabelDraft, FoodLabelResult } from "./model/label-types";
 export { parseRemaining, parseReviewSnapshot } from "./model/parse-review";
+export {
+  clearPendingFoodLabel,
+  peekPendingFoodLabel,
+  stashPendingFoodLabel,
+} from "./model/pending-food-label";
 export { rankPlateCatalog, toPlateFoodRef } from "./model/plate-catalog";
 export type {
   PlateLumpPatch,

@@ -1,6 +1,11 @@
 "use client";
 
-import { type FoodLabelResult, formatLabelMacro } from "@/entities/ai";
+import { useEffect, useState } from "react";
+import {
+  clearPendingFoodLabel,
+  type FoodLabelResult,
+  peekPendingFoodLabel,
+} from "@/entities/ai";
 import { GramsStepperInput } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { handleNumericEnter, sanitizeDecimalDraft } from "@/shared/lib/form";
@@ -13,6 +18,7 @@ import {
   FoodYieldFields,
   LabelScanCard,
 } from "@/widgets/foods";
+import { applyFoodLabel } from "./apply-food-label";
 import { useFoodForm } from "./use-food-form";
 
 export function FoodForm({
@@ -32,32 +38,43 @@ export function FoodForm({
     onSubmit,
     onDelete,
   } = useFoodForm({ food, afterCreateHref });
+  const [seededRemaining, setSeededRemaining] = useState<
+    number | null | undefined
+  >(undefined);
+
+  useEffect(() => {
+    if (food) {
+      return;
+    }
+    const pending = peekPendingFoodLabel();
+    if (!pending) {
+      return;
+    }
+    setForm((current) => applyFoodLabel(current, pending));
+    setSeededRemaining(pending.remaining);
+    const timer = window.setTimeout(() => {
+      clearPendingFoodLabel();
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [food, setForm]);
 
   function patch(next: Partial<typeof form>) {
     setForm((current) => ({ ...current, ...next }));
   }
 
   function applyLabel(label: FoodLabelResult) {
-    setForm((current) => ({
-      ...current,
-      name:
-        current.name.trim() === "" && label.name ? label.name : current.name,
-      protein_per_100: formatLabelMacro(label.protein_per_100),
-      fat_per_100: formatLabelMacro(label.fat_per_100),
-      carbs_per_100: formatLabelMacro(label.carbs_per_100),
-      state: label.state ?? current.state,
-      default_portion_g:
-        label.portion_g != null
-          ? String(label.portion_g)
-          : current.default_portion_g,
-      default_portion_label:
-        label.portion_g != null ? "" : current.default_portion_label,
-    }));
+    setForm((current) => applyFoodLabel(current, label));
   }
 
   return (
     <form className="animate-rise flex flex-col gap-2.5" onSubmit={onSubmit}>
-      <LabelScanCard onScanned={applyLabel} disabled={saving || deleting} />
+      <LabelScanCard
+        onScanned={applyLabel}
+        disabled={saving || deleting}
+        seededRemaining={seededRemaining}
+      />
 
       <FoodFormField label="Название">
         <Input

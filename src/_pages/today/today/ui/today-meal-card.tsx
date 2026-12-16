@@ -146,6 +146,15 @@ function TodayMealCard({
       }
       addHref={addHref}
       barcodeHref={addHref ? withScanQuery(addHref) : undefined}
+      labelHref={
+        addHref
+          ? withDateQuery(
+              `/food/new?mealId=${encodeURIComponent(meal.id)}`,
+              date,
+              today,
+            )
+          : undefined
+      }
       mealId={locked ? undefined : meal.id}
       plateHref={
         locked || !aiCapture

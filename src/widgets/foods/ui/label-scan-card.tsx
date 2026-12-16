@@ -23,10 +23,13 @@ export function LabelScanCard({
   onScanned,
   embedded = false,
   disabled = false,
+  seededRemaining,
 }: {
   onScanned: (result: FoodLabelResult) => void;
   embedded?: boolean;
   disabled?: boolean;
+  /** Meal-row scan already filled the new-product form. */
+  seededRemaining?: number | null;
 }) {
   const cameraId = useId();
   const galleryId = useId();
@@ -35,6 +38,13 @@ export function LabelScanCard({
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [state, setState] = useState<ScanState>({ status: "idle" });
   const busy = disabled || state.status === "scanning";
+
+  useEffect(() => {
+    if (seededRemaining === undefined) {
+      return;
+    }
+    setState({ status: "applied", remaining: seededRemaining });
+  }, [seededRemaining]);
 
   useEffect(() => {
     if (!cameraOn) {
