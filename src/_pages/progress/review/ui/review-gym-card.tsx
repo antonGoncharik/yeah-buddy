@@ -222,7 +222,7 @@ function FeelBar({ feels }: { feels: ReviewBrief["gym"]["feels"] }) {
   const parts = (
     [
       ["easy", "var(--primary)"],
-      ["close", "var(--macro-carbs)"],
+      ["close", "var(--warning)"],
       ["miss", "var(--destructive)"],
     ] as const
   ).flatMap(([key, color]) => {

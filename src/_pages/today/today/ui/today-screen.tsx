@@ -48,6 +48,8 @@ export function TodayScreen({
     priorProteinHits,
     gymEnabled,
     effectiveTraining,
+    workoutState,
+    sessionSettled,
     reviewReady,
     retentionTail,
     earlyHabit,
@@ -88,7 +90,15 @@ export function TodayScreen({
   const compact = density === "compact";
   const openingToday =
     date >= today && !viewOnly && !shownDay && !loadError && !actionError;
-  const showLoading = loading || !contentReady || openingToday;
+  const sessionHold =
+    date >= today &&
+    !viewOnly &&
+    gymEnabled &&
+    !sessionSettled &&
+    (effectiveTraining || !dayHasItems);
+  const showLoading =
+    sessionHold ||
+    ((loading || !contentReady || openingToday) && shownDay == null);
 
   return (
     <div
@@ -126,6 +136,7 @@ export function TodayScreen({
         load={load}
         shownDay={shownDay}
         gymEnabled={gymEnabled}
+        workoutState={workoutState}
         catchUp={catchUp}
         yesterdayHasFood={yesterdayHasFood}
         busy={busy}

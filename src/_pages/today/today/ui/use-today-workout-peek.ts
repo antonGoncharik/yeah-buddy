@@ -6,10 +6,31 @@ import {
   type HubSessionState,
   readHubSessionState,
 } from "@/entities/workout";
-import { fetchJson } from "@/shared/api";
+import { fetchJson, peekJson } from "@/shared/api";
 
-export function useTodayWorkoutPeek(enabled: boolean, date: string) {
-  const [state, setState] = useState<HubSessionState | null>(null);
+function sessionsUrl(date: string): string {
+  return `/api/sessions?date=${encodeURIComponent(date)}`;
+}
+
+function readKnownSession(
+  known: unknown,
+  date: string,
+): HubSessionState | null {
+  if (known != null) {
+    return readHubSessionState(known);
+  }
+  const cached = peekJson(sessionsUrl(date));
+  return cached != null ? readHubSessionState(cached) : null;
+}
+
+export function useTodayWorkoutPeek(
+  enabled: boolean,
+  date: string,
+  known: unknown,
+) {
+  const [state, setState] = useState<HubSessionState | null>(() =>
+    enabled ? readKnownSession(known, date) : null,
+  );
 
   useEffect(() => {
     if (!enabled) {
@@ -17,8 +38,14 @@ export function useTodayWorkoutPeek(enabled: boolean, date: string) {
       return;
     }
 
+    const resolved = readKnownSession(known, date);
+    if (resolved) {
+      setState(resolved);
+      return;
+    }
+
     let cancel = false;
-    void fetchJson(`/api/sessions?date=${date}`)
+    void fetchJson(sessionsUrl(date))
       .then((data) => {
         if (!cancel) {
           setState(readHubSessionState(data));
@@ -33,7 +60,7 @@ export function useTodayWorkoutPeek(enabled: boolean, date: string) {
     return () => {
       cancel = true;
     };
-  }, [date, enabled]);
+  }, [date, enabled, known]);
 
   return state;
 }

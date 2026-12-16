@@ -42,6 +42,7 @@ export {
   DayTemplateEmptyError,
   saveDayAsMealTemplate,
 } from "./model/save-template";
+export { syncOpenDayGoals } from "./model/sync-open-day-goals";
 export { listWeek } from "./model/week-load";
 export {
   assertUserDayWritable,

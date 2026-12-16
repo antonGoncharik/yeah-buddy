@@ -1,3 +1,4 @@
+import { syncOpenDayGoals } from "@/entities/day/index.server";
 import { assertGoalSettingsAllowed } from "@/entities/nutrition";
 import {
   answerPauseReturn,
@@ -66,5 +67,20 @@ export async function applySettingsPatch(
   if (enablingReminders) {
     await resetReminderDayMarks(userId);
   }
+  if (patchHasMacroGoals(data)) {
+    await syncOpenDayGoals(userId);
+  }
   return settings;
+}
+
+function patchHasMacroGoals(data: SettingsInput): boolean {
+  const record = data as Record<string, unknown>;
+  return (
+    typeof record.rest_protein === "number" &&
+    typeof record.rest_fat === "number" &&
+    typeof record.rest_carbs === "number" &&
+    typeof record.training_protein === "number" &&
+    typeof record.training_fat === "number" &&
+    typeof record.training_carbs === "number"
+  );
 }

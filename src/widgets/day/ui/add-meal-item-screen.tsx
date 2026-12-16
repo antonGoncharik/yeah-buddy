@@ -195,7 +195,9 @@ export function AddMealItemScreen({
         onQuickAdd={quickAdd ? pickFood : undefined}
         quickAddLabel={quickAdd ? quickAddPortionLabel : undefined}
         quickAddPendingId={addingId}
-        onCatalogAdded={(food) => pickFood(food)}
+        onCatalogAdded={(food) => {
+          router.push(appendFoodHrefSegment(foodHrefBase, food.id));
+        }}
         listClassName={added.count > 0 ? "pb-28" : undefined}
         topSlot={
           <div className="flex flex-col gap-2">

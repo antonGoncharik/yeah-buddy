@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, Images, LoaderCircle, Sparkles } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   type FoodLabelResult,
   plateRemainingLine,
@@ -9,8 +9,9 @@ import {
 } from "@/entities/ai";
 import { isNetworkError, isOffline } from "@/shared/api";
 import { AI_LABEL_FAILED, cn, OFFLINE_CAPTURE_HINT } from "@/shared/lib/core";
-import { haptic } from "@/shared/lib/telegram";
+import { haptic, openLiveStream } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
+import { LabelLiveCamera } from "./label-live-camera";
 
 type ScanState =
   | { status: "idle" }
@@ -29,8 +30,56 @@ export function LabelScanCard({
 }) {
   const cameraId = useId();
   const galleryId = useId();
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [state, setState] = useState<ScanState>({ status: "idle" });
   const busy = disabled || state.status === "scanning";
+
+  useEffect(() => {
+    if (!cameraOn) {
+      return;
+    }
+    let stopped = false;
+    let stream: MediaStream | null = null;
+    void openLiveStream()
+      .then((next) => {
+        if (stopped) {
+          for (const track of next.getTracks()) {
+            track.stop();
+          }
+          return;
+        }
+        stream = next;
+        setLiveStream(next);
+      })
+      .catch(() => {
+        if (stopped) {
+          return;
+        }
+        setCameraOn(false);
+        cameraRef.current?.click();
+      });
+    return () => {
+      stopped = true;
+      for (const track of stream?.getTracks() ?? []) {
+        track.stop();
+      }
+      setLiveStream(null);
+    };
+  }, [cameraOn]);
+
+  function closeLive() {
+    setCameraOn(false);
+  }
+
+  function startCamera() {
+    if (busy) {
+      return;
+    }
+    haptic("tap");
+    setCameraOn(true);
+  }
 
   async function handleFile(file: File | undefined) {
     if (!file || busy) {
@@ -90,10 +139,10 @@ export function LabelScanCard({
           <Button
             type="button"
             variant="secondary"
-            className="pointer-events-none h-10 w-full gap-1.5 text-sm"
+            className="h-10 w-full gap-1.5 text-sm"
             disabled={busy}
-            tabIndex={-1}
-            aria-hidden
+            aria-label="Сфоткать этикетку"
+            onClick={() => void startCamera()}
           >
             {state.status === "scanning" ? (
               <LoaderCircle className="size-4 animate-spin" aria-hidden />
@@ -105,13 +154,15 @@ export function LabelScanCard({
               : "Сфоткать этикетку"}
           </Button>
           <input
+            ref={cameraRef}
             id={cameraId}
             type="file"
             accept="image/*"
             capture="environment"
             disabled={busy}
-            aria-label="Сфоткать этикетку"
-            className="absolute inset-0 z-10 cursor-pointer opacity-0 disabled:pointer-events-none"
+            tabIndex={-1}
+            aria-hidden
+            className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -157,6 +208,17 @@ export function LabelScanCard({
 
       {state.status === "error" ? (
         <p className="text-xs leading-snug text-destructive">{state.message}</p>
+      ) : null}
+
+      {liveStream ? (
+        <LabelLiveCamera
+          stream={liveStream}
+          onCancel={closeLive}
+          onCapture={(file) => {
+            closeLive();
+            void handleFile(file);
+          }}
+        />
       ) : null}
     </div>
   );

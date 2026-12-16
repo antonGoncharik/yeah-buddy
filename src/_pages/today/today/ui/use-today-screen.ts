@@ -248,6 +248,8 @@ export function useTodayScreen({
     priorProteinHits: data.priorProteinHits,
     gymEnabled,
     effectiveTraining,
+    workoutState: data.workoutState,
+    sessionSettled: data.sessionSettled,
     reviewReady: data.reviewReady,
     retentionTail: data.retentionTail,
     earlyHabit: data.earlyHabit,
