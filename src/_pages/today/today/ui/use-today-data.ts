@@ -95,6 +95,9 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
   const [energyGoalHint, setEnergyGoalHint] = useState<string | null>(null);
   const [gymEnabled, setGymEnabled] = useState(true);
   const [workoutState, setWorkoutState] = useState<unknown>(null);
+  const [sessionSettled, setSessionSettled] = useState(
+    () => peekJson(sessionsUrl(date)) != null,
+  );
   const { loading, begin, done, reset } = useFirstLoad();
   const [loadError, setLoadError] = useState(false);
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
@@ -187,12 +190,24 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
             return true;
           }
           setWorkoutState(data);
+          setSessionSettled(true);
           return true;
         },
         showCached,
       ).then(
-        () => true,
-        () => false,
+        () => {
+          if (stillCurrent()) {
+            setSessionSettled(true);
+          }
+          return true;
+        },
+        () => {
+          if (stillCurrent()) {
+            setWorkoutState({ session: null, scheduled_training: false });
+            setSessionSettled(true);
+          }
+          return false;
+        },
       ),
     ]);
 
@@ -203,6 +218,7 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
     const gymOn = readGymEnabled(peekJson(dayUrl));
     if (!gymOn) {
       setWorkoutState(null);
+      setSessionSettled(true);
     }
     const sessionOk = gymOn ? sessionLoaded : true;
     const results = [dayOk, sessionOk];
@@ -227,12 +243,12 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
       reset();
     }
     const payload = peekJson(daysUrl(date));
+    const session = peekJson(sessionsUrl(date));
+    const gymOn = payload == null ? true : readGymEnabled(payload);
+    setSessionSettled(session != null || (payload != null && !gymOn));
     if (payload != null) {
       applyDayPayload(date, payload);
-      const session = peekJson(sessionsUrl(date));
-      if (session != null) {
-        setWorkoutState(session);
-      }
+      setWorkoutState(session);
       return;
     }
     setLoadError(false);
@@ -325,6 +341,7 @@ export function useTodayData(date: string, onLoadStart?: () => void) {
       : null,
     loadError: cached != null ? false : loadError,
     loading,
+    sessionSettled,
     contentReady,
     shownDay,
     load,

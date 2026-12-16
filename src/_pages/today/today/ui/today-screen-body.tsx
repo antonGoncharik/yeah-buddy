@@ -31,6 +31,7 @@ export function TodayScreenBody({
   load,
   shownDay,
   gymEnabled,
+  workoutState,
   catchUp,
   yesterdayHasFood,
   busy,
@@ -94,6 +95,7 @@ export function TodayScreenBody({
   load: () => void | Promise<void>;
   shownDay: DayWithMeals | null;
   gymEnabled: boolean;
+  workoutState: unknown;
   catchUp: boolean;
   yesterdayHasFood: boolean;
   busy: boolean;
@@ -158,7 +160,9 @@ export function TodayScreenBody({
 }) {
   return (
     <div className="flex flex-col gap-4 pb-4">
-      {contentReady && isToday && !viewOnly ? <TodayPauseBanner /> : null}
+      {contentReady && !showLoading && isToday && !viewOnly ? (
+        <TodayPauseBanner />
+      ) : null}
       {showLoading ? <TodayLoadingSkeleton /> : null}
 
       {contentReady && loadError ? (
@@ -194,7 +198,7 @@ export function TodayScreenBody({
         </p>
       ) : null}
 
-      {contentReady && !loadError && shownDay ? (
+      {contentReady && !showLoading && !loadError && shownDay ? (
         <TodayDayView
           date={date}
           today={today}
@@ -233,6 +237,7 @@ export function TodayScreenBody({
           priorProteinHits={priorProteinHits}
           reviewReady={reviewReady && isToday}
           gymEnabled={gymEnabled}
+          workoutState={workoutState}
           effectiveTraining={effectiveTraining}
           busy={busy}
           saveBodyWeight={saveBodyWeight}

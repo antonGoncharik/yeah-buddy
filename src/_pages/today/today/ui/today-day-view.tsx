@@ -78,6 +78,7 @@ export function TodayDayView({
   priorProteinHits,
   reviewReady,
   gymEnabled,
+  workoutState,
   effectiveTraining,
   busy,
   saveBodyWeight,
@@ -133,6 +134,7 @@ export function TodayDayView({
   priorProteinHits: number;
   reviewReady: boolean;
   gymEnabled: boolean;
+  workoutState: unknown;
   effectiveTraining: boolean;
   busy: boolean;
   saveBodyWeight: (value: number | null) => Promise<void>;
@@ -165,6 +167,7 @@ export function TodayDayView({
   const peek = useTodayWorkoutPeek(
     gymEnabled && date >= today && !viewOnly,
     date,
+    workoutState,
   );
   useEffect(() => {
     if (viewOnly || readTrainingFlip() !== date) {
@@ -364,7 +367,8 @@ export function TodayDayView({
     showEmptyStart &&
     date === today &&
     gymEnabled &&
-    peek?.scheduleManaged !== true;
+    peek != null &&
+    peek.scheduleManaged !== true;
   const canCloseProtein =
     !viewOnly &&
     dayHasItems &&

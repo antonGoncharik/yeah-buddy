@@ -13,6 +13,7 @@ export {
 export {
   applyRemainingFromCache,
   daysUrl,
+  forgetOpenDayGoalCache,
   optimisticCreatedDay,
   peekFood,
   peekTemplate,

@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { calendarToday, readDay, readLastBodyWeight } from "@/entities/day";
+import {
+  calendarToday,
+  forgetOpenDayGoalCache,
+  readDay,
+  readLastBodyWeight,
+} from "@/entities/day";
 import type { OnboardingGoal, OnboardingSex } from "@/entities/nutrition";
 import type {
   UserActivityLevel,
@@ -126,6 +131,7 @@ export function useSettingsScreen() {
         setForm(toFormState(settings));
         writeJson("/api/settings", data);
       }
+      forgetOpenDayGoalCache(calendarToday());
       setSaved(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : LOAD_FAILED);

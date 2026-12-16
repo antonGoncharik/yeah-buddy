@@ -14,6 +14,7 @@ import { readSettingsPayload } from "@/entities/user/@x/day";
 import {
   beginMutation,
   endMutation,
+  forgetJson,
   isRecord,
   peekJson,
   writeJson,
@@ -24,7 +25,12 @@ import {
   reportActionError,
 } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
-import { calendarToday, isCatchUpWindowDate } from "./dates";
+import {
+  calendarToday,
+  isCatchUpWindowDate,
+  shiftIsoDate,
+  WRITABLE_DAY_LOOKAHEAD,
+} from "./dates";
 import type { DayWithMeals } from "./map";
 import {
   bumpOrAddFood,
@@ -33,7 +39,7 @@ import {
 } from "./optimistic";
 import { remainingFills } from "./remaining";
 import { readDay, readRecipes } from "./today-payload";
-import { syncWeekCache } from "./week-cache";
+import { syncWeekCache, WEEK_CACHE_URL } from "./week-cache";
 
 type DayListener = (date: string, day: DayWithMeals | null) => void;
 
@@ -51,6 +57,21 @@ export function rememberDay(
 
 export function daysUrl(date: string): string {
   return `/api/days?date=${encodeURIComponent(date)}`;
+}
+
+const HISTORY_CACHE_URL = "/api/days/history?limit=90";
+
+/** Drop Today, the week, and history so a saved goal is not painted from the old snapshot. */
+export function forgetOpenDayGoalCache(today: string): void {
+  let date = shiftIsoDate(today, -1);
+  const until = shiftIsoDate(today, WRITABLE_DAY_LOOKAHEAD + 1);
+  while (date <= until) {
+    liveDays.delete(date);
+    forgetJson(daysUrl(date));
+    date = shiftIsoDate(date, 1);
+  }
+  forgetJson(WEEK_CACHE_URL);
+  forgetJson(HISTORY_CACHE_URL);
 }
 
 export function subscribeDayCache(listener: DayListener): () => void {
