@@ -29,6 +29,8 @@ export const ACCOUNT_USER_ID_TABLES = [
   "donations",
   "pack_applications",
   "reminder_log",
+  "workout_schedule_overrides",
+  "passkey_credentials",
 ] as const;
 
 export type AccountUserIdTable = (typeof ACCOUNT_USER_ID_TABLES)[number];

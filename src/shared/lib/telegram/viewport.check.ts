@@ -4,8 +4,12 @@ import {
   contentSafeTop,
   extraBottomGap,
   isKeyboardOpen,
+  keyboardAssumedDismissed,
+  keyboardCoverMeasured,
   keyboardCoverPx,
+  keyboardFocusCounts,
   keyboardOverlayInset,
+  nextSawKeyboardCover,
   syncTelegramViewport,
 } from "./viewport";
 
@@ -222,6 +226,96 @@ assertEqual(
   vars.get("--app-visual-top"),
   "40px",
   "scrolled visual viewport exposes top offset",
+);
+
+assertEqual(
+  keyboardFocusCounts(true, false, false),
+  true,
+  "focus lifts before the keyboard is measured",
+);
+assertEqual(
+  keyboardFocusCounts(true, true, false),
+  false,
+  "back gesture drops the lift after the keyboard was measured",
+);
+assertEqual(
+  keyboardFocusCounts(true, true, true),
+  true,
+  "a measured keyboard stays while the field is focused",
+);
+assertEqual(
+  nextSawKeyboardCover(true, false, false),
+  false,
+  "a dismissed keyboard forgets the cover",
+);
+assertEqual(
+  keyboardAssumedDismissed({
+    fromResize: true,
+    focused: true,
+    measured: false,
+    assumedAt: 1_000,
+    now: 1_500,
+  }),
+  true,
+  "a later full-height resize dismisses an assumed keyboard",
+);
+assertEqual(
+  keyboardAssumedDismissed({
+    fromResize: true,
+    focused: true,
+    measured: false,
+    assumedAt: 1_000,
+    now: 1_200,
+  }),
+  false,
+  "the opening animation is not a dismiss",
+);
+assertEqual(
+  keyboardCoverMeasured({
+    layoutHeight: 800,
+    layoutBaseline: 800,
+    visualHeight: 800,
+    visualBaseline: 800,
+    virtualKeyboardPx: null,
+  }),
+  false,
+  "a full viewport is not a keyboard",
+);
+assertEqual(
+  keyboardCoverMeasured({
+    layoutHeight: 800,
+    layoutBaseline: 800,
+    visualHeight: 480,
+    visualBaseline: 800,
+    stableHeight: 800,
+    virtualKeyboardPx: null,
+  }),
+  true,
+  "a shrunk visual viewport is a keyboard",
+);
+assertEqual(
+  keyboardCoverMeasured({
+    layoutHeight: 480,
+    layoutBaseline: 800,
+    visualHeight: 480,
+    visualBaseline: 480,
+    virtualKeyboardPx: null,
+  }),
+  true,
+  "a shrunk layout is a keyboard",
+);
+assertEqual(
+  keyboardCoverMeasured({
+    layoutHeight: 800,
+    layoutBaseline: 800,
+    visualHeight: 800,
+    visualBaseline: 800,
+    stableHeight: 800,
+    telegramViewportHeight: 480,
+    virtualKeyboardPx: null,
+  }),
+  true,
+  "telegram viewport height reports the keyboard",
 );
 
 console.log("telegram viewport ok");

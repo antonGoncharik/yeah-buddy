@@ -1,2 +1,8 @@
 export { queueMutate } from "./model/offline-mutate";
+export type { OutboxBannerPhase } from "./model/outbox-banner";
+export {
+  outboxBannerCopy,
+  readOutboxBanner,
+  subscribeOutboxBanner,
+} from "./model/outbox-banner";
 export { flushOutbox, releaseOutboxBackoff } from "./model/outbox-flush";

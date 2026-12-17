@@ -18,6 +18,10 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { FoodFormField, FoodMacrosFields } from "./food-form-fields";
 import { LabelScanCard } from "./label-scan-card";
+import {
+  showUnknownBarcodeLump,
+  unknownBarcodeLead,
+} from "./unknown-barcode-offer";
 
 export function UnknownBarcodeCard({
   ean,
@@ -36,6 +40,7 @@ export function UnknownBarcodeCard({
   const [portionG, setPortionG] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [labelApplied, setLabelApplied] = useState(false);
   const proteinValue = protein.trim() === "" ? null : parseNonneg(protein);
   const fatValue = fat.trim() === "" ? null : parseNonneg(fat);
   const carbsValue = carbs.trim() === "" ? null : parseNonneg(carbs);
@@ -54,6 +59,7 @@ export function UnknownBarcodeCard({
   };
 
   function applyLabel(label: FoodLabelResult) {
+    setLabelApplied(true);
     if (name.trim() === "" && label.name) {
       setName(label.name);
     }
@@ -103,8 +109,7 @@ export function UnknownBarcodeCard({
       <div>
         <p className="text-base font-medium">Своя пачка</p>
         <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-          Этого кода нет в каталоге. Можно запомнить пачку или записать только
-          сегодняшнюю порцию, без карточки продукта.
+          {unknownBarcodeLead(labelApplied)}
         </p>
         <p className="mt-2 text-sm tabular-nums tracking-wide text-muted-foreground">
           {ean}
@@ -142,7 +147,11 @@ export function UnknownBarcodeCard({
       <Button type="submit" className="h-12 text-base" disabled={saving}>
         {saving ? "Запоминаю…" : "Запомнить пачку"}
       </Button>
-      {lumpHref ? (
+      {showUnknownBarcodeLump({
+        hasLump: Boolean(lumpHref),
+        labelApplied,
+        saving,
+      }) && lumpHref ? (
         <Link
           href={lumpHref}
           className="text-center text-base font-medium text-primary"

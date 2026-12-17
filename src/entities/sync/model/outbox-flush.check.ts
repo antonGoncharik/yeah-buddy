@@ -1,6 +1,10 @@
 import type { OutboxOp } from "@/shared/api";
 import { ApiError } from "@/shared/api";
-import { outboxWithoutId, splitSessionCreateDependents } from "./outbox-flush";
+import {
+  firstDueOutboxIndex,
+  outboxWithoutId,
+  splitSessionCreateDependents,
+} from "./outbox-flush";
 import {
   classifyOutboxFlushError,
   earlierFlushDueAt,
@@ -167,5 +171,11 @@ assert(
   afterDelete.length === 1 && afterDelete[0]?.id === "restore",
   "in-flight delete keeps a restore queued during the request",
 );
+
+assert(
+  firstDueOutboxIndex(["a", "b"], (id) => id === "b") === 1,
+  "a waiting head does not block the next record",
+);
+assert(firstDueOutboxIndex(["a", "b"], () => false) === -1, "nothing is due");
 
 console.log("outbox flush ok");

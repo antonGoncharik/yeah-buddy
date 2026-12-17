@@ -34,6 +34,7 @@ export function LabelScanCard({
   const cameraId = useId();
   const galleryId = useId();
   const cameraRef = useRef<HTMLInputElement>(null);
+  const scanGen = useRef(0);
   const [cameraOn, setCameraOn] = useState(false);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [state, setState] = useState<ScanState>({ status: "idle" });
@@ -79,8 +80,16 @@ export function LabelScanCard({
     };
   }, [cameraOn]);
 
-  function closeLive() {
+  function dismissLive() {
     setCameraOn(false);
+  }
+
+  function cancelLive() {
+    scanGen.current += 1;
+    setCameraOn(false);
+    setState((current) =>
+      current.status === "scanning" ? { status: "idle" } : current,
+    );
   }
 
   function startCamera() {
@@ -96,8 +105,11 @@ export function LabelScanCard({
       return;
     }
 
+    const gen = scanGen.current;
+
     if (isOffline()) {
       haptic("warn");
+      dismissLive();
       setState({ status: "error", message: OFFLINE_CAPTURE_HINT });
       return;
     }
@@ -106,10 +118,18 @@ export function LabelScanCard({
     setState({ status: "scanning" });
     try {
       const result = await requestFoodLabel(file);
+      if (gen !== scanGen.current) {
+        return;
+      }
+      dismissLive();
       haptic("commit");
       onScanned(result);
       setState({ status: "applied", remaining: result.remaining });
     } catch (caught) {
+      if (gen !== scanGen.current) {
+        return;
+      }
+      dismissLive();
       haptic("warn");
       const message = isNetworkError(caught)
         ? OFFLINE_CAPTURE_HINT
@@ -223,9 +243,9 @@ export function LabelScanCard({
       {liveStream ? (
         <LabelLiveCamera
           stream={liveStream}
-          onCancel={closeLive}
+          reading={state.status === "scanning"}
+          onCancel={cancelLive}
           onCapture={(file) => {
-            closeLive();
             void handleFile(file);
           }}
         />

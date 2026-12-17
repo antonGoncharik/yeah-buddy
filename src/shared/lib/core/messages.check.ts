@@ -1,4 +1,5 @@
 import {
+  AI_TEXT_MEAL_INCOMPLETE,
   BOT_START,
   BROWSER_SIGN_IN_LEAD,
   BROWSER_SIGN_IN_TITLE,
@@ -27,6 +28,10 @@ import {
   OPEN_VIA_BOT_QR_CAPTION,
   OPEN_VIA_BOT_STEPS,
   OPEN_VIA_BOT_STEPS_TITLE,
+  OUTBOX_FAILED,
+  OUTBOX_SENDING,
+  OUTBOX_SENT,
+  OUTBOX_WAIT_NETWORK,
   PENDING_WRITES,
   PROGRAM_PAGE_BACK,
   PROGRAM_PAGE_CTA,
@@ -66,8 +71,21 @@ assertEqual(
 
 assertEqual(
   PENDING_WRITES,
-  "На телефоне. Когда появится сеть — уйдёт само.",
+  "На телефоне. Ждёт сеть — уйдёт само.",
   "offline queue copy",
+);
+assertEqual(OUTBOX_WAIT_NETWORK, PENDING_WRITES, "waiting copy");
+assertEqual(OUTBOX_SENDING, "Отправляю с телефона…", "sending copy");
+assertEqual(OUTBOX_SENT, "Ушло на сервер.", "sent copy");
+assertEqual(
+  OUTBOX_FAILED,
+  "Не ушло. Запись всё ещё на телефоне.",
+  "failed copy",
+);
+assertEqual(
+  AI_TEXT_MEAL_INCOMPLETE,
+  "Не получилось записать. Напиши продукт и граммы.",
+  "text meal needs a clearer miss",
 );
 assertEqual(CATCH_UP_MARK, "догонял", "catch-up mark");
 assertEqual(CATCH_UP_TITLE, "Догонял", "catch-up title");

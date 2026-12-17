@@ -370,7 +370,7 @@ function revealActive(): void {
     window.innerHeight,
     visualBottom,
     layoutBaseline,
-    true,
+    document.documentElement.dataset.keyboard === "open",
   );
   const metrics = {
     height: Math.max(0, bottom - offsetTop),

@@ -1,16 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { flushOutbox, releaseOutboxBackoff } from "@/entities/sync";
-import { listOutbox, subscribeOutbox } from "@/shared/api";
-import { PENDING_WRITES } from "@/shared/lib/core";
+import {
+  flushOutbox,
+  type OutboxBannerPhase,
+  outboxBannerCopy,
+  readOutboxBanner,
+  releaseOutboxBackoff,
+  subscribeOutboxBanner,
+} from "@/entities/sync";
+import { subscribeDeadOutbox, subscribeOutbox } from "@/shared/api";
 
 export function OutboxSync() {
-  const [pending, setPending] = useState(() => listOutbox().length > 0);
+  const [phase, setPhase] = useState<OutboxBannerPhase>("hidden");
 
   useEffect(() => {
-    setPending(listOutbox().length > 0);
-    return subscribeOutbox((ops) => setPending(ops.length > 0));
+    const refresh = () => setPhase(readOutboxBanner());
+    refresh();
+    const stopBanner = subscribeOutboxBanner(refresh);
+    const stopQueue = subscribeOutbox(refresh);
+    const stopDead = subscribeDeadOutbox(refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    return () => {
+      stopBanner();
+      stopQueue();
+      stopDead();
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -35,9 +53,12 @@ export function OutboxSync() {
     };
   }, []);
 
-  if (!pending) {
+  if (phase === "hidden") {
     return null;
   }
+
+  const copy = outboxBannerCopy(phase);
+  const live = phase === "offline" || phase === "sending";
 
   return (
     <>
@@ -50,9 +71,13 @@ export function OutboxSync() {
         <span className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-md">
           <span
             aria-hidden
-            className="size-2 rounded-full bg-primary motion-safe:animate-pulse"
+            className={
+              live
+                ? "size-2 rounded-full bg-primary motion-safe:animate-pulse"
+                : "size-2 rounded-full bg-primary"
+            }
           />
-          {PENDING_WRITES}
+          {copy}
         </span>
       </p>
     </>

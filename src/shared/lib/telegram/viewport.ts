@@ -7,6 +7,7 @@ export type ViewportInset = {
 
 export type TelegramViewportSource = {
   ready?: () => void;
+  viewportHeight?: number;
   viewportStableHeight?: number;
   isFullscreen?: boolean;
   safeAreaInset?: ViewportInset;
@@ -21,6 +22,8 @@ export type ViewportSizes = {
   visualBottom?: number;
   visualHeight?: number;
   baselineHeight?: number;
+  /** When set, overrides the live focused-field check. */
+  focusedField?: boolean;
 };
 
 const SIDES = ["top", "bottom", "left", "right"] as const;
@@ -122,6 +125,93 @@ export function keyboardCoverPx(
   );
 }
 
+export function keyboardCoverMeasured(input: {
+  layoutHeight: number;
+  layoutBaseline: number;
+  visualHeight: number;
+  visualBaseline: number;
+  stableHeight?: number;
+  telegramViewportHeight?: number;
+  virtualKeyboardPx: number | null;
+}): boolean {
+  if (
+    isKeyboardOpen(input.visualHeight, {
+      stableHeight: input.stableHeight,
+      baselineHeight: input.visualBaseline,
+      focusedField: false,
+    })
+  ) {
+    return true;
+  }
+  if (
+    Number.isFinite(input.layoutBaseline) &&
+    Number.isFinite(input.layoutHeight) &&
+    input.layoutBaseline - input.layoutHeight > KEYBOARD_SHRINK_MIN
+  ) {
+    return true;
+  }
+  if (
+    typeof input.stableHeight === "number" &&
+    typeof input.telegramViewportHeight === "number" &&
+    Number.isFinite(input.telegramViewportHeight) &&
+    input.stableHeight - input.telegramViewportHeight > KEYBOARD_SHRINK_MIN
+  ) {
+    return true;
+  }
+  return (
+    input.virtualKeyboardPx != null &&
+    input.virtualKeyboardPx > KEYBOARD_SHRINK_MIN
+  );
+}
+
+/** A focused field keeps the lift only until a real keyboard has come and gone. */
+export function keyboardFocusCounts(
+  focused: boolean,
+  sawCover: boolean,
+  measured: boolean,
+): boolean {
+  if (!focused || measured) {
+    return focused;
+  }
+  return !sawCover;
+}
+
+const ASSUMED_KEYBOARD_GRACE_MS = 400;
+
+/**
+ * A full-height resize well after focus means the keyboard closed without a
+ * blur. The opening animation is inside the grace window.
+ */
+export function keyboardAssumedDismissed(input: {
+  fromResize: boolean;
+  focused: boolean;
+  measured: boolean;
+  assumedAt: number;
+  now: number;
+}): boolean {
+  return (
+    input.fromResize &&
+    input.focused &&
+    !input.measured &&
+    input.assumedAt > 0 &&
+    input.now - input.assumedAt > ASSUMED_KEYBOARD_GRACE_MS
+  );
+}
+
+export function nextSawKeyboardCover(
+  sawCover: boolean,
+  measured: boolean,
+  focusCounts: boolean,
+): boolean {
+  if (measured) {
+    return true;
+  }
+  if (!focusCounts) {
+    return false;
+  }
+  return sawCover;
+}
+
 export function contentSafeTop(value: number, fullscreen: boolean): number {
   if (!Number.isFinite(value) || value < 0) {
     value = 0;
@@ -203,6 +293,23 @@ function pickBaseline(
     return baselineHeight;
   }
   return null;
+}
+
+function readVirtualKeyboardPx(): number | null {
+  const height = readVirtualKeyboardTarget()?.boundingRect?.height;
+  return typeof height === "number" && Number.isFinite(height) ? height : null;
+}
+
+function readVirtualKeyboardTarget():
+  | (EventTarget & { boundingRect?: { height?: number } })
+  | null {
+  if (typeof navigator === "undefined") {
+    return null;
+  }
+  const nav = navigator as Navigator & {
+    virtualKeyboard?: EventTarget & { boundingRect?: { height?: number } };
+  };
+  return nav.virtualKeyboard ?? null;
 }
 
 function isEditableFocused(): boolean {
@@ -308,7 +415,10 @@ export function syncTelegramViewport(
     isKeyboardOpen(visualHeight, {
       stableHeight: typeof stable === "number" ? stable : undefined,
       baselineHeight,
-      focusedField: isEditableFocused(),
+      focusedField:
+        typeof sizes.focusedField === "boolean"
+          ? sizes.focusedField
+          : isEditableFocused(),
     });
 
   if (open) {
@@ -326,6 +436,7 @@ export function syncTelegramViewport(
     }
   } else {
     delete root.dataset.keyboard;
+    delete root.dataset.fieldFocus;
     style.removeProperty("--app-fixed-bottom");
     style.removeProperty("--app-visual-top");
   }
@@ -347,9 +458,12 @@ export function bindTelegramViewport(
   webApp.ready?.();
 
   let baselineHeight = 0;
+  let layoutBaseline = 0;
+  let sawCover = false;
+  let assumedAt = 0;
   let focusOutTimer = 0;
 
-  const sync = () => {
+  const sync = (fromResize: boolean) => {
     const sizes = currentSizes();
     if (
       typeof sizes.visualHeight === "number" &&
@@ -357,15 +471,63 @@ export function bindTelegramViewport(
     ) {
       baselineHeight = sizes.visualHeight;
     }
+    if (sizes.layoutHeight > layoutBaseline) {
+      layoutBaseline = sizes.layoutHeight;
+    }
+    const stable = webApp.viewportStableHeight;
+    const measured = keyboardCoverMeasured({
+      layoutHeight: sizes.layoutHeight,
+      layoutBaseline,
+      visualHeight: sizes.visualHeight ?? sizes.layoutHeight,
+      visualBaseline: baselineHeight || sizes.layoutHeight,
+      stableHeight:
+        typeof stable === "number" && Number.isFinite(stable)
+          ? stable
+          : undefined,
+      telegramViewportHeight:
+        typeof webApp.viewportHeight === "number"
+          ? webApp.viewportHeight
+          : undefined,
+      virtualKeyboardPx: readVirtualKeyboardPx(),
+    });
+    const focused = isEditableFocused();
+    let focusCounts = keyboardFocusCounts(focused, sawCover, measured);
+    const now = performance.now();
+    if (
+      keyboardAssumedDismissed({
+        fromResize,
+        focused,
+        measured,
+        assumedAt,
+        now,
+      })
+    ) {
+      focusCounts = false;
+      sawCover = false;
+      assumedAt = 0;
+    } else {
+      sawCover = nextSawKeyboardCover(sawCover, measured, focusCounts);
+      if (focusCounts && !measured) {
+        if (assumedAt === 0) {
+          assumedAt = now;
+        }
+      } else {
+        assumedAt = 0;
+      }
+    }
     syncTelegramViewport(webApp, document.documentElement, {
       ...sizes,
       baselineHeight,
+      focusedField: focusCounts,
     });
   };
 
+  const onViewport = () => sync(false);
+  const onResize = () => sync(true);
+
   const onOrientation = () => {
     baselineHeight = 0;
-    sync();
+    onViewport();
   };
 
   const onFocusOut = () => {
@@ -374,27 +536,29 @@ export function bindTelegramViewport(
     }
     focusOutTimer = window.setTimeout(() => {
       focusOutTimer = 0;
-      sync();
+      onViewport();
     }, 30);
   };
 
-  sync();
+  onViewport();
   for (const event of EVENTS) {
-    webApp.onEvent(event, sync);
+    webApp.onEvent(event, onViewport);
   }
 
-  const timeouts = RETRY_MS.map((ms) => window.setTimeout(sync, ms));
+  const timeouts = RETRY_MS.map((ms) => window.setTimeout(onViewport, ms));
   const viewport = window.visualViewport;
-  viewport?.addEventListener("resize", sync);
-  viewport?.addEventListener("scroll", sync);
-  window.addEventListener("resize", sync);
+  const virtualKeyboard = readVirtualKeyboardTarget();
+  viewport?.addEventListener("resize", onResize);
+  viewport?.addEventListener("scroll", onViewport);
+  virtualKeyboard?.addEventListener("geometrychange", onResize);
+  window.addEventListener("resize", onViewport);
   window.addEventListener("orientationchange", onOrientation);
-  document.addEventListener("focusin", sync, true);
+  document.addEventListener("focusin", onViewport, true);
   document.addEventListener("focusout", onFocusOut, true);
 
   return () => {
     for (const event of EVENTS) {
-      webApp.offEvent(event, sync);
+      webApp.offEvent(event, onViewport);
     }
     for (const id of timeouts) {
       window.clearTimeout(id);
@@ -402,11 +566,12 @@ export function bindTelegramViewport(
     if (focusOutTimer) {
       window.clearTimeout(focusOutTimer);
     }
-    viewport?.removeEventListener("resize", sync);
-    viewport?.removeEventListener("scroll", sync);
-    window.removeEventListener("resize", sync);
+    viewport?.removeEventListener("resize", onResize);
+    viewport?.removeEventListener("scroll", onViewport);
+    virtualKeyboard?.removeEventListener("geometrychange", onResize);
+    window.removeEventListener("resize", onViewport);
     window.removeEventListener("orientationchange", onOrientation);
-    document.removeEventListener("focusin", sync, true);
+    document.removeEventListener("focusin", onViewport, true);
     document.removeEventListener("focusout", onFocusOut, true);
   };
 }

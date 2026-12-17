@@ -27,6 +27,7 @@ export { PlateFoodPicker } from "./ui/plate-food-picker";
 export { PortionHistoryChips } from "./ui/portion-history-chips";
 export { TodayTextMealForm } from "./ui/today-text-meal-log";
 export { usePlateDraft } from "./ui/use-plate-draft";
+export { usePortionCueData } from "./ui/use-portion-cues";
 export {
   showYesterdayCatchUpHint,
   YesterdayCatchUpHint,
