@@ -1,3 +1,4 @@
+import { overlayIdFromState } from "@/shared/lib/navigation/overlay-history";
 import {
   readSettingsPanelHistory,
   writeSettingsPanelHistory,
@@ -91,6 +92,10 @@ export function bindTelegramBackSwipeGuard(
 
     const left = leftState;
     leftState = window.history.state;
+    if (overlayIdFromState(left) != null) {
+      disarm();
+      return;
+    }
     if (readSettingsPanelHistory(left) != null) {
       disarm();
       // The panel entry sits above the tab anchor. Put the anchor back if this

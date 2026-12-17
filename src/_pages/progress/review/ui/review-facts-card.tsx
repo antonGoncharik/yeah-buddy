@@ -2,7 +2,12 @@
 
 import type { ReactNode } from "react";
 import type { ReviewBrief } from "@/entities/ai";
-import { LOG_GAP_DAYS, longestLogGap, WEIGHT_DELTA_KG } from "@/entities/ai";
+import {
+  LOG_GAP_DAYS,
+  longestLogGap,
+  reviewRecentWeekLine,
+  WEIGHT_DELTA_KG,
+} from "@/entities/ai";
 import {
   formatBodyWeight,
   formatIsoDate,
@@ -74,6 +79,12 @@ function ReviewOverview({
     brief.to,
     brief.nutrition.days.map((day) => day.date),
   );
+  const weekLine = reviewRecentWeekLine({
+    to: brief.to,
+    days: brief.nutrition.days,
+    sessions: brief.gym.sessions,
+    gym: showGym,
+  });
   const foodDetail = [
     logged > 0 && logged < brief.range - 1 ? `из ${brief.range}` : null,
     brief.range >= 7 && foodGap >= LOG_GAP_DAYS ? `пауза ${foodGap} дн.` : null,
@@ -92,6 +103,9 @@ function ReviewOverview({
           {formatIsoDate(brief.to, "d MMM")}
         </span>
       </div>
+      {weekLine ? (
+        <p className="text-sm leading-snug text-muted-foreground">{weekLine}</p>
+      ) : null}
       <StatGrid
         size="lg"
         items={[

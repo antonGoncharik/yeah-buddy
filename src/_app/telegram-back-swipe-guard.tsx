@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { EXIT_TO_CHATS_HINT } from "@/shared/lib/core";
+import { bindOverlayHistory } from "@/shared/lib/navigation";
 import {
   bindTelegramBackSwipeGuard,
   EXIT_ARM_MS,
@@ -16,6 +17,8 @@ export function TelegramBackSwipeGuard() {
   pathnameRef.current = pathname;
   const [exitHint, setExitHint] = useState(false);
   const exitHintTimer = useRef(0);
+
+  useEffect(() => bindOverlayHistory(), []);
 
   useEffect(() => {
     return bindTelegramBackSwipeGuard(

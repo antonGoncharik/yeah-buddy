@@ -9,8 +9,12 @@ import {
   quickAddPortionLabel,
 } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
-import { calcMacrosFromPer100, formatGrams } from "@/entities/nutrition";
-import { LOAD_FAILED, reportActionError } from "@/shared/lib/core";
+import { calcMacrosFromPer100 } from "@/entities/nutrition";
+import {
+  LOAD_FAILED,
+  MEAL_UNDO_ACTION,
+  reportActionError,
+} from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { StickyActions } from "@/shared/ui/sticky-actions";
@@ -20,7 +24,7 @@ import {
   FrequentFoodChips,
   useFrequentFoods,
 } from "@/widgets/foods/@x/day";
-import { addedMealDoneLabel } from "./added-meal-label";
+import { addedMealDoneLabel, mealAddedLine } from "./added-meal-label";
 import { addMealItemGrams, removeMealItem } from "./grams-save";
 import { MealLogActions } from "./meal-log-actions";
 import { MealMemoryChips } from "./meal-memory-chips";
@@ -104,8 +108,8 @@ export function AddMealItemScreen({
       if (itemId) {
         const date = quickAdd.date;
         undo({
-          message: `${food.name} · ${formatGrams(grams)} г`,
-          actionLabel: "Вернуть",
+          message: mealAddedLine([food.name], grams),
+          actionLabel: MEAL_UNDO_ACTION,
           onUndo: async () => {
             await removeMealItem({ date, itemId });
             setAdded((current) => ({
@@ -190,6 +194,7 @@ export function AddMealItemScreen({
         lumpEmptyHint={Boolean(lumpHrefBase)}
         lumpHref={lumpHrefBase}
         stickyHideWhenSearch={Boolean(lumpHrefBase)}
+        emptyHref={newFoodHref}
         onScanConsumed={consumeScanParam}
         hrefForFood={(food) => appendFoodHrefSegment(foodHrefBase, food.id)}
         onQuickAdd={quickAdd ? pickFood : undefined}

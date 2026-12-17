@@ -101,6 +101,7 @@ export {
   reviewHref,
 } from "./model/review-nav";
 export { isReviewOfferSeen, markReviewOfferSeen } from "./model/review-seen";
+export { reviewRecentWeekLine } from "./model/review-week-line";
 export { WEIGHT_DELTA_KG } from "./model/signal-nutrition";
 export {
   LOG_GAP_DAYS,

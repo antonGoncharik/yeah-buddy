@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/shared/lib/core";
+import { useOverlayBack } from "@/shared/lib/navigation";
 import { haptic } from "@/shared/lib/telegram";
 
 const DISMISS_DISTANCE = 92;
@@ -32,6 +33,9 @@ export function SheetFrame({
   const bodyRef = useRef<HTMLDivElement>(null);
   const onCancelRef = useRef(onCancel);
   onCancelRef.current = onCancel;
+  const dismissOverlay = useOverlayBack(() => onCancelRef.current());
+  const dismissRef = useRef(dismissOverlay);
+  dismissRef.current = dismissOverlay;
   const accessibleName = title ?? label ?? "Меню";
 
   const [dragY, setDragY] = useState(0);
@@ -71,7 +75,7 @@ export function SheetFrame({
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCancelRef.current();
+        dismissRef.current();
         return;
       }
       if (event.key !== "Tab") {
@@ -118,7 +122,7 @@ export function SheetFrame({
     }
     setDismissing(true);
     dismissTimerRef.current = window.setTimeout(() => {
-      onCancelRef.current();
+      dismissRef.current();
     }, DISMISS_ANIM_MS);
   }
 

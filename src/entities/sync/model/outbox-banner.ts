@@ -7,11 +7,7 @@ import {
 } from "@/shared/lib/core";
 
 export type OutboxBannerPhase =
-  | "hidden"
-  | "offline"
-  | "sending"
-  | "sent"
-  | "failed";
+  "hidden" | "offline" | "sending" | "sent" | "failed";
 
 export function deriveOutboxBanner(input: {
   pending: number;

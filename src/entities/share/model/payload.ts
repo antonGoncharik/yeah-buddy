@@ -138,9 +138,7 @@ export type PackExercise = z.infer<typeof packExerciseSchema>;
 export type WorkoutsPackPayload = z.infer<typeof workoutsPackPayloadSchema>;
 export type MealPackPayload = z.infer<typeof mealPackPayloadSchema>;
 export type SharePackPayload =
-  | MealsPackPayload
-  | WorkoutsPackPayload
-  | MealPackPayload;
+  MealsPackPayload | WorkoutsPackPayload | MealPackPayload;
 
 export function parseSharePayload(
   kind: SharePackKind,

@@ -1,13 +1,7 @@
 import { getTelegramLaunchProfile } from "./launch-profile";
 
 export type HapticKind =
-  | "tick"
-  | "tap"
-  | "commit"
-  | "heavy"
-  | "success"
-  | "warn"
-  | "error";
+  "tick" | "tap" | "commit" | "heavy" | "success" | "warn" | "error";
 
 export type HapticCommand =
   | { type: "selection" }

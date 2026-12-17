@@ -28,9 +28,7 @@ export type PlateRow = PlateDraftItem & {
 };
 
 export type PlatePicker =
-  | { mode: "add" }
-  | { mode: "replace"; rowId: string }
-  | null;
+  { mode: "add" } | { mode: "replace"; rowId: string } | null;
 
 export type PlateStatus =
   | { status: "idle" }

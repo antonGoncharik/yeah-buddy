@@ -1,12 +1,7 @@
 export type FoodState = "raw" | "dry" | "cooked" | "as_is" | "liquid";
 
 export type MealType =
-  | "breakfast"
-  | "lunch"
-  | "snack"
-  | "dinner"
-  | "pre_workout"
-  | "post_workout";
+  "breakfast" | "lunch" | "snack" | "dinner" | "pre_workout" | "post_workout";
 
 export type DayType = "rest" | "training";
 

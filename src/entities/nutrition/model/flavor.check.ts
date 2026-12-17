@@ -412,7 +412,7 @@ assertEqual(
 assertEqual(foodSearchEasterEgg("качалка"), GYMLIFE_LINE, "gym life");
 assertEqual(
   foodSearchEmptyLine("", "all"),
-  "Пока пусто. Добавь продукты — из них соберёшь день.",
+  "Продуктов ещё нет.",
   "all empty stays useful",
 );
 assertEqual(

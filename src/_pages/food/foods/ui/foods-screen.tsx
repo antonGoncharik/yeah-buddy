@@ -15,6 +15,7 @@ export function FoodsScreen() {
       <AppHeader title="Продукты" backHref="/settings" />
 
       <FoodPicker
+        emptyHref="/food/new"
         listClassName="pb-24"
         onCatalogAdded={(_food, foods) => {
           writeJson(foodsApiUrl("all"), { foods });

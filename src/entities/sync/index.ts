@@ -1,3 +1,4 @@
+export { labelForDeadOp } from "./model/dead-op-label";
 export { queueMutate } from "./model/offline-mutate";
 export type { OutboxBannerPhase } from "./model/outbox-banner";
 export {

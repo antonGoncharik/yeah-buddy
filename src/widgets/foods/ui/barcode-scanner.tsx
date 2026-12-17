@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { watchVideoBarcode } from "@/entities/food";
+import { useOverlayBack } from "@/shared/lib/navigation";
 import { haptic, openLiveStream } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 
@@ -15,12 +16,13 @@ export function BarcodeScanner({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onDetectedRef = useRef(onDetected);
-  const onCloseRef = useRef(onClose);
+  const closeOverlay = useOverlayBack(onClose);
+  const onCloseRef = useRef(closeOverlay);
+  onCloseRef.current = closeOverlay;
 
   useEffect(() => {
     onDetectedRef.current = onDetected;
-    onCloseRef.current = onClose;
-  }, [onClose, onDetected]);
+  }, [onDetected]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -84,7 +86,7 @@ export function BarcodeScanner({
           type="button"
           variant="ghost"
           className="absolute top-[max(0.75rem,var(--app-safe-top))] left-4 h-10 rounded-full border border-white/20 bg-black/45 px-4 text-sm font-medium text-white backdrop-blur-md hover:bg-black/65 hover:text-white"
-          onClick={onClose}
+          onClick={closeOverlay}
         >
           Отмена
         </Button>

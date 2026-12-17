@@ -14,10 +14,14 @@ import {
   AI_TEXT_MEAL_INCOMPLETE,
   cn,
   LOAD_FAILED,
+  MEAL_UNDO_ACTION,
   reportActionError,
 } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
+import { useUndoToast } from "@/shared/ui/undo-toast-provider";
+import { mealAddedLine } from "./added-meal-label";
+import { removeMealItem } from "./grams-save";
 import { mealActionButtonClass } from "./meal-action-bar";
 import { persistPlateRows } from "./persist-plate-rows";
 import { requestTextMealDraft } from "./text-meal-draft";
@@ -42,6 +46,7 @@ export function TodayTextMealForm({
   const [remaining, setRemaining] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const undo = useUndoToast();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -90,6 +95,20 @@ export function TodayTextMealForm({
         return;
       }
       haptic("commit");
+      const ids = saved.itemIds;
+      if (ids.length > 0) {
+        const names = draft.items.map((item) => item.name);
+        const grams = draft.items.length === 1 ? draft.items[0]?.grams : null;
+        undo({
+          message: mealAddedLine(names, grams),
+          actionLabel: MEAL_UNDO_ACTION,
+          onUndo: async () => {
+            for (const itemId of ids) {
+              await removeMealItem({ date, itemId });
+            }
+          },
+        });
+      }
       setText("");
       onDone?.();
     } catch (caught) {
