@@ -19,7 +19,11 @@ import {
 import type { GramsMode } from "@/entities/food";
 import type { FoodLogMethod } from "@/entities/growth/analytics";
 import type { Food } from "@/entities/nutrition";
+import { MEAL_UNDO_ACTION } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
+import { useUndoToast } from "@/shared/ui/undo-toast-provider";
+import { mealAddedLine } from "./added-meal-label";
+import { removeMealItem } from "./grams-save";
 import { persistPlateRows } from "./persist-plate-rows";
 
 export function usePlateDraft({
@@ -40,6 +44,7 @@ export function usePlateDraft({
   logVia?: Extract<FoodLogMethod, "plate" | "dictate" | "text" | "chat">;
 }) {
   const router = useRouter();
+  const undo = useUndoToast();
   const [picker, setPicker] = useState<PlatePicker>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -168,6 +173,21 @@ export function usePlateDraft({
       haptic("warn");
       setSaveError(result.message);
       return false;
+    }
+
+    const ids = result.itemIds;
+    if (ids.length > 0) {
+      const names = items.map((item) => item.name);
+      const grams = items.length === 1 ? items[0]?.grams : null;
+      undo({
+        message: mealAddedLine(names, grams),
+        actionLabel: MEAL_UNDO_ACTION,
+        onUndo: async () => {
+          for (const itemId of ids) {
+            await removeMealItem({ date, itemId });
+          }
+        },
+      });
     }
 
     haptic("commit");

@@ -9,10 +9,7 @@ import type { FormulaPreset } from "./types/core";
 import type { MuscleId } from "./types/muscles";
 
 export type SwapEquipmentKind =
-  | "dumbbell"
-  | "machine"
-  | "barbell"
-  | "bodyweight";
+  "dumbbell" | "machine" | "barbell" | "bodyweight";
 
 export const SWAP_EQUIPMENT_LABELS: Record<SwapEquipmentKind, string> = {
   dumbbell: "Гантели",

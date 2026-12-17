@@ -1,9 +1,7 @@
 import { parseBodyWeight } from "@/entities/day/@x/telegram";
 
 export type WeightReply =
-  | { kind: "ignore" }
-  | { kind: "ask" }
-  | { kind: "save"; kg: number };
+  { kind: "ignore" } | { kind: "ask" } | { kind: "save"; kg: number };
 
 /** A private-chat message that is only a number. Food lines stay ignored. */
 export function parseWeightReply(text: string): WeightReply {

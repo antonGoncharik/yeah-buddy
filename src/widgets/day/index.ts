@@ -1,4 +1,5 @@
 export { AddMealItemScreen } from "./ui/add-meal-item-screen";
+export { mealAddedLine } from "./ui/added-meal-label";
 export { DaySummary } from "./ui/day-summary";
 export { EarlyHabitCard } from "./ui/early-habit-card";
 export { EnergyGoalCard, EnergyGoalHintCard } from "./ui/energy-goal-card";
@@ -12,6 +13,7 @@ export {
   addMealItemGrams,
   addTemplateItemGrams,
   GramsScreen,
+  removeMealItem,
   saveMealItemGrams,
   saveTemplateItemGrams,
 } from "./ui/grams-screen";
@@ -24,6 +26,7 @@ export { NutritionTrendSvg } from "./ui/nutrition-trend-svg";
 export { OutsideTelegramScreen } from "./ui/outside-telegram-screen";
 export { PlateDraftPanel } from "./ui/plate-draft-panel";
 export { PlateFoodPicker } from "./ui/plate-food-picker";
+export { PortionGramsSheet } from "./ui/portion-grams-sheet";
 export { PortionHistoryChips } from "./ui/portion-history-chips";
 export { TodayTextMealForm } from "./ui/today-text-meal-log";
 export { usePlateDraft } from "./ui/use-plate-draft";

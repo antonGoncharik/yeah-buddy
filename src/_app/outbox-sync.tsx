@@ -10,6 +10,7 @@ import {
   subscribeOutboxBanner,
 } from "@/entities/sync";
 import { subscribeDeadOutbox, subscribeOutbox } from "@/shared/api";
+import { OUTBOX_RETRY } from "@/shared/lib/core";
 
 export function OutboxSync() {
   const [phase, setPhase] = useState<OutboxBannerPhase>("hidden");
@@ -68,7 +69,7 @@ export function OutboxSync() {
         aria-live="polite"
         className="app-fixed-bottom pointer-events-none fixed inset-x-0 z-[11] mx-auto flex max-w-lg justify-center px-4 pb-[var(--app-nav-clearance)]"
       >
-        <span className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-md">
+        <span className="pointer-events-auto mb-1.5 inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/90 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-md">
           <span
             aria-hidden
             className={
@@ -78,6 +79,18 @@ export function OutboxSync() {
             }
           />
           {copy}
+          {phase === "offline" ? (
+            <button
+              type="button"
+              className="font-semibold text-foreground"
+              onClick={() => {
+                releaseOutboxBackoff();
+                void flushOutbox();
+              }}
+            >
+              {OUTBOX_RETRY}
+            </button>
+          ) : null}
         </span>
       </p>
     </>

@@ -1,10 +1,5 @@
 export type ReviewErrorCode =
-  | "NO_KEY"
-  | "EMPTY"
-  | "BUSY"
-  | "QUOTA"
-  | "LIMIT"
-  | "GEMINI";
+  "NO_KEY" | "EMPTY" | "BUSY" | "QUOTA" | "LIMIT" | "GEMINI";
 
 export class ReviewError extends Error {
   readonly code: ReviewErrorCode;

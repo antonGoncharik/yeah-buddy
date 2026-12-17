@@ -199,8 +199,7 @@ export const LOAD_FAILED = "Не загрузилось.";
 export const CHECK_FIELDS = "Проверь поля.";
 export const CHECK_DATE = "Проверь дату.";
 export const NOT_FOUND = "Запись не найдена.";
-export const FOODS_EMPTY =
-  "Пока пусто. Добавь продукты — из них соберёшь день.";
+export const FOODS_EMPTY = "Продуктов ещё нет.";
 export const STARTER_CATALOG_NOTE = "";
 export const DAY_EXISTS_REPLACE = "Заменить день?";
 export const MEAL_EXISTS_REPLACE = "Заменить приём?";
@@ -252,7 +251,8 @@ export function saveDayTemplateReplace(isTrainingDay: boolean): string {
     ? "Уже есть еда на дни с залом. Заменить этим днём?"
     : "Уже есть еда на дни без зала. Заменить этим днём?";
 }
-export const OUTBOX_WAIT_NETWORK = "На телефоне. Ждёт сеть — уйдёт само.";
+export const OUTBOX_WAIT_NETWORK = "Нет сети, запись ждёт на телефоне.";
+export const OUTBOX_RETRY = "Повторить";
 export const OUTBOX_SENDING = "Отправляю с телефона…";
 export const OUTBOX_SENT = "Ушло на сервер.";
 export const OUTBOX_FAILED = "Не ушло. Запись всё ещё на телефоне.";
@@ -320,11 +320,9 @@ export const EARLY_HABIT_REMINDER_NOTE =
 export function botReminderGym(name: string): string {
   return `🏋️ Тренировка «${name}» ещё не закрыта. Допиши сейчас или оставь на завтра.`;
 }
-export const EXERCISES_EMPTY =
-  "Пока пусто. Добавь упражнение — штанга сама не встанет.";
-export const WORKOUTS_NEED_EXERCISES = "Сначала добавь упражнения.";
-export const WORKOUTS_NEED_TEMPLATES =
-  "Программа пустая. Поставь готовую или собери тренировку сам.";
+export const EXERCISES_EMPTY = "Упражнений ещё нет.";
+export const WORKOUTS_NEED_EXERCISES = "Упражнений ещё нет.";
+export const WORKOUTS_NEED_TEMPLATES = "Программы ещё нет.";
 export const WORKOUT_TEMPLATE_EMPTY =
   "В этой тренировке нет упражнений с планом подходов. Добавь их в программе.";
 export const NEED_ALL_WORKING_WEIGHTS =

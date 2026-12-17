@@ -2,12 +2,7 @@ import { proteinInGoal } from "@/entities/nutrition/@x/ai";
 import type { ReviewBrief } from "./types";
 
 export type ConsistencyKind =
-  | "out"
-  | "empty"
-  | "food"
-  | "protein"
-  | "gym"
-  | "both";
+  "out" | "empty" | "food" | "protein" | "gym" | "both";
 
 export interface ConsistencyCell {
   date: string;

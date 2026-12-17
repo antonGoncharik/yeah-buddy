@@ -5,9 +5,15 @@ import { useDiaryDensity } from "@/entities/day";
 import { quickAddGrams } from "@/entities/food";
 import type { Food, MealType } from "@/entities/nutrition";
 import { getMealLabel } from "@/entities/nutrition";
-import { cn, LOAD_FAILED, reportActionError } from "@/shared/lib/core";
+import {
+  cn,
+  LOAD_FAILED,
+  MEAL_UNDO_ACTION,
+  reportActionError,
+} from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
-import { addMealItemGrams } from "@/widgets/day";
+import { useUndoToast } from "@/shared/ui/undo-toast-provider";
+import { addMealItemGrams, mealAddedLine, removeMealItem } from "@/widgets/day";
 import { FrequentFoodChips, useFrequentFoods } from "@/widgets/foods";
 
 export function TodayQuickFoods({
@@ -26,6 +32,7 @@ export function TodayQuickFoods({
   const { density } = useDiaryDensity();
   const compact = density === "compact";
   const foods = useFrequentFoods(8);
+  const undo = useUndoToast();
   const [addingId, setAddingId] = useState<string | null>(null);
   const meal = meals.find((item) => item.id === mealId) ?? meals[0];
 
@@ -39,8 +46,20 @@ export function TodayQuickFoods({
     }
     setAddingId(food.id);
     try {
-      await addMealItemGrams({ date, mealId: meal.id, food, grams });
+      const itemId = await addMealItemGrams({
+        date,
+        mealId: meal.id,
+        food,
+        grams,
+      });
       haptic("commit");
+      if (itemId) {
+        undo({
+          message: mealAddedLine([food.name], grams),
+          actionLabel: MEAL_UNDO_ACTION,
+          onUndo: () => removeMealItem({ date, itemId }),
+        });
+      }
     } catch (caught) {
       haptic("error");
       reportActionError(caught instanceof Error ? caught.message : LOAD_FAILED);

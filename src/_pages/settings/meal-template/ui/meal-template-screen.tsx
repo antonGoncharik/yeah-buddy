@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { reviewVisibleTemplate } from "@/entities/food";
-import type { DayType } from "@/entities/nutrition";
+import type { DayType, MealTemplateItemView } from "@/entities/nutrition";
 import { DAY_TEMPLATE_TITLES } from "@/entities/nutrition";
 import { AppHeader } from "@/shared/ui/app-header";
 import { Button } from "@/shared/ui/button";
 import { ScreenLoading } from "@/shared/ui/screen-status";
-import { DaySummary, MealCard } from "@/widgets/day";
+import { DaySummary, MealCard, PortionGramsSheet } from "@/widgets/day";
 import { TemplateReview } from "@/widgets/food";
 import { useMealTemplateScreen } from "./use-meal-template-screen";
 
@@ -25,8 +26,12 @@ export function MealTemplateScreen({ dayType }: { dayType: DayType }) {
     load,
     deleteItem,
     reorderItems,
+    saveItemGrams,
     fitGrams,
   } = useMealTemplateScreen(dayType);
+  const [portionItem, setPortionItem] = useState<MealTemplateItemView | null>(
+    null,
+  );
   const review =
     template && settings ? reviewVisibleTemplate(template, settings) : null;
 
@@ -103,6 +108,17 @@ export function MealTemplateScreen({ dayType }: { dayType: DayType }) {
                   addHref={`/settings/meals/${dayType}/${mealType}/add`}
                   className="animate-rise"
                   style={{ animationDelay: `${80 + index * 50}ms` }}
+                  onEditItemGrams={(line) => {
+                    if (busy || fitting) {
+                      return;
+                    }
+                    const row = visibleItems.find(
+                      (item) => item.id === line.id,
+                    );
+                    if (row) {
+                      setPortionItem(row);
+                    }
+                  }}
                   onDeleteItem={(line) => {
                     const row = visibleItems.find(
                       (item) => item.id === line.id,
@@ -122,6 +138,25 @@ export function MealTemplateScreen({ dayType }: { dayType: DayType }) {
                 />
               );
             })}
+            {portionItem ? (
+              <PortionGramsSheet
+                title={portionItem.food.name}
+                portionHref={`/settings/template-items/${dayType}/${portionItem.id}`}
+                portionLabel="Порция"
+                initialGrams={portionItem.grams}
+                per100={{
+                  protein: portionItem.food.protein_per_100,
+                  fat: portionItem.food.fat_per_100,
+                  carbs: portionItem.food.carbs_per_100,
+                  kcal: portionItem.food.kcal_per_100,
+                }}
+                foodId={portionItem.food_id}
+                defaultPortionG={portionItem.food.default_portion_g}
+                defaultPortionLabel={portionItem.food.default_portion_label}
+                onPersist={(grams) => saveItemGrams(portionItem.id, grams)}
+                onClose={() => setPortionItem(null)}
+              />
+            ) : null}
           </div>
         ) : null}
       </div>

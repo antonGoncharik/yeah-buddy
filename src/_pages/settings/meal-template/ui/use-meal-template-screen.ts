@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fitGramsConfirm,
+  readCachedTemplate,
   readMealTemplatePayload,
   readMealTemplatesPayload,
   withRemovedTemplateItem,
+  withTemplateItemGrams,
   writeCachedTemplate,
 } from "@/entities/food";
 import type {
@@ -38,6 +40,7 @@ import {
 import { haptic } from "@/shared/lib/telegram";
 import { useConfirm } from "@/shared/ui/confirm-provider";
 import { useDayMood } from "@/shared/ui/day-mood";
+import { saveTemplateItemGrams } from "@/widgets/day";
 
 export function useMealTemplateScreen(dayType: DayType) {
   const confirm = useConfirm();
@@ -245,6 +248,30 @@ export function useMealTemplateScreen(dayType: DayType) {
     }
   }
 
+  async function saveItemGrams(itemId: string, grams: number) {
+    if (!template) {
+      return;
+    }
+    const previous = template;
+    setTemplate(withTemplateItemGrams(previous, itemId, grams));
+    try {
+      await saveTemplateItemGrams(dayType, itemId, grams);
+      const cached = readCachedTemplate(dayType);
+      if (!cached) {
+        return;
+      }
+      const saved = cached.items.find((row) => row.id === itemId);
+      if (!saved || saved.grams !== grams) {
+        setTemplate(cached);
+        throw new Error("Не сохранилось.");
+      }
+      setTemplate(cached);
+    } catch (caught) {
+      setTemplate(previous);
+      throw caught instanceof Error ? caught : new Error(LOAD_FAILED);
+    }
+  }
+
   async function fitGrams() {
     if (!template || busy || fitting) {
       return;
@@ -294,6 +321,7 @@ export function useMealTemplateScreen(dayType: DayType) {
     load,
     deleteItem,
     reorderItems,
+    saveItemGrams,
     fitGrams,
   };
 }

@@ -17,10 +17,16 @@ import {
 import { parseFoodYield, readFoodPayload } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { peekJson } from "@/shared/api";
-import { LOAD_FAILED } from "@/shared/lib/core";
+import { LOAD_FAILED, MEAL_UNDO_ACTION } from "@/shared/lib/core";
 import { AppHeader } from "@/shared/ui/app-header";
 import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
-import { addMealItemGrams, GramsScreen } from "@/widgets/day";
+import { useUndoToast } from "@/shared/ui/undo-toast-provider";
+import {
+  addMealItemGrams,
+  GramsScreen,
+  mealAddedLine,
+  removeMealItem,
+} from "@/widgets/day";
 
 export function AddFoodScreen() {
   const params = useParams<{ mealId: string; foodId: string }>();
@@ -73,6 +79,7 @@ function AddMealItemGramsPage({
   foodId: string;
 }) {
   const searchParams = useSearchParams();
+  const undo = useUndoToast();
   const date = readDateParam(searchParams.get("date"));
   const [reloadToken, setReloadToken] = useState(0);
   const [food, setFood] = useState<Food | null>(null);
@@ -200,12 +207,20 @@ function AddMealItemGramsPage({
             viewOnly
               ? undefined
               : async (grams) => {
-                  await addMealItemGrams({
-                    date: date ?? today ?? calendarToday(),
+                  const loggedOn = date ?? today ?? calendarToday();
+                  const itemId = await addMealItemGrams({
+                    date: loggedOn,
                     mealId,
                     food,
                     grams,
                   });
+                  if (itemId) {
+                    undo({
+                      message: mealAddedLine([food.name], grams),
+                      actionLabel: MEAL_UNDO_ACTION,
+                      onUndo: () => removeMealItem({ date: loggedOn, itemId }),
+                    });
+                  }
                 }
           }
         />

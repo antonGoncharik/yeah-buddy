@@ -21,6 +21,7 @@ export {
   addLumpMealItem,
   addMealItemGrams,
   addTemplateItemGrams,
+  removeMealItem,
   saveLumpMealItem,
   saveMealItemGrams,
   saveTemplateItemGrams,

@@ -71,7 +71,7 @@ assertEqual(
 
 assertEqual(
   PENDING_WRITES,
-  "На телефоне. Ждёт сеть — уйдёт само.",
+  "Нет сети, запись ждёт на телефоне.",
   "offline queue copy",
 );
 assertEqual(OUTBOX_WAIT_NETWORK, PENDING_WRITES, "waiting copy");

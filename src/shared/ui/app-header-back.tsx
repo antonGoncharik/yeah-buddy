@@ -3,6 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { requestOverlayBack } from "@/shared/lib/navigation";
 import { loadTelegramWebApp } from "@/shared/lib/telegram";
 import { TelegramBackButton } from "@/shared/ui/telegram-back-button";
 
@@ -43,14 +44,28 @@ export function AppHeaderBack({
         type="button"
         className={backControlClass}
         aria-label="Назад"
-        onClick={onBack}
+        onClick={() => {
+          if (requestOverlayBack()) {
+            return;
+          }
+          onBack();
+        }}
       >
         <ChevronLeft className="size-6" />
       </button>
     );
   } else if (!telegramBack && href != null) {
     control = (
-      <Link href={href} className={backControlClass} aria-label="Назад">
+      <Link
+        href={href}
+        className={backControlClass}
+        aria-label="Назад"
+        onClick={(event) => {
+          if (requestOverlayBack()) {
+            event.preventDefault();
+          }
+        }}
+      >
         <ChevronLeft className="size-6" />
       </Link>
     );

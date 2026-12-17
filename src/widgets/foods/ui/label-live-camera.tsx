@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fitPlateCaptureSize } from "@/entities/ai";
 import { AI_PLATE_PHOTO_FAILED, cn } from "@/shared/lib/core";
+import { useOverlayBack } from "@/shared/lib/navigation";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 
@@ -17,6 +18,7 @@ export function LabelLiveCamera({
   onCapture: (file: File) => void;
   onCancel: () => void;
 }) {
+  const closeOverlay = useOverlayBack(onCancel);
   const videoRef = useRef<HTMLVideoElement>(null);
   const freezeRef = useRef<HTMLCanvasElement>(null);
   const capturingRef = useRef(false);
@@ -138,7 +140,7 @@ export function LabelLiveCamera({
             type="button"
             variant="ghost"
             className="h-11 justify-self-start rounded-full px-4 text-sm font-medium text-white/85 hover:bg-white/12 hover:text-white"
-            onClick={onCancel}
+            onClick={closeOverlay}
           >
             Отмена
           </Button>

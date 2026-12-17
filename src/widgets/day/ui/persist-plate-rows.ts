@@ -25,7 +25,7 @@ export async function persistPlateRows({
   mealId: string;
   rows: PlateRow[];
   logVia?: Extract<FoodLogMethod, "plate" | "dictate" | "text" | "chat">;
-}): Promise<{ ok: true } | { ok: false; message: string }> {
+}): Promise<{ ok: true; itemIds: string[] } | { ok: false; message: string }> {
   const prepared = commitItemsFromRows(rows);
   if (!prepared.ok) {
     return { ok: false, message: prepared.message };
@@ -41,6 +41,7 @@ export async function persistPlateRows({
     const temps = prepared.items.map((item) =>
       plateItemFromDraft(mealId, item),
     );
+    let itemIds = temps.map((item) => item.id);
     await withDayOptimistic(
       date,
       withAddedItems(current, mealId, temps),
@@ -53,6 +54,9 @@ export async function persistPlateRows({
           clientIds: temps.map((item) => item.id),
         });
         const saved = readMealItemsPayload(data);
+        if (saved.length > 0) {
+          itemIds = saved.map((item) => item.id);
+        }
         const latest = readCachedDay(date);
         if (latest && saved.length === temps.length) {
           const replacements = new Map<string, MealItem>();
@@ -67,11 +71,14 @@ export async function persistPlateRows({
         return latest ?? "keep";
       },
     );
-    return { ok: true };
+    return { ok: true, itemIds };
   }
 
-  await postJson(`/api/meals/${mealId}/plate`, body);
-  return { ok: true };
+  const data = await postJson(`/api/meals/${mealId}/plate`, body);
+  return {
+    ok: true,
+    itemIds: readMealItemsPayload(data).map((item) => item.id),
+  };
 }
 
 function plateItemFromDraft(mealId: string, item: PlateDraftItem): MealItem {

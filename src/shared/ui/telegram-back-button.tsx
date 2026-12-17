@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { requestOverlayBack } from "@/shared/lib/navigation";
 import { loadTelegramWebApp } from "@/shared/lib/telegram";
 
 export function TelegramBackButton({
@@ -38,6 +39,9 @@ export function TelegramBackButton({
       }
 
       const go = () => {
+        if (requestOverlayBack()) {
+          return;
+        }
         if (onBack) {
           onBack();
           return;

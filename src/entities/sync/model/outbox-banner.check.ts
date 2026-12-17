@@ -61,7 +61,7 @@ assertEqual(
 );
 assertEqual(
   outboxBannerCopy("offline"),
-  "На телефоне. Ждёт сеть — уйдёт само.",
+  "Нет сети, запись ждёт на телефоне.",
   "offline copy",
 );
 assertEqual(

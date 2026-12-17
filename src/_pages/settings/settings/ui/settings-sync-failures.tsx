@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { flushOutbox } from "@/entities/sync";
+import { flushOutbox, labelForDeadOp } from "@/entities/sync";
 import {
   type DeadOutboxOp,
   deadOutboxCount,
@@ -90,23 +90,4 @@ export function SettingsSyncFailures() {
       </Button>
     </section>
   );
-}
-
-function labelForDeadOp(row: DeadOutboxOp): string {
-  if (row.url.includes("/meal")) {
-    return "Запись еды";
-  }
-  if (row.url.includes("/sessions")) {
-    return "Тренировка";
-  }
-  if (row.url.startsWith("/api/days")) {
-    return "День";
-  }
-  if (row.url.includes("/foods")) {
-    return "Продукт";
-  }
-  if (row.url.includes("/settings") || row.url.includes("/account")) {
-    return "Настройки";
-  }
-  return "Запись на телефоне";
 }

@@ -1,10 +1,13 @@
 "use client";
 
+import { Plus } from "lucide-react";
+import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { FOOD_LIST_FILTER_TABS, ownsBarcode } from "@/entities/food";
 import type { Food } from "@/entities/nutrition";
 import { foodSearchEmptyLine } from "@/entities/nutrition";
 import { cn } from "@/shared/lib/core";
+import { buttonVariants } from "@/shared/ui/button";
 import { ProductDoodle } from "@/shared/ui/doodles";
 import { EmptyNote, EmptyNoteCompact } from "@/shared/ui/empty-note";
 import { ScreenError, ScreenLoading } from "@/shared/ui/screen-status";
@@ -37,6 +40,7 @@ export function FoodPicker({
   listClassName,
   wrapperClassName,
   onScanConsumed,
+  emptyHref,
 }: {
   searchPlaceholder?: string;
   startScan?: boolean;
@@ -58,6 +62,8 @@ export function FoodPicker({
   listClassName?: string;
   wrapperClassName?: string;
   onScanConsumed?: () => void;
+  /** Shown once, with one sentence, when the whole list is empty. */
+  emptyHref?: string;
 }) {
   const picker = useFoodPicker({ showFavoriteOffer, skipEmptyFavorites });
   const [starring, setStarring] = useState(false);
@@ -89,8 +95,17 @@ export function FoodPicker({
     favoriteOffer,
   } = picker;
 
+  const catalogEmpty =
+    !loading &&
+    !error &&
+    visibleFoods.length === 0 &&
+    !shopHits &&
+    !search &&
+    filter === "all";
   const effectiveHideSticky =
-    hideStickyActions || (stickyHideWhenSearch && Boolean(search));
+    hideStickyActions ||
+    (stickyHideWhenSearch && Boolean(search)) ||
+    (catalogEmpty && Boolean(emptyHref));
 
   const body = (
     <>
@@ -200,6 +215,17 @@ export function FoodPicker({
             <EmptyNote
               icon={<ProductDoodle className="size-6" />}
               title={foodSearchEmptyLine(search, filter, lumpEmptyHint)}
+              action={
+                catalogEmpty && emptyHref ? (
+                  <Link
+                    href={emptyHref}
+                    className={cn(buttonVariants(), "h-14 gap-2 text-lg")}
+                  >
+                    <Plus className="size-5" aria-hidden />
+                    Новый продукт
+                  </Link>
+                ) : undefined
+              }
             />
           )
         ) : null}

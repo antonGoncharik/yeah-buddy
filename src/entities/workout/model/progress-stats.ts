@@ -6,11 +6,7 @@ import type { ExerciseCategory, WorkoutKind } from "./types/core";
 import type { ExerciseProgress, ProgressPoint } from "./types/progress";
 
 export type ProgressMetric =
-  | "weight"
-  | "e1rm"
-  | "seconds"
-  | "relative"
-  | "tonnage";
+  "weight" | "e1rm" | "seconds" | "relative" | "tonnage";
 
 export const CATEGORY_SHORT_LABELS: Record<ExerciseCategory, string> = {
   base: "База",
