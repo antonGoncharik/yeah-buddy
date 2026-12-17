@@ -252,7 +252,11 @@ export function saveDayTemplateReplace(isTrainingDay: boolean): string {
     ? "Уже есть еда на дни с залом. Заменить этим днём?"
     : "Уже есть еда на дни без зала. Заменить этим днём?";
 }
-export const PENDING_WRITES = "На телефоне. Когда появится сеть — уйдёт само.";
+export const OUTBOX_WAIT_NETWORK = "На телефоне. Ждёт сеть — уйдёт само.";
+export const OUTBOX_SENDING = "Отправляю с телефона…";
+export const OUTBOX_SENT = "Ушло на сервер.";
+export const OUTBOX_FAILED = "Не ушло. Запись всё ещё на телефоне.";
+export const PENDING_WRITES = OUTBOX_WAIT_NETWORK;
 export const EXIT_TO_CHATS_HINT = "Ещё раз «назад» — выйти в чаты";
 export const NAMED_MEAL_EMPTY = "Сначала добавь продукты.";
 export const NAMED_MEAL_LIMIT = "Слишком много сохранённых приёмов.";
@@ -371,6 +375,8 @@ export const AI_DICTATE_HEAVY = "Запись слишком длинная.";
 export const AI_MEAL_PARSE_EMPTY_REFUND =
   "Ничего не нашёл. Попытка не потрачена.";
 export const AI_TEXT_MEAL_FAILED = "Не получилось разобрать.";
+export const AI_TEXT_MEAL_INCOMPLETE =
+  "Не получилось записать. Напиши продукт и граммы.";
 export const AI_TEXT_MEAL_EMPTY =
   "Напиши, что съел и сколько — например: овсянка 80 г, яйца 2 шт.";
 export const AI_TEXT_MEAL_OFF = "Текстовый разбор выключен. Запиши руками.";

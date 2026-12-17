@@ -1,7 +1,11 @@
 "use client";
 
 import type { FoodYield } from "@/entities/food";
-import { GramsStepperInput } from "@/entities/food";
+import {
+  buildQuickGramButtons,
+  GramsStepperInput,
+  layoutPortionGramSlots,
+} from "@/entities/food";
 import type { FoodState } from "@/entities/nutrition";
 import { formatKcal, formatMacro } from "@/entities/nutrition";
 import { AnimatedNumber } from "@/shared/ui/animated-number";
@@ -11,6 +15,7 @@ import { GramChips } from "./gram-chips";
 import { GramsYieldToggle } from "./grams-yield-toggle";
 import { PortionHistoryChips } from "./portion-history-chips";
 import { useGramsScreen } from "./use-grams-screen";
+import { usePortionCueData } from "./use-portion-cues";
 
 export {
   addLumpMealItem,
@@ -56,6 +61,7 @@ export function GramsScreen({
   doneHref: string;
   readOnly?: boolean;
 }) {
+  const cues = usePortionCueData(foodId, { enabled: !readOnly });
   const grams = useGramsScreen({
     protein,
     fat,
@@ -89,6 +95,23 @@ export function GramsScreen({
     return { p, f, c: Math.max(0, 100 - p - f) };
   })();
 
+  if (!readOnly && !cues.ready) {
+    return (
+      <p className="screen-pad-x py-8 text-sm text-muted-foreground">
+        Собираю порцию…
+      </p>
+    );
+  }
+
+  const layout = layoutPortionGramSlots({
+    options: buildQuickGramButtons({
+      foodGrams: cues.foodGrams,
+      userGrams: cues.userGrams,
+    }),
+    history: cues.history,
+    defaultPortionG: grams.chip.grams ?? defaultPortionG,
+  });
+
   return (
     <form
       className="screen-pad-x animate-rise flex flex-col gap-5 pb-[var(--app-field-scroll-pad)]"
@@ -109,7 +132,7 @@ export function GramsScreen({
 
       {foodId && !readOnly ? (
         <PortionHistoryChips
-          foodId={foodId}
+          chips={layout.history}
           onPick={(value) => void grams.saveGrams(value)}
         />
       ) : null}
@@ -216,11 +239,11 @@ export function GramsScreen({
 
       {readOnly ? null : (
         <GramChips
-          foodId={foodId}
           currentGrams={grams.nativeGrams > 0 ? grams.nativeGrams : null}
           onPick={(value) => void grams.saveGrams(value)}
           defaultPortionG={grams.chip.grams ?? null}
           defaultPortionLabel={grams.chip.label ?? null}
+          prepared={{ slots: layout.slots, usual: layout.usual }}
         />
       )}
 

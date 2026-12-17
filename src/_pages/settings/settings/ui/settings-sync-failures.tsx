@@ -31,11 +31,12 @@ export function SettingsSyncFailures() {
   return (
     <section className="card-surface animate-rise flex flex-col gap-3 px-5 py-4">
       <h2 className="text-base font-semibold">
-        Не удалось синхронизировать: {count}
+        {count === 1 ? "Не ушло: 1" : `Не ушло: ${count}`}
       </h2>
       <p className="text-sm text-muted-foreground">
-        Эти записи не ушли на сервер. Остальная очередь продолжает
-        синхронизироваться.
+        {count === 1
+          ? "Запись всё ещё на телефоне."
+          : "Записи всё ещё на телефоне."}
       </p>
       <ul className="flex flex-col gap-2 text-sm">
         {dead.map((row) => (
@@ -101,5 +102,11 @@ function labelForDeadOp(row: DeadOutboxOp): string {
   if (row.url.startsWith("/api/days")) {
     return "День";
   }
-  return `${row.method} ${row.url}`;
+  if (row.url.includes("/foods")) {
+    return "Продукт";
+  }
+  if (row.url.includes("/settings") || row.url.includes("/account")) {
+    return "Настройки";
+  }
+  return "Запись на телефоне";
 }

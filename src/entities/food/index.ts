@@ -71,7 +71,14 @@ export {
 } from "./model/named-meal/schema";
 
 export { appendFoodHrefSegment } from "./model/paths";
-
+export type {
+  PortionGramSlot,
+  PortionLayoutChip,
+} from "./model/portion-layout";
+export {
+  isUsualPortionLabel,
+  layoutPortionGramSlots,
+} from "./model/portion-layout";
 export {
   gramsAfterPieceStep,
   namedPieceCount,

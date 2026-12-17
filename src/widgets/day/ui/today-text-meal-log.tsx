@@ -11,7 +11,7 @@ import { useDiaryDensity } from "@/entities/day";
 import { MealChatHint } from "@/features/meal-chat";
 import {
   AI_TEXT_MEAL_EMPTY,
-  AI_TEXT_MEAL_FAILED,
+  AI_TEXT_MEAL_INCOMPLETE,
   cn,
   LOAD_FAILED,
   reportActionError,
@@ -74,7 +74,7 @@ export function TodayTextMealForm({
         return;
       }
       if (!plateRowsReadyToSave(draft.items)) {
-        setError(AI_TEXT_MEAL_FAILED);
+        setError(AI_TEXT_MEAL_INCOMPLETE);
         haptic("warn");
         return;
       }

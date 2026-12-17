@@ -1,44 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { cachedGet } from "@/shared/api";
+import type { PortionLayoutChip } from "@/entities/food";
 import { cn } from "@/shared/lib/core";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 
-interface PortionChip {
-  grams: number;
-  label: string;
-}
-
 export function PortionHistoryChips({
-  foodId,
+  chips,
   compact = false,
   onPick,
 }: {
-  foodId: string;
+  chips: readonly PortionLayoutChip[];
   compact?: boolean;
   onPick: (grams: number) => void;
 }) {
-  const [chips, setChips] = useState<PortionChip[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void cachedGet(`/api/foods/${foodId}/portions`, (data) => {
-      if (!cancelled) {
-        setChips(readChips(data));
-      }
-      return true;
-    }).catch(() => {
-      if (!cancelled) {
-        setChips([]);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [foodId]);
-
   if (chips.length === 0) {
     return null;
   }
@@ -90,33 +65,4 @@ export function PortionHistoryChips({
       ))}
     </div>
   );
-}
-
-function readChips(data: unknown): PortionChip[] {
-  if (typeof data !== "object" || data == null || !("chips" in data)) {
-    return [];
-  }
-  if (!Array.isArray(data.chips)) {
-    return [];
-  }
-  return data.chips.flatMap((chip) => {
-    if (typeof chip !== "object" || chip == null) {
-      return [];
-    }
-    if (
-      !("grams" in chip) ||
-      typeof chip.grams !== "number" ||
-      !(chip.grams > 0)
-    ) {
-      return [];
-    }
-    if (
-      !("label" in chip) ||
-      typeof chip.label !== "string" ||
-      chip.label === ""
-    ) {
-      return [];
-    }
-    return [{ grams: chip.grams, label: chip.label }];
-  });
 }

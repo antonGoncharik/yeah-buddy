@@ -27,6 +27,7 @@ import {
 import {
   ApiError,
   appendDeadOutbox,
+  deadOutboxCount,
   isRecord,
   listOutbox,
   mutateJson,
@@ -39,6 +40,7 @@ import {
   rewriteSessionDraftIds,
   writeJson,
 } from "@/shared/api";
+import { holdOutboxSent, setOutboxFlight } from "./outbox-banner";
 import {
   classifyOutboxFlushError,
   earlierFlushDueAt,
@@ -87,74 +89,127 @@ function scheduleFlush(delayMs: number): void {
   }, delayMs);
 }
 
+export function firstDueOutboxIndex(
+  ids: readonly string[],
+  isDue: (id: string) => boolean,
+): number {
+  return ids.findIndex((id) => isDue(id));
+}
+
+function outboxIsDue(id: string, now: number): boolean {
+  const retry = retryByOpId.get(id);
+  return retry == null || now >= retry.nextAt;
+}
+
+function nextBackoffWait(ops: readonly OutboxOp[], now: number): number {
+  let wait = 30_000;
+  for (const op of ops) {
+    const retry = retryByOpId.get(op.id);
+    if (retry == null) {
+      continue;
+    }
+    wait = Math.min(wait, Math.max(0, retry.nextAt - now));
+  }
+  return wait;
+}
+
 export async function flushOutbox(): Promise<void> {
   if (flushPromise) {
-    return flushPromise;
+    await flushPromise;
+  } else if (listOutbox().some((op) => outboxIsDue(op.id, Date.now()))) {
+    const run = flushOnce().finally(() => {
+      flushPromise = null;
+    });
+    flushPromise = run;
+    await run;
   }
-
-  flushPromise = flushOnce().finally(() => {
-    flushPromise = null;
-  });
-  return flushPromise;
+  if (listOutbox().some((op) => outboxIsDue(op.id, Date.now()))) {
+    return flushOutbox();
+  }
 }
 
 async function flushOnce(): Promise<void> {
-  let ops = listOutbox();
-  while (ops.length > 0) {
-    const op = ops[0];
-    if (!op) {
-      return;
-    }
-
-    const retry = retryByOpId.get(op.id);
-    if (retry && Date.now() < retry.nextAt) {
-      return;
-    }
-
-    try {
-      const data = await sendOp(op);
-      retryByOpId.delete(op.id);
-      ops = applyFlushResult(outboxWithoutId(listOutbox(), op.id), op, data);
-      replaceOutbox(ops);
-    } catch (error) {
-      const kind = classifyOutboxFlushError(error);
-      if (kind === "auth") {
+  const deadBefore = deadOutboxCount();
+  let delivered = 0;
+  let outcome: "idle" | "backoff" | "blocked" = "idle";
+  setOutboxFlight({ sending: true, backoff: false, blocked: false });
+  try {
+    let ops = listOutbox();
+    while (ops.length > 0) {
+      const now = Date.now();
+      const index = firstDueOutboxIndex(
+        ops.map((op) => op.id),
+        (id) => outboxIsDue(id, now),
+      );
+      if (index < 0) {
+        scheduleFlush(nextBackoffWait(ops, now));
+        outcome = "backoff";
         return;
       }
-      if (kind === "terminal") {
-        const meta = readFlushErrorMeta(error);
-        appendDeadOutbox(op, meta);
-        reportOutboxSyncFailed(op, meta.status);
-        retryByOpId.delete(op.id);
-        ops = parkFailedSessionDependents(
-          outboxWithoutId(listOutbox(), op.id),
-          op,
-        );
-        replaceOutbox(ops);
-        continue;
+      const op = ops[index];
+      if (!op) {
+        return;
       }
 
-      const attempts = (retry?.attempts ?? 0) + 1;
-      if (attempts >= MAX_OUTBOX_RETRY_ATTEMPTS) {
-        const meta = readFlushErrorMeta(error);
-        appendDeadOutbox(op, meta);
-        reportOutboxSyncFailed(op, meta.status);
+      const retry = retryByOpId.get(op.id);
+      try {
+        const data = await sendOp(op);
         retryByOpId.delete(op.id);
-        ops = parkFailedSessionDependents(
-          outboxWithoutId(listOutbox(), op.id),
-          op,
-        );
+        ops = applyFlushResult(outboxWithoutId(listOutbox(), op.id), op, data);
         replaceOutbox(ops);
-        continue;
-      }
+        delivered += 1;
+      } catch (error) {
+        const kind = classifyOutboxFlushError(error);
+        if (kind === "auth") {
+          outcome = "blocked";
+          return;
+        }
+        if (kind === "terminal") {
+          const meta = readFlushErrorMeta(error);
+          appendDeadOutbox(op, meta);
+          reportOutboxSyncFailed(op, meta.status);
+          retryByOpId.delete(op.id);
+          ops = parkFailedSessionDependents(
+            outboxWithoutId(listOutbox(), op.id),
+            op,
+          );
+          replaceOutbox(ops);
+          continue;
+        }
 
-      const delayMs = outboxBackoffMs(attempts);
-      retryByOpId.set(op.id, {
-        attempts,
-        nextAt: Date.now() + delayMs,
-      });
-      scheduleFlush(delayMs);
-      return;
+        const attempts = (retry?.attempts ?? 0) + 1;
+        if (attempts >= MAX_OUTBOX_RETRY_ATTEMPTS) {
+          const meta = readFlushErrorMeta(error);
+          appendDeadOutbox(op, meta);
+          reportOutboxSyncFailed(op, meta.status);
+          retryByOpId.delete(op.id);
+          ops = parkFailedSessionDependents(
+            outboxWithoutId(listOutbox(), op.id),
+            op,
+          );
+          replaceOutbox(ops);
+          continue;
+        }
+
+        const delayMs = outboxBackoffMs(attempts);
+        retryByOpId.set(op.id, {
+          attempts,
+          nextAt: Date.now() + delayMs,
+        });
+        ops = listOutbox();
+      }
+    }
+  } finally {
+    const pending = listOutbox().length;
+    const deadGrew = deadOutboxCount() > deadBefore;
+    if (outcome === "backoff") {
+      setOutboxFlight({ sending: false, backoff: true, blocked: false });
+    } else if (outcome === "blocked") {
+      setOutboxFlight({ sending: false, backoff: false, blocked: true });
+    } else if (pending === 0 && delivered > 0 && !deadGrew) {
+      holdOutboxSent();
+    } else {
+      setOutboxFlight({ sending: false, backoff: false, blocked: false });
     }
   }
 }
