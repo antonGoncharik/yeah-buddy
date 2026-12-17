@@ -8,40 +8,55 @@ import { Button } from "@/shared/ui/button";
 
 export function LabelLiveCamera({
   stream,
+  reading = false,
   onCapture,
   onCancel,
 }: {
   stream: MediaStream;
+  reading?: boolean;
   onCapture: (file: File) => void;
   onCancel: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const freezeRef = useRef<HTMLCanvasElement>(null);
   const capturingRef = useRef(false);
+  const aliveRef = useRef(true);
+  const flashTimerRef = useRef<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [frozen, setFrozen] = useState(false);
+  const [flash, setFlash] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  const locked = capturing || reading;
 
   useEffect(() => {
+    aliveRef.current = true;
     const node = videoRef.current;
     if (!node) {
       return;
     }
     node.srcObject = stream;
     void node.play().catch(() => {
-      setError(AI_PLATE_PHOTO_FAILED);
+      if (aliveRef.current) {
+        setError(AI_PLATE_PHOTO_FAILED);
+      }
     });
     return () => {
+      aliveRef.current = false;
+      if (flashTimerRef.current != null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
       node.srcObject = null;
     };
   }, [stream]);
 
   async function shoot() {
-    if (capturingRef.current) {
+    if (capturingRef.current || reading) {
       return;
     }
     capturingRef.current = true;
     setCapturing(true);
     setError(null);
+
     const video = videoRef.current;
     const freeze = freezeRef.current;
     if (!video || !freeze || !drawFrame(video, freeze)) {
@@ -51,14 +66,33 @@ export function LabelLiveCamera({
       return;
     }
 
+    setFrozen(true);
     haptic("commit");
+    setFlash(true);
+    if (flashTimerRef.current != null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(() => {
+      flashTimerRef.current = null;
+      setFlash(false);
+    }, 140);
+    video.pause();
+
     try {
       const blob = await canvasJpeg(freeze);
+      if (!aliveRef.current) {
+        return;
+      }
       onCapture(new File([blob], "label.jpg", { type: "image/jpeg" }));
     } catch {
+      if (!aliveRef.current) {
+        return;
+      }
       capturingRef.current = false;
       setCapturing(false);
+      setFrozen(false);
       setError(AI_PLATE_PHOTO_FAILED);
+      void video.play();
     }
   }
 
@@ -72,7 +106,13 @@ export function LabelLiveCamera({
           muted
           autoPlay
         />
-        <canvas ref={freezeRef} className="hidden" />
+        <canvas
+          ref={freezeRef}
+          className={cn(
+            "pointer-events-none absolute inset-0 size-full object-contain",
+            frozen ? "opacity-100" : "opacity-0",
+          )}
+        />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-8 pt-[max(2rem,var(--app-safe-top))]"
@@ -84,9 +124,15 @@ export function LabelLiveCamera({
             <span className="absolute right-0 bottom-0 size-7 rounded-br-2xl border-r-2 border-b-2 border-white/65" />
           </div>
         </div>
+        {flash ? (
+          <div className="pointer-events-none absolute inset-0 bg-white" />
+        ) : null}
       </div>
-      <div className="flex flex-col items-center gap-3 bg-black/75 px-5 pt-4 pb-[max(1.5rem,var(--app-safe-bottom))]">
+      <div className="flex flex-col items-center gap-3 bg-black/75 px-5 pt-4 pb-[max(1.5rem,var(--app-safe-bottom))] backdrop-blur-xl">
         {error ? <p className="text-sm text-red-200">{error}</p> : null}
+        {reading ? (
+          <p className="text-sm font-medium text-white/90">Читаю этикетку…</p>
+        ) : null}
         <div className="grid w-full max-w-sm grid-cols-3 items-center">
           <Button
             type="button"
@@ -101,14 +147,14 @@ export function LabelLiveCamera({
           ) : (
             <button
               type="button"
-              aria-label={capturing ? "Снято" : "Снять"}
-              disabled={capturing}
+              aria-label={
+                reading ? "Читаю этикетку" : locked ? "Снято" : "Снять"
+              }
+              disabled={locked}
               onClick={() => void shoot()}
-              className={cn(
-                "flex size-18 items-center justify-center justify-self-center rounded-full border-[3px] border-white/90 p-1 transition-transform active:scale-92 disabled:opacity-60",
-              )}
+              className="group flex size-18 items-center justify-center justify-self-center rounded-full border-[3px] border-white/90 p-1 transition-transform active:scale-92 disabled:opacity-60"
             >
-              <span className="size-full rounded-full bg-white" />
+              <span className="size-full rounded-full bg-white transition-transform duration-150 group-active:scale-90" />
             </button>
           )}
           <span />
