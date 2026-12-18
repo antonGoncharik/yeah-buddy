@@ -27,7 +27,6 @@ export { OutsideTelegramScreen } from "./ui/outside-telegram-screen";
 export { PlateDraftPanel } from "./ui/plate-draft-panel";
 export { PlateFoodPicker } from "./ui/plate-food-picker";
 export { PortionGramsSheet } from "./ui/portion-grams-sheet";
-export { PortionHistoryChips } from "./ui/portion-history-chips";
 export { TodayTextMealForm } from "./ui/today-text-meal-log";
 export { usePlateDraft } from "./ui/use-plate-draft";
 export { usePortionCueData } from "./ui/use-portion-cues";

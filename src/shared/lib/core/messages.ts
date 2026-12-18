@@ -253,6 +253,7 @@ export function saveDayTemplateReplace(isTrainingDay: boolean): string {
 }
 export const OUTBOX_WAIT_NETWORK = "Нет сети, запись ждёт на телефоне.";
 export const OUTBOX_RETRY = "Повторить";
+export const OUTBOX_DISMISS = "Скрыть";
 export const OUTBOX_SENDING = "Отправляю с телефона…";
 export const OUTBOX_SENT = "Ушло на сервер.";
 export const OUTBOX_FAILED = "Не ушло. Запись всё ещё на телефоне.";

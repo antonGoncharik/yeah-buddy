@@ -19,9 +19,15 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
   }
 }
 
-assertEqual(DIARY_RANGES.join(), "14,30,90", "windows a trainee actually uses");
+assertEqual(
+  DIARY_RANGES.join(),
+  "14,30,90,180",
+  "windows a trainee actually uses",
+);
 assert(isDiaryRange(90), "90 is a diary range");
+assert(isDiaryRange(180), "180 is a diary range");
 assert(!isDiaryRange(7), "week is a separate screen");
+assert(!isDiaryRange(365), "a year is not stored as its own window");
 assertEqual(
   diaryRangeStart("2026-09-17", 90),
   "2026-06-20",

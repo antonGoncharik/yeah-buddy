@@ -1,6 +1,6 @@
 import { isIsoDate, shiftIsoDate } from "./dates";
 
-export const DIARY_RANGES = [14, 30, 90] as const;
+export const DIARY_RANGES = [14, 30, 90, 180] as const;
 
 export type DiaryRange = (typeof DIARY_RANGES)[number];
 
@@ -11,10 +11,11 @@ export const DIARY_RANGE_OPTIONS: Array<{
   { id: "14", label: "14 дн" },
   { id: "30", label: "30 дн" },
   { id: "90", label: "90 дн" },
+  { id: "180", label: "180 дн" },
 ];
 
 export function isDiaryRange(value: number): value is DiaryRange {
-  return value === 14 || value === 30 || value === 90;
+  return (DIARY_RANGES as readonly number[]).includes(value);
 }
 
 export function diaryRangeStart(todayIso: string, days: number): string | null {

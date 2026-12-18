@@ -15,7 +15,11 @@ export {
   inHabitBridgeWindow,
 } from "./model/habit-bridge";
 export type { PauseDays } from "./model/pause";
-export { pauseCovers, pauseReturnDue } from "./model/pause";
+export {
+  PAUSE_LIGHTEN_PERCENT,
+  pauseCovers,
+  pauseReturnDue,
+} from "./model/pause";
 
 export type { EmptyStartCopy } from "./model/retention-entry";
 export {

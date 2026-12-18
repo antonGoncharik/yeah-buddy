@@ -43,7 +43,7 @@ import { NutritionHistoryDayRow } from "./nutrition-history-day-row";
 import { NutritionHistoryStats } from "./nutrition-history-stats";
 import { NutritionTrendChart } from "./nutrition-trend-chart";
 
-type RangeId = "14" | "30" | "90";
+type RangeId = "14" | "30" | "90" | "180";
 
 const METRIC_OPTIONS: Array<{ id: HistoryMetric; label: string }> = [
   { id: "protein", label: "Белок" },
@@ -186,7 +186,7 @@ export function NutritionHistoryScreen() {
             <NavRow
               href={reviewHref("food")}
               title={REVIEW_LABEL}
-              hint="За 14, 30 или 90 дней"
+              hint="За 14, 30, 90 или 180 дней"
               icon={<ChartDoodle />}
             />
             <NavRow
@@ -198,7 +198,7 @@ export function NutritionHistoryScreen() {
             <NavRow
               href="/workouts/progress"
               title={STRENGTH_LABEL}
-              hint="Как менялись за 90 дней"
+              hint="Как менялись за 90 или 180 дней"
               icon={<BarbellDoodle />}
             />
           </section>

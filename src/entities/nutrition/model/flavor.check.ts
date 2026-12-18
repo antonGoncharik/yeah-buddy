@@ -476,9 +476,14 @@ assertEqual(
   "meal qr",
 );
 assertEqual(
-  INVITE_QR_CAPTION.includes("жми Start"),
+  INVITE_QR_CAPTION.includes("Нажми Start"),
   true,
   "invite qr keeps the start cue",
+);
+assertEqual(
+  INVITE_QR_CAPTION.toLowerCase().includes("кивн"),
+  false,
+  "invite qr says what to do",
 );
 assertEqual(
   INVITE_QR_CAPTION.toLowerCase().includes("yeah buddy"),

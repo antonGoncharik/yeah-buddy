@@ -28,6 +28,7 @@ const HORIZONS: Array<{ id: MuscleHorizon; label: string }> = [
   { id: "14", label: "14" },
   { id: "30", label: "30" },
   { id: "90", label: "90" },
+  { id: "180", label: "180" },
 ];
 
 const VOLUME_LEGEND: Array<{ band: VolumeBand; label: string }> = (

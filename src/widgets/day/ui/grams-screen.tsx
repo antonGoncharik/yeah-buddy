@@ -13,7 +13,6 @@ import { Button } from "@/shared/ui/button";
 import { StickyActions } from "@/shared/ui/sticky-actions";
 import { GramChips } from "./gram-chips";
 import { GramsYieldToggle } from "./grams-yield-toggle";
-import { PortionHistoryChips } from "./portion-history-chips";
 import { useGramsScreen } from "./use-grams-screen";
 import { usePortionCueData } from "./use-portion-cues";
 
@@ -131,13 +130,6 @@ export function GramsScreen({
         </p>
       </div>
 
-      {foodId && !readOnly ? (
-        <PortionHistoryChips
-          chips={layout.history}
-          onPick={(value) => void grams.saveGrams(value)}
-        />
-      ) : null}
-
       <div className="flex items-center gap-2">
         {readOnly ? (
           <p className="font-num min-w-0 flex-1 text-center text-3xl font-bold">
@@ -154,6 +146,14 @@ export function GramsScreen({
           />
         )}
       </div>
+
+      {readOnly ? null : (
+        <GramChips
+          currentGrams={grams.nativeGrams > 0 ? grams.nativeGrams : null}
+          onPick={(value) => void grams.saveGrams(value)}
+          prepared={{ slots: layout.slots }}
+        />
+      )}
 
       {grams.totals ? (
         <div className="card-surface flex flex-col gap-3 px-4 py-4">
@@ -237,16 +237,6 @@ export function GramsScreen({
           onChange={grams.changeMode}
         />
       ) : null}
-
-      {readOnly ? null : (
-        <GramChips
-          currentGrams={grams.nativeGrams > 0 ? grams.nativeGrams : null}
-          onPick={(value) => void grams.saveGrams(value)}
-          defaultPortionG={grams.chip.grams ?? null}
-          defaultPortionLabel={grams.chip.label ?? null}
-          prepared={{ slots: layout.slots, usual: layout.usual }}
-        />
-      )}
 
       {grams.error ? (
         <p className="text-base leading-snug text-destructive">{grams.error}</p>

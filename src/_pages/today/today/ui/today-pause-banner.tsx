@@ -51,7 +51,7 @@ export function TodayPauseBanner() {
     <section className="flex flex-col gap-2 rounded-2xl bg-muted/50 px-4 py-3">
       <p className="text-base leading-snug">
         На паузе до {formatIsoDate(settings.pause_until, "d MMMM")}. Серия
-        сохранена, напоминания молчат.
+        сохранена, напоминания выключены.
       </p>
       <Button
         type="button"

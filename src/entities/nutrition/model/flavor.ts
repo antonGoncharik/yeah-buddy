@@ -303,7 +303,7 @@ function dateSlot(date: string, length: number): number {
   }
   return hash % length;
 }
-export const INVITE_QR_CAPTION = "Наведи камеру. Бот кивнёт — жми Start.";
+export const INVITE_QR_CAPTION = "Наведи камеру — откроется бот. Нажми Start.";
 export const PACK_MEALS_QR_CAPTION = "Наведи камеру — откроется еда на день.";
 export const PACK_WORKOUTS_QR_CAPTION = "Наведи камеру — откроется программа.";
 export const PACK_MEAL_QR_CAPTION = "Наведи камеру — откроется приём.";

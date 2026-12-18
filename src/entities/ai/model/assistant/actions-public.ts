@@ -168,13 +168,16 @@ export function assistantActionId(payload: AssistantAction): string {
   return (hash >>> 0).toString(36);
 }
 
-export function assistantHistoryDays(value: unknown): 14 | 30 | 90 {
+export function assistantHistoryDays(value: unknown): 14 | 30 | 90 | 180 {
   const days = typeof value === "number" ? value : Number(value);
-  if (days === 14 || days === 30 || days === 90) {
+  if (days === 14 || days === 30 || days === 90 || days === 180) {
     return days;
   }
   if (!Number.isFinite(days)) {
     return 14;
+  }
+  if (days >= 120) {
+    return 180;
   }
   if (days >= 60) {
     return 90;

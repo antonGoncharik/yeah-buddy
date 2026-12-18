@@ -5,7 +5,6 @@ import {
   type FoodYield,
   formatYieldGrams,
   type GramsMode,
-  gramsChipForMode,
   nativeYieldLabel,
   parseGramsInput,
   toNativeGrams,
@@ -82,13 +81,6 @@ export function PlateDraftRow({
   const nativeLabel = nativeYieldLabel(
     item.kind === "food" ? item.state : "raw",
   );
-  const chip = gramsChipForMode(
-    gramsMode,
-    yieldPair,
-    item.kind === "food" ? item.default_portion_g : null,
-    item.kind === "food" ? item.default_portion_label : null,
-  );
-
   return (
     <div className="card-surface flex flex-col gap-3 px-4 py-4">
       <div className="flex items-start gap-2">
@@ -137,8 +129,6 @@ export function PlateDraftRow({
           <GramChips
             currentGrams={grams > 0 ? grams : null}
             onPick={(value) => onGramsChange(formatYieldGrams(value))}
-            defaultPortionG={null}
-            defaultPortionLabel={null}
           />
           <PlateDraftLumpFields
             item={item}
@@ -181,8 +171,6 @@ export function PlateDraftRow({
             foodId={item.foodId}
             currentGrams={grams > 0 ? grams : null}
             onPick={(value) => onGramsChange(formatYieldGrams(value))}
-            defaultPortionG={chip.grams ?? null}
-            defaultPortionLabel={chip.label ?? null}
           />
         </>
       ) : null}

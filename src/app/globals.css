@@ -527,6 +527,9 @@ html.dark[data-palette="cobalt"] {
   html.settings-panel-open body {
     overscroll-behavior-x: none;
   }
+  [data-panel-motion="static"] .animate-rise {
+    animation: none;
+  }
   .field-control:-webkit-autofill,
   .field-control:-webkit-autofill:hover,
   .field-control:-webkit-autofill:focus {

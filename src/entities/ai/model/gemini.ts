@@ -407,6 +407,18 @@ function geminiGenerateBody(options: GeminiGenerateOptions): string {
       functionCallingConfig: { mode: "AUTO" },
     };
   }
+  if (options.purpose === "assistant") {
+    body.safetySettings = [
+      {
+        category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+        threshold: "BLOCK_ONLY_HIGH",
+      },
+      {
+        category: "HARM_CATEGORY_HARASSMENT",
+        threshold: "BLOCK_ONLY_HIGH",
+      },
+    ];
+  }
   return JSON.stringify(body);
 }
 

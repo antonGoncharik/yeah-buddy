@@ -6,6 +6,7 @@ import { AI_PLATE_PHOTO_FAILED, cn } from "@/shared/lib/core";
 import { useOverlayBack } from "@/shared/lib/navigation";
 import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
+import { ScreenLoading } from "@/shared/ui/screen-status";
 
 export function LabelLiveCamera({
   stream,
@@ -130,38 +131,40 @@ export function LabelLiveCamera({
           <div className="pointer-events-none absolute inset-0 bg-white" />
         ) : null}
       </div>
-      <div className="flex flex-col items-center gap-3 bg-black/75 px-5 pt-4 pb-[max(1.5rem,var(--app-safe-bottom))] backdrop-blur-xl">
-        {error ? <p className="text-sm text-red-200">{error}</p> : null}
-        {reading ? (
-          <p className="text-sm font-medium text-white/90">Читаю этикетку…</p>
-        ) : null}
-        <div className="grid w-full max-w-sm grid-cols-3 items-center">
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 justify-self-start rounded-full px-4 text-sm font-medium text-white/85 hover:bg-white/12 hover:text-white"
-            onClick={closeOverlay}
-          >
-            Отмена
-          </Button>
-          {error ? (
-            <span />
-          ) : (
-            <button
+      {reading && !error ? (
+        <ScreenLoading title="Читаю фото…" cover plain contained />
+      ) : null}
+      {reading && !error ? null : (
+        <div className="flex flex-col items-center gap-3 bg-black/75 px-5 pt-4 pb-[max(1.5rem,var(--app-safe-bottom))] backdrop-blur-xl">
+          {error ? <p className="text-sm text-red-200">{error}</p> : null}
+          <div className="grid w-full max-w-sm grid-cols-3 items-center">
+            <Button
               type="button"
-              aria-label={
-                reading ? "Читаю этикетку" : locked ? "Снято" : "Снять"
-              }
-              disabled={locked}
-              onClick={() => void shoot()}
-              className="group flex size-18 items-center justify-center justify-self-center rounded-full border-[3px] border-white/90 p-1 transition-transform active:scale-92 disabled:opacity-60"
+              variant="ghost"
+              className="h-11 justify-self-start rounded-full px-4 text-sm font-medium text-white/85 hover:bg-white/12 hover:text-white"
+              onClick={closeOverlay}
             >
-              <span className="size-full rounded-full bg-white transition-transform duration-150 group-active:scale-90" />
-            </button>
-          )}
-          <span />
+              Отмена
+            </Button>
+            {error ? (
+              <span />
+            ) : (
+              <button
+                type="button"
+                aria-label={
+                  reading ? "Читаю этикетку" : locked ? "Снято" : "Снять"
+                }
+                disabled={locked}
+                onClick={() => void shoot()}
+                className="group flex size-18 items-center justify-center justify-self-center rounded-full border-[3px] border-white/90 p-1 transition-transform active:scale-92 disabled:opacity-60"
+              >
+                <span className="size-full rounded-full bg-white transition-transform duration-150 group-active:scale-90" />
+              </button>
+            )}
+            <span />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

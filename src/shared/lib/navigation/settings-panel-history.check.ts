@@ -2,6 +2,7 @@ import {
   isSettingsPanelDismissSwipe,
   readSettingsPanelHistory,
   SETTINGS_PANEL_HISTORY_KEY,
+  settingsPanelMotion,
   writeSettingsPanelHistory,
 } from "./settings-panel-history";
 
@@ -43,6 +44,26 @@ assertEqual(
   "empty panel id is ignored",
 );
 
+assertEqual(
+  settingsPanelMotion(null, "people"),
+  "enter",
+  "opening a panel can move in",
+);
+assertEqual(
+  settingsPanelMotion("people", null),
+  "static",
+  "back to settings does not move the title",
+);
+assertEqual(
+  settingsPanelMotion("data", null),
+  "static",
+  "back from data stays put",
+);
+assertEqual(
+  settingsPanelMotion("food", "gym"),
+  "enter",
+  "switching panels can move",
+);
 assertEqual(isSettingsPanelDismissSwipe(80, 0), true, "swipe right");
 assertEqual(isSettingsPanelDismissSwipe(-80, 10), true, "swipe left");
 assertEqual(isSettingsPanelDismissSwipe(40, 0), false, "short drag");

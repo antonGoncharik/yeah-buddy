@@ -14,6 +14,7 @@ export {
   isSettingsPanelDismissSwipe,
   readSettingsPanelHistory,
   SETTINGS_PANEL_HISTORY_KEY,
+  settingsPanelMotion,
   writeSettingsPanelHistory,
 } from "./settings-panel-history";
 export { useOverlayBack } from "./use-overlay-back";

@@ -27,6 +27,17 @@ export function writeSettingsPanelHistory(
 }
 
 /** Left or right flick. Vertical scrolling stays a scroll. */
+/** Opening a panel may move in. Coming back to the list stays put. */
+export function settingsPanelMotion(
+  previous: string | null,
+  next: string | null,
+): "enter" | "static" {
+  if (next == null || previous === next) {
+    return "static";
+  }
+  return "enter";
+}
+
 export function isSettingsPanelDismissSwipe(dx: number, dy: number): boolean {
   const absX = Math.abs(dx);
   const absY = Math.abs(dy);

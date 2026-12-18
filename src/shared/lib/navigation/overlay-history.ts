@@ -17,6 +17,14 @@ export function overlayIdFromState(state: unknown): number | null {
 }
 
 /** History entry first, then a keyboard that never got one. */
+/** True when Back did not pop the overlay that asked to close. */
+export function overlayBackMissed(input: {
+  armedId: number | null;
+  historyId: number | null;
+}): boolean {
+  return input.armedId != null && input.armedId === input.historyId;
+}
+
 export function overlayBackCloses(input: {
   historyOverlay: boolean;
   keyboard: boolean;

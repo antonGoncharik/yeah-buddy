@@ -16,4 +16,4 @@ function assertEqual(actual: unknown, expected: unknown, label: string) {
 assertEqual(ASSISTANT_MESSAGE_MAX, 2000, "message cap");
 assertEqual(ASSISTANT_ANSWER_MAX, 8000, "answer cap");
 assertEqual(ASSISTANT_HISTORY_TURNS, 8, "history turns");
-assertEqual(ASSISTANT_DIARY_DAYS, 90, "diary window");
+assertEqual(ASSISTANT_DIARY_DAYS, 180, "diary window");

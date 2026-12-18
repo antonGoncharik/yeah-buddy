@@ -5,6 +5,7 @@ import {
   extraBottomGap,
   isKeyboardOpen,
   keyboardAssumedDismissed,
+  keyboardBackClearsLift,
   keyboardCoverMeasured,
   keyboardCoverPx,
   keyboardFocusCounts,
@@ -247,6 +248,16 @@ assertEqual(
   nextSawKeyboardCover(true, false, false),
   false,
   "a dismissed keyboard forgets the cover",
+);
+assertEqual(
+  keyboardBackClearsLift(false),
+  true,
+  "back drops a keyboard that was never measured",
+);
+assertEqual(
+  keyboardBackClearsLift(true),
+  false,
+  "a measured keyboard stays until it actually closes",
 );
 assertEqual(
   keyboardAssumedDismissed({

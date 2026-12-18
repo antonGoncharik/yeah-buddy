@@ -367,7 +367,13 @@ function earliestCompletedDate(
 
 export function parseMuscleHorizonDays(value: string | null): number {
   const parsed = Number(value);
-  if (parsed === 7 || parsed === 14 || parsed === 30 || parsed === 90) {
+  if (
+    parsed === 7 ||
+    parsed === 14 ||
+    parsed === 30 ||
+    parsed === 90 ||
+    parsed === 180
+  ) {
     return parsed;
   }
   return 14;

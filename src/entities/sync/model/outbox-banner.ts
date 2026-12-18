@@ -39,6 +39,27 @@ export function deriveOutboxBanner(input: {
   return "hidden";
 }
 
+export function outboxBannerQueueKey(pending: number, dead: number): string {
+  return `${pending}:${dead}`;
+}
+
+export function outboxBannerShowsRetry(phase: OutboxBannerPhase): boolean {
+  return phase === "offline" || phase === "failed";
+}
+
+export function outboxBannerVisible(input: {
+  phase: OutboxBannerPhase;
+  dismissed: boolean;
+}): boolean {
+  if (input.phase === "hidden") {
+    return false;
+  }
+  if (input.phase === "sending" || input.phase === "sent") {
+    return true;
+  }
+  return !input.dismissed;
+}
+
 export function outboxBannerCopy(
   phase: Exclude<OutboxBannerPhase, "hidden">,
 ): string {

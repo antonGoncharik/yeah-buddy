@@ -41,6 +41,17 @@ assertEqual(
 );
 assertEqual(pick(jsonBody, ["tools"]), null, "json turn has no tools");
 assertEqual(
+  pick(jsonBody, ["safetySettings"]),
+  null,
+  "other turns keep the default filter",
+);
+const assistantBody = geminiRequestBody({ ...base, purpose: "assistant" });
+assertEqual(
+  pick(assistantBody, ["safetySettings", "0", "threshold"]),
+  "BLOCK_ONLY_HIGH",
+  "ask lets ordinary nutrition through",
+);
+assertEqual(
   JSON.stringify(jsonBody).includes("secret"),
   false,
   "key stays off the body",

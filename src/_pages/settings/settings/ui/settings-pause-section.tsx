@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { calendarToday, formatIsoDate } from "@/entities/day";
-import { type PauseDays, pauseCovers } from "@/entities/retention";
+import {
+  PAUSE_LIGHTEN_PERCENT,
+  type PauseDays,
+  pauseCovers,
+} from "@/entities/retention";
 import type { UserSettings } from "@/entities/user";
 import { readSettingsPayload } from "@/entities/user";
 import { cachedGet, patchJson, writeJson } from "@/shared/api";
@@ -66,13 +70,14 @@ export function SettingsPauseSection() {
     <section className="flex flex-col gap-2">
       <SectionHeading title="Пауза" />
       <p className="text-base leading-relaxed text-muted-foreground">
-        Отпуск или болезнь: серия не сгорает, вечерние напоминания молчат. Когда
-        вернёшься, предложим первую тренировку легче на 10%.
+        Отпуск или болезнь. Серия не сгорает, вечерние напоминания не приходят.
+        После паузы первая тренировка может быть легче на{" "}
+        {PAUSE_LIGHTEN_PERCENT}%.
       </p>
       {active && settings?.pause_until ? (
         <p className="text-base">
           До {formatIsoDate(settings.pause_until, "d MMMM")}. Напоминания
-          молчат.
+          выключены.
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">

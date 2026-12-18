@@ -118,6 +118,7 @@ export function SheetFrame({
 
   function triggerDismiss() {
     if (dismissing) {
+      onCancelRef.current();
       return;
     }
     setDismissing(true);
@@ -137,7 +138,7 @@ export function SheetFrame({
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(
-          "input, textarea, select, [data-no-sheet-drag], [role='slider']",
+          "input, textarea, select, button, a, [role='button'], [data-no-sheet-drag], [role='slider']",
         )
       ) {
         return;
@@ -214,6 +215,9 @@ export function SheetFrame({
   }
 
   function endDrag(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
     const state = dragStateRef.current;
     if (!state || state.pointerId !== event.pointerId) {
       return;
@@ -250,7 +254,10 @@ export function SheetFrame({
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        className="absolute inset-0 animate-fade bg-black/45 backdrop-blur-[2px] transition-opacity duration-200"
+        className={cn(
+          "absolute inset-0 z-0 animate-fade bg-black/45 backdrop-blur-[2px] transition-opacity duration-200",
+          dismissing && "pointer-events-none",
+        )}
         style={dragY > 0 || dismissing ? { opacity: backdropFade } : undefined}
         aria-label="Закрыть"
         onClick={triggerDismiss}

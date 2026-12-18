@@ -105,10 +105,13 @@ export function WorkoutsHubSkeleton() {
         <NavRowSkeleton title="Упражнения" hint={HUB_WEIGHT_NAV_HINT} />
         <NavRowSkeleton
           title={STRENGTH_LABEL}
-          hint="За 90 дней и с первой записи"
+          hint="За 90, 180 дней и с первой записи"
         />
         <NavRowSkeleton title="Мышцы" hint="Схема нагрузки и пропусков" />
-        <NavRowSkeleton title={REVIEW_LABEL} hint="За 14, 30 или 90 дней" />
+        <NavRowSkeleton
+          title={REVIEW_LABEL}
+          hint="За 14, 30, 90 или 180 дней"
+        />
         <NavRowSkeleton
           title={BARBELL_GAME_TITLE}
           hint="105 кг · Задача дня · блины со стойки"
