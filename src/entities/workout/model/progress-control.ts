@@ -15,7 +15,7 @@ import type {
   StrengthProgress,
 } from "./types/progress";
 
-export type ProgressHorizon = "30" | "90" | "all";
+export type ProgressHorizon = "30" | "90" | "180" | "all";
 
 export const PROGRESS_HORIZON_OPTIONS: Array<{
   id: ProgressHorizon;
@@ -23,6 +23,7 @@ export const PROGRESS_HORIZON_OPTIONS: Array<{
 }> = [
   { id: "30", label: "30 дн" },
   { id: "90", label: "90 дн" },
+  { id: "180", label: "180 дн" },
   { id: "all", label: "Всё" },
 ];
 

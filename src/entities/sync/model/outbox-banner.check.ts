@@ -1,4 +1,10 @@
-import { deriveOutboxBanner, outboxBannerCopy } from "./outbox-banner";
+import {
+  deriveOutboxBanner,
+  outboxBannerCopy,
+  outboxBannerQueueKey,
+  outboxBannerShowsRetry,
+  outboxBannerVisible,
+} from "./outbox-banner";
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   if (actual !== expected) {
@@ -74,6 +80,25 @@ assertEqual(
   outboxBannerCopy("failed"),
   "Не ушло. Запись всё ещё на телефоне.",
   "failed copy",
+);
+assertEqual(outboxBannerQueueKey(1, 2), "1:2", "queue key");
+assertEqual(outboxBannerShowsRetry("offline"), true, "offline can retry");
+assertEqual(outboxBannerShowsRetry("failed"), true, "a failed send can retry");
+assertEqual(outboxBannerShowsRetry("sending"), false, "sending is not a retry");
+assertEqual(
+  outboxBannerVisible({ phase: "failed", dismissed: true }),
+  false,
+  "dismiss hides a failed send",
+);
+assertEqual(
+  outboxBannerVisible({ phase: "sent", dismissed: true }),
+  true,
+  "success still shows",
+);
+assertEqual(
+  outboxBannerVisible({ phase: "offline", dismissed: false }),
+  true,
+  "an open failure stays",
 );
 
 console.log("outbox banner ok");

@@ -13,7 +13,7 @@ import { parseMuscleSnapshot } from "@/entities/workout";
 import { cachedGet } from "@/shared/api";
 import { LOAD_FAILED, useFirstLoad } from "@/shared/lib/core";
 
-export type MuscleHorizon = "7" | "14" | "30" | "90";
+export type MuscleHorizon = "7" | "14" | "30" | "90" | "180";
 
 export function useMuscleScreen() {
   const [snapshot, setSnapshot] = useState<MuscleSnapshot | null>(null);

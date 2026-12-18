@@ -407,6 +407,14 @@ function geminiGenerateBody(options: GeminiGenerateOptions): string {
       functionCallingConfig: { mode: "AUTO" },
     };
   }
+  if (options.purpose === "assistant") {
+    body.safetySettings = [
+      "HARM_CATEGORY_HARASSMENT",
+      "HARM_CATEGORY_HATE_SPEECH",
+      "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+      "HARM_CATEGORY_DANGEROUS_CONTENT",
+    ].map((category) => ({ category, threshold: "BLOCK_NONE" }));
+  }
   return JSON.stringify(body);
 }
 
@@ -725,10 +733,6 @@ function readCandidateText(payload: unknown): string | null {
   if (!candidate) {
     return null;
   }
-  if (candidate.finishReason === "SAFETY") {
-    return null;
-  }
-
   const parts = candidate.content?.parts ?? [];
   const chunks = parts.flatMap((part) => {
     if (part.thought === true) {

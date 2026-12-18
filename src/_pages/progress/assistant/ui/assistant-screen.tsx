@@ -121,8 +121,15 @@ export function AssistantScreen() {
       .map((turn) => ({ role: turn.role, text: turn.text }));
     let opened = false;
     let sent = false;
-    let userTurn = "";
-    let assistantTurn = "";
+    const userTurn = turnId();
+    const assistantTurn = turnId();
+    opened = true;
+    setTurns((current) => [
+      ...current,
+      { id: userTurn, role: "user", text: trimmed },
+      { id: assistantTurn, role: "assistant", text: "", pending: true },
+    ]);
+    followReply();
     const dropOpen = () => {
       if (!opened) {
         return;
@@ -140,14 +147,6 @@ export function AssistantScreen() {
           signal: controller.signal,
           onOpen() {
             opened = true;
-            userTurn = turnId();
-            assistantTurn = turnId();
-            setTurns((current) => [
-              ...current,
-              { id: userTurn, role: "user", text: trimmed },
-              { id: assistantTurn, role: "assistant", text: "", pending: true },
-            ]);
-            followReply();
           },
           onDelta(delta) {
             setTurns((current) =>
@@ -242,7 +241,7 @@ export function AssistantScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-36">
+    <div className="flex flex-col gap-4 pb-52">
       <AppHeader
         title="Спросить"
         backHref={assistantBackHref(from)}
@@ -259,7 +258,7 @@ export function AssistantScreen() {
       />
       <div className="screen-pad-x flex flex-col gap-4">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Спроси про еду, зал, вес, программу или что угодно по дневнику за 90
+          Спроси про еду, зал, вес, программу или что угодно по дневнику за 180
           дней. Ответ по твоим цифрам, целиком. Изменение приходит карточкой и
           не пишется, пока не нажмёшь подтверждение.
         </p>

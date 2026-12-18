@@ -26,6 +26,7 @@ export default (async () => {
   assertEqual(assistantHistoryDays("месяц"), 14, "unknown window is 14 days");
   assertEqual(assistantHistoryDays(30), 30, "exact window stays");
   assertEqual(assistantHistoryDays(80), 90, "long window is 90 days");
+  assertEqual(assistantHistoryDays(180), 180, "half year stays");
   assertEqual(assistantFoodQuery(" т "), null, "food query needs two letters");
   assertEqual(
     assistantFoodQuery(" творог "),

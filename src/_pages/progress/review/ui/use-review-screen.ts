@@ -11,7 +11,7 @@ import {
 import { ApiError, isRecord, mutateJson, postJson } from "@/shared/api";
 import { AI_REVIEW_FAILED, LOAD_FAILED } from "@/shared/lib/core";
 
-export type ReviewRangeId = "14" | "30" | "90";
+export type ReviewRangeId = "14" | "30" | "90" | "180";
 
 export function useReviewScreen() {
   const from = useSearchParams().get("from");

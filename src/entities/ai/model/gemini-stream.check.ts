@@ -73,7 +73,22 @@ try {
 } catch (error) {
   blocked = error instanceof ReviewError && error.code === "GEMINI";
 }
-assert(blocked, "safety is not an answer");
+assert(blocked, "an empty safety finish is not an answer");
+assertEqual(
+  textDeltaFromGeminiEvent(
+    {
+      candidates: [
+        {
+          finishReason: "SAFETY",
+          content: { parts: [{ text: '{"answer":"витамин С из перца"}' }] },
+        },
+      ],
+    },
+    "Не получилось",
+  ),
+  '{"answer":"витамин С из перца"}',
+  "a nutrition answer still comes through",
+);
 
 export default (async () => {
   const sse = `${event("думаю", true)}${event('{"answer":"раз')}${event(' два"}')}`;

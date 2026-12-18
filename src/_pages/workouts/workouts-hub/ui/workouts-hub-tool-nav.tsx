@@ -25,7 +25,7 @@ export function WorkoutsHubToolNav() {
       <NavRow
         href="/workouts/progress"
         title={STRENGTH_LABEL}
-        hint="За 90 дней и с первой записи"
+        hint="За 90, 180 дней и с первой записи"
         icon={<BarbellDoodle />}
       />
       <NavRow
@@ -37,7 +37,7 @@ export function WorkoutsHubToolNav() {
       <NavRow
         href={reviewHref("workouts")}
         title={REVIEW_LABEL}
-        hint="За 14, 30 или 90 дней"
+        hint="За 14, 30, 90 или 180 дней"
         icon={<ChartDoodle />}
       />
     </>

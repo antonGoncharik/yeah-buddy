@@ -3,6 +3,7 @@
 import { memo, useCallback, useRef } from "react";
 import type { AssistantActionCard, AssistantInline } from "@/entities/ai";
 import { parseAssistantMessage } from "@/entities/ai";
+import { ScreenLoading } from "@/shared/ui/screen-status";
 import { AssistantActionCardView } from "./assistant-action-card";
 import {
   type AssistantActionSlice,
@@ -41,9 +42,7 @@ function AssistantTurnView({
       }
     >
       {turn.pending && turn.text.length === 0 ? (
-        <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
-          Думаю…
-        </p>
+        <ScreenLoading title="Смотрю дневник…" plain embedded />
       ) : turn.role === "user" ? (
         <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed">
           {turn.text}

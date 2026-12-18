@@ -1,6 +1,7 @@
 import {
   keyboardBlurAction,
   overlayBackCloses,
+  overlayBackMissed,
   overlayIdFromState,
 } from "./overlay-history";
 
@@ -15,6 +16,16 @@ function assertEqual(actual: unknown, expected: unknown, label: string): void {
 assertEqual(overlayIdFromState(null), null, "empty history");
 assertEqual(overlayIdFromState({ ybOverlay: 4 }), 4, "overlay id");
 assertEqual(overlayIdFromState({ ybOverlay: "4" }), null, "id is a number");
+assertEqual(
+  overlayBackMissed({ armedId: 4, historyId: 4 }),
+  true,
+  "back left the same overlay on top",
+);
+assertEqual(
+  overlayBackMissed({ armedId: 4, historyId: null }),
+  false,
+  "back popped the overlay",
+);
 assertEqual(
   overlayBackCloses({ historyOverlay: true, keyboard: true }),
   "overlay",

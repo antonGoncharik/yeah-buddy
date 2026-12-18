@@ -39,12 +39,8 @@ assertEqual(
   false,
   "still paused",
 );
-assertEqual(lighterPlannedWeight(100, 2.5), 90, "ten percent on the step");
-assertEqual(
-  lighterPlannedWeight(20, 2.5),
-  17.5,
-  "small weight still steps down",
-);
+assertEqual(lighterPlannedWeight(100, 2.5), 80, "a fifth off, on the step");
+assertEqual(lighterPlannedWeight(20, 2.5), 15, "small weight still steps down");
 
 const days = [
   {

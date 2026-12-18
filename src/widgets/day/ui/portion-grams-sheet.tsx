@@ -18,7 +18,6 @@ import { haptic } from "@/shared/lib/telegram";
 import { Button } from "@/shared/ui/button";
 import { SheetFrame } from "@/shared/ui/sheet-frame";
 import { GramChips } from "./gram-chips";
-import { PortionHistoryChips } from "./portion-history-chips";
 import { usePortionCueData } from "./use-portion-cues";
 
 const SCALE_CLASS =
@@ -32,7 +31,6 @@ export function PortionGramsSheet({
   per100,
   foodId,
   defaultPortionG,
-  defaultPortionLabel,
   onPersist,
   onClose,
   after,
@@ -241,6 +239,13 @@ export function PortionGramsSheet({
             </button>
           </div>
 
+          <GramChips
+            compact
+            currentGrams={grams}
+            onPick={(value) => void saveGrams(value)}
+            prepared={{ slots: layout.slots }}
+          />
+
           <div className="surface-inset flex flex-col gap-1 px-3 py-1.5">
             {totals ? (
               <>
@@ -289,21 +294,6 @@ export function PortionGramsSheet({
               <p className="text-xs text-muted-foreground">Напиши граммы</p>
             )}
           </div>
-          {foodId ? (
-            <PortionHistoryChips
-              compact
-              chips={layout.history}
-              onPick={(value) => void saveGrams(value)}
-            />
-          ) : null}
-          <GramChips
-            compact
-            currentGrams={grams}
-            onPick={(value) => void saveGrams(value)}
-            defaultPortionG={defaultPortionG}
-            defaultPortionLabel={defaultPortionLabel}
-            prepared={{ slots: layout.slots, usual: layout.usual }}
-          />
           {error ? (
             <p className="text-xs leading-snug text-destructive">{error}</p>
           ) : null}

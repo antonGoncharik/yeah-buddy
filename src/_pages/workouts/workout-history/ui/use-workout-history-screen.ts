@@ -16,7 +16,7 @@ import {
   windowGymSessions,
 } from "@/entities/workout";
 
-export type WorkoutHistoryRangeId = "14" | "30" | "90";
+export type WorkoutHistoryRangeId = "14" | "30" | "90" | "180";
 
 export function useWorkoutHistoryScreen() {
   const today = calendarToday();

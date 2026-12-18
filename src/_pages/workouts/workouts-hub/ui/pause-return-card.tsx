@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { calendarToday } from "@/entities/day";
-import { pauseReturnDue } from "@/entities/retention";
+import { PAUSE_LIGHTEN_PERCENT, pauseReturnDue } from "@/entities/retention";
 import type { UserSettings } from "@/entities/user";
 import { readSettingsPayload } from "@/entities/user";
 import { cachedGet, patchJson, writeJson } from "@/shared/api";
@@ -55,8 +55,8 @@ export function PauseReturnCard() {
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-muted/50 px-4 py-4">
       <p className="text-base leading-snug">
-        Пауза кончилась. Первая тренировка может быть легче на 10%, чтобы не
-        рвать после перерыва.
+        Пауза кончилась. Первая тренировка может быть легче на{" "}
+        {PAUSE_LIGHTEN_PERCENT}%.
       </p>
       <div className="flex flex-col gap-2">
         <Button
@@ -65,7 +65,7 @@ export function PauseReturnCard() {
           disabled={busy}
           onClick={() => void answer("lighten")}
         >
-          Облегчить на 10%
+          Облегчить на {PAUSE_LIGHTEN_PERCENT}%
         </Button>
         <Button
           type="button"

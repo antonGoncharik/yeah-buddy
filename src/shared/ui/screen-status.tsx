@@ -62,12 +62,18 @@ export function ScreenLoading({
   splash = false,
   cover = false,
   plain = false,
+  contained = false,
+  embedded = false,
 }: {
   title?: string;
   splash?: boolean;
   cover?: boolean;
   /** Без шутливых фраз — для обычной подгрузки экранов. */
   plain?: boolean;
+  /** Cover a parent that is already positioned, instead of the viewport. */
+  contained?: boolean;
+  /** Sit in a bubble. Same doodles, no full-screen cover. */
+  embedded?: boolean;
 }) {
   const boot = useBootSplash();
   const flavor = loadingFlavor({ splash, title });
@@ -146,8 +152,13 @@ export function ScreenLoading({
       role="status"
       aria-label="Загрузка"
       className={cn(
-        "pointer-events-none fixed inset-0 z-20 flex items-center justify-center",
-        cover && "bg-background/85",
+        "pointer-events-none flex items-center justify-center",
+        embedded
+          ? "py-1"
+          : contained
+            ? "absolute inset-0 z-30"
+            : "fixed inset-0 z-20",
+        cover && !embedded && "bg-background/85",
       )}
     >
       <div
@@ -159,7 +170,8 @@ export function ScreenLoading({
         {title ? (
           <p
             className={cn(
-              "animate-fade text-3xl font-semibold tracking-tight text-foreground",
+              "animate-fade font-semibold tracking-tight text-foreground",
+              embedded ? "text-base" : "text-3xl",
               splash && "pointer-events-auto select-none",
             )}
             onPointerDown={splash ? startHold : undefined}
@@ -218,12 +230,14 @@ export function ScreenLoading({
             );
           })}
         </div>
-        <p
-          aria-hidden={plain}
-          className="animate-fade max-w-sm px-4 text-center text-base text-balance"
-        >
-          {plain ? (title ?? "Загрузка…") : (beatLine ?? line)}
-        </p>
+        {embedded && title ? null : (
+          <p
+            aria-hidden={plain}
+            className="animate-fade max-w-sm px-4 text-center text-base text-balance"
+          >
+            {plain ? (title ?? "Загрузка…") : (beatLine ?? line)}
+          </p>
+        )}
       </div>
     </div>
   );

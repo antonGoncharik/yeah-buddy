@@ -14,7 +14,7 @@ const LINKS = {
   review: {
     href: "/settings/review",
     title: REVIEW_LABEL,
-    hint: "За 14, 30 или 90 дней",
+    hint: "За 14, 30, 90 или 180 дней",
     icon: <ChartDoodle />,
   },
   food: (href: string) => ({
@@ -26,7 +26,7 @@ const LINKS = {
   progress: {
     href: "/workouts/progress",
     title: STRENGTH_LABEL,
-    hint: "Как менялись за 90 дней",
+    hint: "Как менялись за 90 или 180 дней",
     icon: <BarbellDoodle />,
   },
   muscles: {

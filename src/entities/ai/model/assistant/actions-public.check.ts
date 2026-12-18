@@ -154,6 +154,8 @@ assertEqual(assistantHistoryDays(21), 14, "21 days stays a short window");
 assertEqual(assistantHistoryDays(22), 30, "22 days is a month");
 assertEqual(assistantHistoryDays(59), 30, "59 days is still a month");
 assertEqual(assistantHistoryDays(60), 90, "60 days is a quarter");
+assertEqual(assistantHistoryDays(120), 180, "120 days is half a year");
+assertEqual(assistantHistoryDays(180), 180, "exact half year stays");
 assertEqual(assistantHistoryDays(Number.NaN), 14, "a blank window is 14 days");
 
 const longQuery = `${"творог".repeat(20)}!`;

@@ -32,12 +32,14 @@ export function pauseReturnDue(
   return pending && until != null && today > until;
 }
 
-/** About ten percent off, still on the plate step. One step down if ten percent doesn't move. */
+/** First session back after a short break: about a fifth off the last working weight. */
+export const PAUSE_LIGHTEN_PERCENT = 20;
+
 export function lighterPlannedWeight(weight: number, step: number): number {
   if (!(weight > 0)) {
     return weight;
   }
-  const scaled = weight * 0.9;
+  const scaled = weight * (1 - PAUSE_LIGHTEN_PERCENT / 100);
   const next =
     step > 0 ? floorToStep(scaled, step) : Math.round(scaled * 10) / 10;
   if (next > 0 && next < weight) {

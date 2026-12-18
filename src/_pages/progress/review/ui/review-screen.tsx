@@ -168,7 +168,7 @@ export function ReviewScreen() {
                 <NavRow
                   href="/workouts/progress"
                   title={STRENGTH_LABEL}
-                  hint="Как менялись за 90 дней"
+                  hint="Как менялись за 90 или 180 дней"
                   icon={<BarbellDoodle />}
                 />
               ) : null}

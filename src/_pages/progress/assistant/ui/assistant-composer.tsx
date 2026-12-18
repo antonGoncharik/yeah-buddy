@@ -6,9 +6,12 @@ import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 
 const ASSISTANT_EXAMPLES = [
-  "Как прошло за последние месяцы — еда, вес и штанга?",
+  "Что добрать сегодня по белку и калориям?",
+  "Какие витамины закрывает сегодняшняя еда?",
+  "Как прошли последние месяцы — еда, вес и штанга?",
   "Почему вес стоит, а рабочие растут?",
-  "Что добрать сегодня и из каких моих продуктов?",
+  "Что изменить в тренировке на этой неделе?",
+  "Где я не добираю углеводы в зале?",
 ] as const;
 
 export function AssistantExamples({
@@ -70,9 +73,9 @@ export function AssistantComposer({
             }
           }}
           placeholder="Спроси про еду, зал или вес"
-          rows={1}
+          rows={4}
           maxLength={ASSISTANT_MESSAGE_MAX}
-          className="max-h-32 min-h-12 flex-1 py-2.5 text-base placeholder:text-[0.9375rem]"
+          className="max-h-48 min-h-24 flex-1 py-2.5 text-base placeholder:text-[0.9375rem]"
         />
         <Button
           type="button"
@@ -80,7 +83,7 @@ export function AssistantComposer({
           disabled={busy || message.trim().length < 2}
           onClick={submit}
         >
-          {busy ? (writing ? "Пишу…" : "…") : "Спросить"}
+          {busy ? (writing ? "Пишу…" : "Жду") : "Спросить"}
         </Button>
       </div>
     </div>

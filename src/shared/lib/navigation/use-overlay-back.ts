@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+  overlayBackMissed,
   overlayIdFromState,
   pushOverlay,
   releaseOverlay,
@@ -12,12 +13,17 @@ export function useOverlayBack(onClose: () => void): () => void {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const idRef = useRef<number | null>(null);
+  const fallbackRef = useRef<number | null>(null);
 
   useEffect(() => {
     const id = pushOverlay(() => onCloseRef.current());
     idRef.current = id;
     return () => {
       idRef.current = null;
+      if (fallbackRef.current != null) {
+        window.clearTimeout(fallbackRef.current);
+        fallbackRef.current = null;
+      }
       releaseOverlay(id);
     };
   }, []);
@@ -33,5 +39,23 @@ export function useOverlayBack(onClose: () => void): () => void {
       return;
     }
     window.history.back();
+    if (fallbackRef.current != null) {
+      window.clearTimeout(fallbackRef.current);
+    }
+    fallbackRef.current = window.setTimeout(() => {
+      fallbackRef.current = null;
+      if (
+        !overlayBackMissed({
+          armedId: idRef.current,
+          historyId: overlayIdFromState(window.history.state),
+        }) ||
+        idRef.current !== id
+      ) {
+        return;
+      }
+      releaseOverlay(id);
+      idRef.current = null;
+      onCloseRef.current();
+    }, 48);
   };
 }

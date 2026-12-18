@@ -123,13 +123,27 @@ export function useSettingsPanelHistory() {
     }
   }, [panel]);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
     return () => {
-      if (panel != null) {
-        window.scrollTo(0, 0);
-      }
+      window.history.scrollRestoration = previous;
     };
+  }, []);
+
+  const skipScrollRef = useRef(true);
+  useLayoutEffect(() => {
+    if (skipScrollRef.current) {
+      skipScrollRef.current = false;
+      return;
+    }
+    const root = document.documentElement;
+    if (panel !== undefined) {
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previousBehavior;
+    }
   }, [panel]);
 
   useEffect(() => {

@@ -107,11 +107,11 @@ export function SettingsScreen() {
           ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 [overflow-anchor:none]">
       <AppHeader
         title={panel ? PANEL_TITLES[panel] : "Настройки"}
         onBack={panel ? closePanel : undefined}
-        className={panel ? PANEL_HEADER_CLASS : undefined}
+        className={PANEL_HEADER_CLASS}
       />
 
       <SettingsPanelFrame
