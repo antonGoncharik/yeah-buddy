@@ -47,9 +47,26 @@ assertEqual(
 );
 const assistantBody = geminiRequestBody({ ...base, purpose: "assistant" });
 assertEqual(
-  pick(assistantBody, ["safetySettings", "0", "threshold"]),
-  "BLOCK_ONLY_HIGH",
-  "ask lets ordinary nutrition through",
+  pick(assistantBody, ["safetySettings"]),
+  [
+    {
+      category: "HARM_CATEGORY_HARASSMENT",
+      threshold: "BLOCK_NONE",
+    },
+    {
+      category: "HARM_CATEGORY_HATE_SPEECH",
+      threshold: "BLOCK_NONE",
+    },
+    {
+      category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+      threshold: "BLOCK_NONE",
+    },
+    {
+      category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+      threshold: "BLOCK_NONE",
+    },
+  ],
+  "ask does not block ordinary nutrition",
 );
 assertEqual(
   JSON.stringify(jsonBody).includes("secret"),

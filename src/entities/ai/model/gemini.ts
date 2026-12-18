@@ -409,15 +409,11 @@ function geminiGenerateBody(options: GeminiGenerateOptions): string {
   }
   if (options.purpose === "assistant") {
     body.safetySettings = [
-      {
-        category: "HARM_CATEGORY_DANGEROUS_CONTENT",
-        threshold: "BLOCK_ONLY_HIGH",
-      },
-      {
-        category: "HARM_CATEGORY_HARASSMENT",
-        threshold: "BLOCK_ONLY_HIGH",
-      },
-    ];
+      "HARM_CATEGORY_HARASSMENT",
+      "HARM_CATEGORY_HATE_SPEECH",
+      "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+      "HARM_CATEGORY_DANGEROUS_CONTENT",
+    ].map((category) => ({ category, threshold: "BLOCK_NONE" }));
   }
   return JSON.stringify(body);
 }
