@@ -23,14 +23,13 @@ export const ASSISTANT_TOOL_DECLARATIONS: GeminiToolDeclaration[] = [
   {
     name: "read_history",
     description:
-      "Дневник этого человека за 14, 30, 90 или 180 дней: еда, вес, талия, зал, подходы, рекорды. Записанные продукты, граммы и БЖУ бери отсюда. Старше 180 дней не отдаёт.",
+      "Дневник этого человека за 14, 30, 90 или 180 дней: еда, вес, талия, зал, подходы, рекорды. Продукты, граммы и БЖУ для расчёта.",
     parameters: {
       type: "object",
       properties: {
         days: {
           type: "integer",
-          description:
-            "14, 30, 90 или 180. Короче, если хватает недавних дней. Старше 180 не бывает.",
+          description: "14, 30, 90 или 180.",
         },
       },
       required: ["days"],
@@ -39,7 +38,7 @@ export const ASSISTANT_TOOL_DECLARATIONS: GeminiToolDeclaration[] = [
   {
     name: "read_meal_templates",
     description:
-      "Шаблоны еды: день отдыха и день тренировки. id продукта, id строки, приём, граммы. Ничего не меняет.",
+      "Шаблоны еды: день отдыха и день тренировки. id продукта, id строки, приём, граммы.",
     parameters: {
       type: "object",
       properties: {},
@@ -48,7 +47,7 @@ export const ASSISTANT_TOOL_DECLARATIONS: GeminiToolDeclaration[] = [
   {
     name: "read_workout_templates",
     description:
-      "Шаблоны тренировок и открытая тренировка на сегодня. id шаблона, id упражнения, adjustable, status и work_sets. Ничего не меняет.",
+      "Шаблоны тренировок и открытая тренировка на сегодня. id шаблона, id упражнения, adjustable, status и work_sets.",
     parameters: {
       type: "object",
       properties: {},
@@ -57,7 +56,7 @@ export const ASSISTANT_TOOL_DECLARATIONS: GeminiToolDeclaration[] = [
   {
     name: "search_foods",
     description:
-      "Продукты этого человека по названию. id и БЖУ на 100 г, чтобы предложить запись. Ничего не добавляет.",
+      "Продукты этого человека по названию. id и БЖУ на 100 г для расчёта и для записи.",
     parameters: {
       type: "object",
       properties: {

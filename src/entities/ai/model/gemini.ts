@@ -733,10 +733,6 @@ function readCandidateText(payload: unknown): string | null {
   if (!candidate) {
     return null;
   }
-  if (candidate.finishReason === "SAFETY") {
-    return null;
-  }
-
   const parts = candidate.content?.parts ?? [];
   const chunks = parts.flatMap((part) => {
     if (part.thought === true) {

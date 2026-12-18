@@ -90,17 +90,26 @@ export function textDeltaFromGeminiEvent(
       content?: { parts?: Array<{ text?: unknown; thought?: unknown }> };
     }>;
   };
+  const candidate = record.candidates?.[0];
+  let text = "";
+  for (const part of candidate?.content?.parts ?? []) {
+    if (part.thought === true) {
+      continue;
+    }
+    if (typeof part.text === "string") {
+      text += part.text;
+    }
+  }
+  if (text.length > 0) {
+    return text;
+  }
+
   const block = record.promptFeedback?.blockReason;
   if (typeof block === "string" && block.length > 0) {
     throw new ReviewError("GEMINI", failedMessage);
   }
-
-  const candidate = record.candidates?.[0];
-  if (!candidate) {
-    return "";
-  }
   if (
-    typeof candidate.finishReason === "string" &&
+    typeof candidate?.finishReason === "string" &&
     BLOCKED_FINISH.has(candidate.finishReason)
   ) {
     captureServerError(new Error("gemini stream blocked"), {
@@ -109,16 +118,6 @@ export function textDeltaFromGeminiEvent(
       reason: candidate.finishReason,
     });
     throw new ReviewError("GEMINI", failedMessage);
-  }
-
-  let text = "";
-  for (const part of candidate.content?.parts ?? []) {
-    if (part.thought === true) {
-      continue;
-    }
-    if (typeof part.text === "string") {
-      text += part.text;
-    }
   }
   return text;
 }
