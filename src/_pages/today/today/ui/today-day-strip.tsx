@@ -12,7 +12,7 @@ import { haptic } from "@/shared/lib/telegram";
 import { AnimatedNumber } from "@/shared/ui/animated-number";
 import { CookieDoodle, DumbbellDoodle } from "@/shared/ui/doodles";
 import { FoldChevron } from "@/shared/ui/fold-chevron";
-import { glanceMacroMarks } from "./glance-macros";
+import { type GlanceMacroMark, glanceMacroMarks } from "./glance-macros";
 
 const ARC_GAP = 8;
 const MACRO_STROKE: Record<MacroMetric, string> = {
@@ -95,40 +95,47 @@ export function TodayDayStrip({
       )}
     >
       {gymEnabled ? (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={training}
-          aria-label={
-            training
-              ? "Сейчас тренировка. Переключить на отдых"
-              : "Сейчас отдых. Переключить на тренировку"
-          }
-          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-muted/70 p-1 pr-2.5 text-sm font-semibold transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-60"
-          disabled={busy || viewOnly}
-          onClick={() => {
-            haptic("tap");
-            void onSwitchType(training ? "rest" : "training");
-          }}
-        >
-          <span
-            className={cn(
-              "inline-flex size-8 items-center justify-center rounded-full transition-colors",
+        <div className="flex w-full min-w-0 items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={training}
+            aria-label={
               training
-                ? "bg-primary text-primary-foreground"
-                : "bg-card text-primary shadow-2xs",
-            )}
+                ? "Сейчас тренировка. Переключить на отдых"
+                : "Сейчас отдых. Переключить на тренировку"
+            }
+            className="inline-flex h-11 min-w-0 shrink items-center gap-1 rounded-full bg-muted/70 p-1 pr-2.5 text-sm font-semibold transition-[transform,background-color] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:opacity-60"
+            disabled={busy || viewOnly}
+            onClick={() => {
+              haptic("tap");
+              void onSwitchType(training ? "rest" : "training");
+            }}
           >
-            {dayIcon}
-          </span>
-          <span className="px-0.5">
-            {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
-          </span>
-          <ArrowLeftRight
-            className="size-3.5 text-muted-foreground"
-            aria-hidden
-          />
-        </button>
+            <span
+              className={cn(
+                "inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
+                training
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card text-primary shadow-2xs",
+              )}
+            >
+              {dayIcon}
+            </span>
+            <span className="truncate px-0.5">
+              {training ? DAY_TYPE_LABELS.training : DAY_TYPE_LABELS.rest}
+            </span>
+            <ArrowLeftRight
+              className="size-3.5 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+          </button>
+          {visibleMarks.length > 0 ? (
+            <span className="ml-auto shrink-0">
+              <MacroRings marks={visibleMarks} />
+            </span>
+          ) : null}
+        </div>
       ) : null}
 
       <button
@@ -140,22 +147,8 @@ export function TodayDayStrip({
           onToggleSummary();
         }}
       >
-        {visibleMarks.length > 0 ? (
-          <svg
-            aria-hidden
-            viewBox="0 0 36 36"
-            className="size-11 shrink-0 -rotate-90"
-          >
-            {visibleMarks.map((mark, index) => (
-              <MacroArc
-                key={mark.metric}
-                index={index}
-                count={visibleMarks.length}
-                ratio={mark.ratio}
-                color={MACRO_STROKE[mark.metric]}
-              />
-            ))}
-          </svg>
+        {!gymEnabled && visibleMarks.length > 0 ? (
+          <MacroRings marks={visibleMarks} />
         ) : null}
 
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -251,6 +244,26 @@ export function TodayDayStrip({
         </button>
       ) : null}
     </div>
+  );
+}
+
+function MacroRings({ marks }: { marks: GlanceMacroMark[] }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 36 36"
+      className="size-11 shrink-0 -rotate-90"
+    >
+      {marks.map((mark, index) => (
+        <MacroArc
+          key={mark.metric}
+          index={index}
+          count={marks.length}
+          ratio={mark.ratio}
+          color={MACRO_STROKE[mark.metric]}
+        />
+      ))}
+    </svg>
   );
 }
 

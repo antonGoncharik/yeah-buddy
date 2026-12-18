@@ -74,7 +74,7 @@ const FREQUENT_CHIPS = [
 export function TodayDayTypeSkeleton() {
   return (
     <div
-      className="card-surface flex items-center gap-2 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))] p-2"
+      className="card-surface flex flex-wrap items-center gap-2 border-primary/20 bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))] p-2"
       aria-hidden
     >
       <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-border/60 bg-card/90 px-3 py-2">
@@ -83,8 +83,8 @@ export function TodayDayTypeSkeleton() {
           className="text-sm font-semibold"
         />
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1">
-        <IconBone className="size-9 rounded-full" />
+      <IconBone className="ml-auto size-11 shrink-0 rounded-full" />
+      <span className="flex min-h-11 w-full min-w-0 basis-full items-center gap-2.5 px-2 py-1">
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <TextBone text="осталось 1 975 ккал" className="text-sm" />
           <TextBone text="белок 110 г" className="text-xs" />
